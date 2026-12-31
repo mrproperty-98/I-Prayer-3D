@@ -23,6 +23,7 @@ export class Pemain extends EventTarget {
     const p = this.posisi.get(id); if (!p) return;
     const lama = this.aksi, a = this.aksiKlip(p.klip);
     const bersambung = lama && lama !== a && this.kini && p.selepas?.includes(this.kini.id) && lama.time >= lama.getClip().duration - 0.05;
+    if (segera) this.avatar.pemacu.adun.stopAllAction(); // buang sisa peralihan lama
     a.reset(); a.time = t * a.getClip().duration; a.play();
     if (lama && lama !== a) {
       const s = segera ? 0 : bersambung ? 0.12 : 0.55;
