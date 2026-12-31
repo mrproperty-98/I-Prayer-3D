@@ -2,7 +2,8 @@
 1. Rukuk (lelaki, wanita): tapak tangan rapat memegang lutut, jari turun di atas lutut.
 2. Berdiri (wanita): kaki dirapatkan.
 3. Duduk, tahiyat dan salam: tangan ke depan di penjuru lutut, hujung jari tidak melebihi lutut.
-4. Duduk: sarung menutup tumit dan jari kaki, tidak ditembusi."""
+4. Duduk: sarung menutup tumit dan jari kaki, tidak ditembusi.
+5. Sujud (lelaki): tapak tangan sejajar bahu, jauh sedikit dari muka."""
 import numpy as np
 from scipy.spatial import cKDTree
 from scipy.spatial.transform import Rotation as Ro,Slerp
@@ -131,6 +132,24 @@ def betulkan(m,o,p):
             for q,w in bb:
                 for f,k in zip(q,w):
                     if k>1e-4:lengan_ke(f,t,sx,k,dw,None,BAHU[t],tangan0)
+    # ---------- 5. tangan sujud lelaki ----------
+    # tapak tangan ke belakang hingga sejajar bahu dan jauh sedikit dari muka, jari lurus ke arah kiblat; siku kekal mengepak
+    if not p:
+        for s_,h in(('sujud','sujud'),('sujud','sujud2'),('bangun','sujud'),('awal','sujud'),('turunB','sujud')):
+            a,n=seg[s_]['m'],seg[s_]['n'];h0,h1=seg[s_]['h'][h]
+            for t,sx in(('L',1),('R',-1)):
+                rendah_=lambda f:g.p(f,'tgn.'+t)[1]<.075
+                c0,c1=h0,h1  # tempoh tapak tangan menyentuh lantai
+                while c0>a and rendah_(c0-1):c0-=1
+                while c1<a+n-1 and rendah_(c1+1):c1+=1
+                fm_=(h0+h1)//2;pw0=g.p(fm_,'tgn.'+t);fd=g.p(fm_,'j33.'+t)-g.p(fm_,'j31.'+t);sd=np.arctan2(fd[0],fd[2]);dw=np.array([sx*.305,pw0[1],g.p(fm_,'sp3')[2]+.082])-pw0;Qy=Ro.from_rotvec([0,sx*.03-sd,0]).as_matrix()
+                lapor.append((s_,h,t,'sentuh',c0,h0,h1,c1,'alih cm',(dw*100).round(1).tolist(),'pusing',round(float(np.degrees(sx*.03-sd)))))
+                def tangan5(f,w,pw,Rh_,t=t):
+                    o_=g.p(f,'tgn.'+t);Q=Rh_@g.R(f,'tgn.'+t).T;J_=[(j,g.R(f,j+'.'+t).copy(),g.p(f,j+'.'+t)) for j in jari];g.letak(f,'tgn.'+t,Rh_,pw)
+                    for j,R_,q in J_:g.letak(f,j+'.'+t,Q@R_,pw+Q@(q-o_))
+                for f in range(max(a,c0-22),min(a+n,c1+23)):
+                    w=1. if c0<=f<=c1 else float(lembut((f-(c0-22))/22)) if f<c0 else float(1-lembut((f-c1)/22))
+                    if w>1e-4:lengan_ke(f,t,sx,w,dw,Qy@g.R(f,'tgn.'+t),BAHU[t],tangan5)
     q=tekan.copy()
     for _ in range(14):q=np.maximum(tekan,.5*q+.5*(B@q))
     q[atas]=0
@@ -171,7 +190,7 @@ def betulkan(m,o,p):
                 if w>1e-3:D[f]+=U_*w**1.6
     # jadikan komponen tambahan kain
     ub=np.array(sorted(ubah));Y=D[ub].reshape(len(ub),-1);U,sv,Vt=np.linalg.svd(Y@Y.T);n=1
-    while n<18 and np.sqrt(sv[n:].sum()/(len(ub)*nk))>.0003:n+=1
+    while n<30 and np.sqrt(sv[n:].sum()/(len(ub)*nk))>.0003:n+=1
     c=U[:,:n]*1.;bs=(c.T@Y);sk=np.linalg.norm(c.T@Y,axis=1,keepdims=True)*0+np.abs(bs).max(1,keepdims=True);bs=bs/sk;c=c*sk.T
     ral=np.linalg.norm((c@bs-Y).reshape(-1,3),axis=1);print('pembetulan: komponen',n,'ralat mm purata',(ral.mean()*1e3).round(2),'maks',(ral.max()*1e3).round(1),'\n '+'\n '.join(map(str,lapor)))
     Ce=np.zeros((F,n),np.float32);Ce[ub]=c;return np.c_[C,Ce].astype(np.float32),np.r_[A,bs.astype(np.float32)],mu,g.M

@@ -41,8 +41,19 @@ export class Avatar {
   kemasBahan(b, o, m) {
     for (const t of [b.map, b.normalMap]) if (t) t.anisotropy = 4;
     if (b.name === 'BayangLantai') { b.depthWrite = false; b.transparent = true; b.toneMapped = false; return; }
+    if (b.name === 'Kulit') {
+      // cahaya meresap di bawah kulit: sempadan bayang jadi hangat, tidak kelabu
+      b.onBeforeCompile = s => {
+        s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+          #if NUM_DIR_LIGHTS > 0
+          {float n=dot(normal,directionalLights[0].direction),w=smoothstep(-.35,.45,n)*(1.-smoothstep(.05,.75,n));
+          reflectedLight.directDiffuse+=diffuseColor.rgb*directionalLights[0].color*vec3(.075,.021,.010)*w*smoothstep(.10,.26,diffuseColor.r-diffuseColor.b);}
+          #endif`);
+      };
+      b.customProgramCacheKey = () => 'Kulit';
+    }
     if (b.name === 'KainAtas' || b.name === 'KainBawah') {
-      b.normalScale.setScalar(0.32);
+      b.normalScale.setScalar(0.42);
       const bawah = b.name === 'KainBawah';
       m.lubang ||= { uLut: { value: 0 }, uKakiA: { value: new THREE.Vector3() }, uKakiB: { value: new THREE.Vector3() } };
       b.onBeforeCompile = s => {
@@ -55,6 +66,10 @@ export class Avatar {
         s.fragmentShader = s.fragmentShader.replace('void main() {', `uniform float uLut;uniform vec3 uKakiA,uKakiB;varying vec3 vDunia;
           float lubang(vec3 f){vec3 a=normalize(cameraPosition-f),p=vDunia-f;float k=dot(p,a);return max(length(p-a*k),step(k,-.03));}
           void main() {`)
+          .replace('#include <color_fragment>', `#include <color_fragment>
+          diffuseColor.rgb*=mix(vec3(.80,.79,.87),vec3(1.),smoothstep(.45,.98,vColor.r)); // lipatan lebih dalam, sedikit sejuk`)
+          .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+          {float r=1.-saturate(dot(normal,normalize(vViewPosition)));reflectedLight.indirectDiffuse+=diffuseColor.rgb*r*r*r*.07;} // bulu halus kapas`)
           .replace('#include <map_fragment>', `#include <map_fragment>
           if(uLut>.001){float l=mix(1.,.16+.84*smoothstep(.10,.16,min(lubang(uKakiA),lubang(uKakiB))),uLut);
             float g=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));if(l<g)discard;}`);

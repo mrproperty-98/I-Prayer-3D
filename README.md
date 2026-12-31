@@ -25,6 +25,7 @@ python3 -m http.server 8000     # kemudian buka http://localhost:8000
 | `src/teras/kamera.js` | Pusing 360°, zum, sudut dan fokus |
 | `src/teras/sasaran.js` | Pindah gerakan solat ke model GLB profesional |
 | `src/solat/` | Solat penuh: susunan langkah, suara dan masa giliran |
+| `src/bahasa/` | Lima bahasa; kamus dalam `data/bahasa.json`, dibina oleh `alat/bahasa/kamus.py` |
 | `src/antara_muka/` | Panel, butang, ikon |
 | `data/solat.json` | Urutan lima waktu, teks bacaan dan senarai imam |
 | `aset/suara/` | Rakaman bacaan lelaki dan wanita |

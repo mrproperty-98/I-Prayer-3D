@@ -26,12 +26,14 @@
     <button class="ikon" id="zumKeluar" aria-label="Zum keluar"></button>
   </div>
   <button class="kaca ikon" id="bukaKamera" aria-label="Sudut kamera" aria-expanded="false" aria-controls="kamera"></button>
+  <button class="kaca ikon" id="bukaBahasa" aria-label="Bahasa" aria-expanded="false" aria-controls="bahasa"></button>
   <button class="kaca ikon" id="bukaModel" aria-label="Uji model 3D" aria-expanded="false" aria-controls="model"></button>
 </aside>
-<div class="kaca timbul" id="kamera" hidden></div>
-<div class="kaca timbul" id="model" hidden></div>
+<div class="kaca timbul" id="kamera" data-arah hidden></div>
+<div class="kaca timbul" id="bahasa" data-siap hidden></div>
+<div class="kaca timbul" id="model" data-arah hidden></div>
 
-<main id="panel" class="kaca">
+<main id="panel" class="kaca" data-arah>
   <button id="tarik" aria-expanded="false" aria-controls="butiran"><i></i><span class="sr">Buka penerangan</span></button>
   <div id="mod" class="pilih" role="tablist" aria-label="Mod">
     <button role="tab" data-mod="posisi" aria-selected="true">Belajar posisi</button>
@@ -63,7 +65,7 @@
 </main>
 
 <div id="muat" role="status"><div><p class="jenama">iPrayer<b>3D</b></p><div class="bar"><i></i></div><p id="muatTeks">Memuatkan masjid</p></div></div>
-<div id="makluman" class="kaca" role="alert" hidden></div>
+<div id="makluman" class="kaca" data-arah role="alert" hidden></div>
 <noscript>iPrayer 3D memerlukan JavaScript.</noscript>
 </body>
 </html>

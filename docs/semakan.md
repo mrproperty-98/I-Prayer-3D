@@ -12,16 +12,16 @@ Dalam `data/posisi.json`, tukar bahagian `semakan` posisi itu:
 
 Aplikasi akan memindahkannya sendiri daripada kumpulan **Dalam semakan** ke kumpulan **Disahkan**.
 
-## Keadaan semasa (31 Dis 2026)
+## Keadaan semasa (1 Jan 2027)
 
 | Posisi | Status |
 |---|---|
-| Berdiri, Takbiratul Ihram, Bersedekap, Rukuk, Iktidal, Sujud | Disahkan oleh pemilik projek |
-| Duduk Antara Dua Sujud, Tahiyat Awal, Tahiyat Akhir, Salam | Tangan dibetulkan ke penjuru lutut, menunggu semakan semula |
+| Berdiri, Takbiratul Ihram, Bersedekap, Rukuk, Iktidal, Duduk Antara Dua Sujud, Tahiyat Awal, Tahiyat Akhir, Salam | Disahkan oleh pemilik projek |
+| Sujud | Wanita tidak berubah. Lelaki: tapak tangan dipindahkan sejajar bahu dan jauh sedikit dari muka, menunggu semakan |
 
 ## Pembetulan gerakan
 
 Pembetulan yang diluluskan pemilik ditulis dalam `alat/avatar/betul.py`. Rakaman gerakan asal tidak diubah.
 
 ## Gerakan tambahan solat penuh
-Qunut, telunjuk semasa syahadah, bangun dari tahiyat awal, dan salam kanan/kiri diambil daripada rakaman I Prayer yang sama. Statusnya **dalam semakan** sehingga disahkan dalam aplikasi ini. Selepas disahkan, buang namanya daripada `dalam_semakan` dalam `data/solat.json`.
+Qunut, telunjuk semasa syahadah, bangun dari tahiyat awal, dan salam kanan/kiri diambil daripada rakaman I Prayer yang sama dan disahkan oleh pemilik projek (1 Jan 2027). Gerakan yang masih disemak disenaraikan dalam `dalam_semakan` di `data/solat.json`; buang namanya selepas disahkan.

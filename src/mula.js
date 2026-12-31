@@ -5,6 +5,7 @@ import { Masjid } from './teras/masjid.js';
 import { Avatar } from './teras/avatar.js';
 import { Pemain } from './teras/pemain.js';
 import { Kamera } from './teras/kamera.js';
+import { Bahasa } from './bahasa/bahasa.js';
 import { Panel } from './antara_muka/panel.js';
 import { Solat } from './solat/solat.js';
 import { PanelSolat } from './antara_muka/solat.js';
@@ -16,6 +17,7 @@ const ingat = { // storan pelayar boleh disekat; jangan sampai app terhenti
 const gagal = t => { const m = document.getElementById('muat'); if (m) { m.classList.add('gagal'); document.getElementById('muatTeks').textContent = t; } };
 
 async function mula() {
+  await Bahasa.pilih(ingat.baca('bahasa', 'ms')).catch(() => {});
   let pentas;
   try { pentas = new Pentas(document.getElementById('kanvas')); } catch { return gagal('Pelayar ini tidak menyokong paparan 3D (WebGL 2). Cuba Chrome versi terkini.'); }
   const [data, senaraiModel, dataSolat] = await Promise.all([muatJSON('data/posisi.json'), muatJSON('data/model.json'), muatJSON('data/solat.json')]);
@@ -37,7 +39,8 @@ async function mula() {
     } catch (e) { console.error(e); if (g === giliran) panel.maklum(e.message || 'Model tidak dapat dimuatkan. Semak sambungan internet dan cuba lagi.'); if (!avatar.kini) throw e; } finally { if (g === giliran) panel.sibuk(false); }
   };
   const ujiModel = async fail => tukarModel('uji', { id: 'uji-' + fail.name + fail.size, nama: fail.name, jantina: panel.kiniModel?.jantina, bait: await fail.arrayBuffer() });
-  const panel = new Panel({ data, model, pemain, kamera, tukarModel, tukarSuasana: () => suasana(masjid.mod === 'siang' ? 'malam' : 'siang'), ujiModel });
+  const panel = new Panel({ data, model, pemain, kamera, tukarModel, tukarSuasana: () => suasana(masjid.mod === 'siang' ? 'malam' : 'siang'), ujiModel,
+    tukarBahasa: b => Bahasa.pilih(b).then(() => ingat.tulis('bahasa', Bahasa.kini), () => panel.maklum('Aplikasi tidak dapat dimuatkan. Semak sambungan internet, kemudian muat semula halaman.')) });
 
   const solat = new Solat({ data: dataSolat, pemain, kamera }), panelSolat = new PanelSolat({ solat, pemain, data: dataSolat, ingat, panel });
 
@@ -49,6 +52,7 @@ async function mula() {
   // sediakan kedua-dua suasana sekarang supaya pertukaran nanti tidak tersangkut
   const pilih = ingat.baca('suasana', lalai);
   masjid.suasana(pilih === 'siang' ? 'malam' : 'siang'); suasana(pilih);
+  await Bahasa.pilih(Bahasa.kini); // terapkan pada butang yang baru dibina
   await avatar.pakai(m); pemain.pergi(data.urutan[0], { segera: true }); panel.modelKini(m); panel.ruang();
   kamera.ke({ ...pemain.kini.kamera, segera: true });
 
@@ -77,7 +81,7 @@ async function mula() {
   if (!navigator.connection?.saveData) setTimeout(() => { for (const x of model) if (x.id !== m.info.id) fetch(x.url, { priority: 'low' }).then(r => r.arrayBuffer()).catch(() => {}); }, 6000);
 
   // untuk ujian automatik dan pembangunan
-  window.iprayer3d = { pentas, masjid, avatar, pemain, kamera, panel, solat, panelSolat, suasana, tukarModel, bingkai, henti() { berjalan = false; }, siap: true };
+  window.iprayer3d = { Bahasa, pentas, masjid, avatar, pemain, kamera, panel, solat, panelSolat, suasana, tukarModel, bingkai, henti() { berjalan = false; }, siap: true };
 }
 
 mula().catch(e => { console.error(e); gagal('Aplikasi tidak dapat dimuatkan. Semak sambungan internet, kemudian muat semula halaman.'); });

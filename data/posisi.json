@@ -192,12 +192,12 @@
    "ringkas": "Turun dengan lutut dahulu, kemudian tangan, kemudian dahi.",
    "langkah": [
     "Tujuh anggota menyentuh lantai: dahi, dua tapak tangan, dua lutut dan hujung jari kedua-dua kaki.",
-    "Muka berada di antara dua tapak tangan. Hidung turut diletakkan.",
+    "Hidung turut diletakkan bersama dahi.",
     "Hujung jari kaki dibengkokkan menghadap kiblat.",
     "Berhenti seketika (tomakninah). Ini wajib."
    ],
-   "lelaki": "Lengan direnggangkan dari badan, siku diangkat dari lantai.",
-   "wanita": "Lengan dan lutut dirapatkan ke badan.",
+   "lelaki": "Tapak tangan sejajar bahu, jauh sedikit dari muka. Lengan direnggangkan dari badan, siku diangkat dari lantai.",
+   "wanita": "Tapak tangan di sisi muka. Lengan dan lutut dirapatkan ke badan.",
    "kamera": {
     "az": -58,
     "el": 15
@@ -208,10 +208,12 @@
     "muka": "23, 29 hingga 35"
    },
    "semakan": {
-    "status": "disahkan",
-    "disahkan_oleh": "Pemilik projek",
-    "tarikh": "2026-12-31",
-    "perkara": []
+    "status": "dalam_semakan",
+    "disahkan_oleh": "",
+    "tarikh": "2027-01-01",
+    "perkara": [
+     "Tangan sujud lelaki: sejajar bahu dan jauh sedikit dari muka (dibetulkan 1 Jan 2027)."
+    ]
    },
    "selepas": [
     "iktidal"
@@ -240,12 +242,10 @@
     "muka": "36"
    },
    "semakan": {
-    "status": "dalam_semakan",
-    "disahkan_oleh": null,
-    "tarikh": null,
-    "perkara": [
-     "Tapak tangan ke depan di penjuru lutut, hujung jari tidak melebihi lutut (dibetulkan 31 Dis 2026)."
-    ]
+    "status": "disahkan",
+    "disahkan_oleh": "Pemilik projek",
+    "tarikh": "2027-01-01",
+    "perkara": []
    },
    "selepas": [
     "sujud"
@@ -274,12 +274,10 @@
     "muka": "40 hingga 42"
    },
    "semakan": {
-    "status": "dalam_semakan",
-    "disahkan_oleh": null,
-    "tarikh": null,
-    "perkara": [
-     "Tapak tangan ke depan di penjuru lutut, hujung jari tidak melebihi lutut (dibetulkan 31 Dis 2026)."
-    ]
+    "status": "disahkan",
+    "disahkan_oleh": "Pemilik projek",
+    "tarikh": "2027-01-01",
+    "perkara": []
    },
    "selepas": [
     "sujud"
@@ -308,12 +306,10 @@
     "muka": "42, 44 hingga 47"
    },
    "semakan": {
-    "status": "dalam_semakan",
-    "disahkan_oleh": null,
-    "tarikh": null,
-    "perkara": [
-     "Tapak tangan ke depan di penjuru lutut, hujung jari tidak melebihi lutut (dibetulkan 31 Dis 2026)."
-    ]
+    "status": "disahkan",
+    "disahkan_oleh": "Pemilik projek",
+    "tarikh": "2027-01-01",
+    "perkara": []
    },
    "selepas": [
     "sujud"
@@ -340,12 +336,10 @@
     "muka": "47, 48"
    },
    "semakan": {
-    "status": "dalam_semakan",
-    "disahkan_oleh": null,
-    "tarikh": null,
-    "perkara": [
-     "Tapak tangan ke depan di penjuru lutut, hujung jari tidak melebihi lutut (dibetulkan 31 Dis 2026)."
-    ]
+    "status": "disahkan",
+    "disahkan_oleh": "Pemilik projek",
+    "tarikh": "2027-01-01",
+    "perkara": []
    },
    "selepas": [
     "tahiyat_akhir"

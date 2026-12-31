@@ -12,7 +12,12 @@ export class Solat extends EventTarget {
   constructor({ data, pemain, kamera }) { super(); Object.assign(this, { data, pemain, kamera }); this.suara = new Suara(data); this.giliran = 0; this.jam = 0; this.menunggu = []; this.keadaan = 'sedia'; }
 
   siar(n, d) { this.dispatchEvent(new CustomEvent(n, { detail: d })); }
-  urutan(o) { return this.data.urutan[`${o.waktu}_${o.penuh ? 'penuh' : 'ringkas'}`]; }
+  // niat Melayu ditukar kepada bahasa pengguna; dalam bahasa Arab lafaz Arab sudah memadai
+  urutan(o) {
+    const L = this.data.urutan[`${o.waktu}_${o.penuh ? 'penuh' : 'ringkas'}`], b = o.bahasa || 'ms';
+    if (b === 'ms') return L;
+    return L.map((x, i) => (i ? x : [...x.slice(0, 4), x[4].flatMap(k => (!k.startsWith('niat_ms') ? k : b === 'ar' ? [] : k.replace('niat_ms', 'niat_' + b))), x[5]]));
+  }
   jumlahRakaat(o) { return this.data.waktu[o.waktu][1]; }
   // anggaran minit berdasarkan panjang teks Arab
   minit(o) { let s = 0; for (const [, , , , l] of this.urutan(o)) { s += 2.2; for (const k of l) { const h = (this.data.bacaan[k][0].match(/[\u0621-\u064a]/g) || []).length / 8 + 1; s += h + (o.ikut && !SERENTAK.has(k) ? this.masaGiliran(h) : 0.4); } } return Math.max(1, Math.round(s / 60)); }

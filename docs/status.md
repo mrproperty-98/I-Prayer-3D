@@ -19,14 +19,18 @@
 - Gerakan tambahan: qunut, telunjuk semasa syahadah, bangun dari tahiyat awal, salam kanan dan kiri.
 - Kamera berpindah sendiri mengikut posisi; masih boleh dipusing dengan jari.
 
+## Fasa 3: siap untuk disemak
+- Lima bahasa: Melayu, Inggeris, Mandarin, Tamil dan Arab (kanan ke kiri), dengan niat bersuara dalam bahasa pengguna. Tukar melalui ikon glob.
+- Sujud lelaki: tapak tangan sejajar bahu, jauh sedikit dari muka, siku mengepak.
+- Avatar dinaik taraf: songkok baldu, garis rambut semula jadi, bukaan telekung bujur dengan dahi terbuka, jahitan dan tenunan halus, cahaya kulit yang hangat, sarung menutup kaki semasa duduk. Badan dan gerakan kekal milik projek ini.
+
 ## Belum siap
-- Empat posisi duduk menunggu semakan semula (`docs/semakan.md`).
-- Belum diuji pada telefon Android sebenar; ujian setakat ini dalam Chrome dengan paparan telefon.
-- Rupa avatar separa realistik. Untuk tahap permainan video moden, perlukan model profesional (`docs/model-glb.md`).
+- Sujud lelaki yang baru menunggu semakan (`docs/semakan.md`).
+- Fasa 3 belum diuji pada telefon Android sebenar (Fasa 2 sudah diuji pemilik pada Infinix Note 60 Pro dan lancar).
+- Avatar masih buatan projek ini, bukan model studio. Model studio berbayar biasanya tidak boleh diletakkan dalam repo umum; semak lesen dahulu (`docs/model-glb.md`).
 - Pilihan surah selain al-Kauthar dan al-Ikhlas.
-- Bahasa selain Melayu.
 
 ## Lesen aset
-- three.js: MIT. Plus Jakarta Sans: SIL OFL.
+- three.js: MIT. Plus Jakarta Sans dan Amiri Quran: SIL OFL.
 - Tekstur, masjid dan ikon: dilukis dengan kod dalam repo ini.
 - Badan avatar berasaskan MakeHuman (CC0).

@@ -57,6 +57,7 @@ bahagian=[('badan',bv,bf,bi,bw,bk.astype(int))]
 kp=T.index('kepala');lain=[]
 for n in m['kep']:
     v=o['hv_'+n].reshape(-1,3);f=o['hf_'+n].reshape(-1,3).astype(int);j=np.zeros((len(v),4),int);j[:,0]=kp;w=np.zeros((len(v),4));w[:,0]=1
+    if n=='songkok':v,f=tekstur.songkok(v);j=np.zeros((len(v),4),int);j[:,0]=kp;w=np.zeros((len(v),4));w[:,0]=1
     if n in('kepala','telinga'):bahagian.append((n,v,f,j,w,np.zeros(len(v),int)))
     else:lain.append((n,v,f,j,w))
 V=np.concatenate([b[1] for b in bahagian]);of=np.cumsum([0]+[len(b[1]) for b in bahagian]);F=np.concatenate([b[2]+k for b,k in zip(bahagian,of)])
@@ -98,7 +99,7 @@ def kimpal(f,uv,*per):  # pecah vertex di sempadan UV
     kunci=np.c_[f.reshape(-1,1),np.round(uv.reshape(-1,uv.shape[-1])*16384).astype(int)];_,i,b=np.unique(kunci,axis=0,return_index=True,return_inverse=True)
     return f.reshape(-1)[i],uv.reshape(-1,uv.shape[-1])[i],b.reshape(-1,3)
 bu,buv,bF=kimpal(F,u['kulit'])
-warna,kasar,nor=tekstur.kulit(V,Nb,F,u['kulit'],BK,s0,p,kepala)
+warna,kasar,nor=tekstur.kulit(V,Nb,F,u['kulit'],BK,s0,p,kepala,o['hv_rambut'].reshape(-1,3) if 'rambut' in m['kep'] else None)
 # ---------- kain ----------
 uvk=u['kain'];a=X0[kf];A3=np.linalg.norm(np.cross(a[:,1]-a[:,0],a[:,2]-a[:,0]),axis=1).sum();q=uvk;A2=np.abs((q[:,1,0]-q[:,0,0])*(q[:,2,1]-q[:,0,1])-(q[:,1,1]-q[:,0,1])*(q[:,2,0]-q[:,0,0])).sum();uvk=uvk*np.sqrt(A3/A2)/.12  # 1 unit = 12 cm kain
 uv0=o['uv'].reshape(-1,2).astype(np.float32)[kf]
@@ -168,7 +169,7 @@ def sendi(b,w):return dict(JOINTS_0=ac(peta[b].astype(np.uint16),34962),WEIGHTS_
 mk=bahan('Kulit',pbrMetallicRoughness=dict(baseColorTexture=dict(index=tex(warna)),metallicRoughnessTexture=dict(index=tex(kasar)),metallicFactor=0,roughnessFactor=1),normalTexture=dict(index=tex(nor),scale=1))
 mesh('Kulit',dict(POSITION=ac(f4(V[bu]),34962,1),NORMAL=ac(f4(Nb[bu]),34962),TEXCOORD_0=ac(f4(np.c_[buv[:,0],1-buv[:,1]]),34962),**sendi(BI[bu],BW[bu])),bF,mk)
 for n,v,f,j,w in lain:
-    mt=bahan('Songkok' if n=='songkok' else 'Rambut',doubleSided=True,pbrMetallicRoughness=dict(baseColorFactor=[.011,.010,.012,1] if n=='songkok' else [.018,.013,.010,1],metallicFactor=0,roughnessFactor=.95 if n=='songkok' else .55))
+    mt=bahan('Songkok' if n=='songkok' else 'Rambut',doubleSided=True,pbrMetallicRoughness=dict(baseColorFactor=[.011,.010,.012,1] if n=='songkok' else [.018,.013,.010,1],metallicFactor=0,roughnessFactor=.9 if n=='songkok' else .55),**(dict(extensions=dict(KHR_materials_sheen=dict(sheenColorFactor=[.085,.08,.11],sheenRoughnessFactor=.42))) if n=='songkok' else {}))
     mesh(n.capitalize(),dict(POSITION=ac(f4(v),34962,1),NORMAL=ac(f4(normal(v,f)),34962),**sendi(j,w)),f,mt)
 tk=tekstur.kain(p);te=tex(tekstur.tenunan())
 nt=dict(index=te,texCoord=1,scale=.55)
@@ -206,7 +207,7 @@ for nama,bb in KLIP:
     wt=ac(f4(halus(C/wmax)).reshape(-1));
     for nd in(nKain,nLt):sm.append(dict(input=t,output=wt,interpolation='LINEAR'));ch.append(dict(sampler=len(sm)-1,target=dict(node=nd,path='weights')))
     AN.append(dict(name=nama,samplers=sm,channels=ch))
-js=dict(asset=dict(version='2.0',generator='iPrayer 3D / bina_glb.py'),extensionsUsed=['KHR_materials_unlit'],scene=0,scenes=[dict(nodes=[0])],nodes=ND,meshes=MS,materials=MT,textures=TX,images=IM,samplers=[dict(magFilter=9729,minFilter=9987,wrapS=10497,wrapT=10497),dict(magFilter=9729,minFilter=9987,wrapS=10497,wrapT=33071)],skins=SK,animations=AN,accessors=AC,bufferViews=BV)
+js=dict(asset=dict(version='2.0',generator='iPrayer 3D / bina_glb.py'),extensionsUsed=['KHR_materials_unlit']+([] if p else ['KHR_materials_sheen']),scene=0,scenes=[dict(nodes=[0])],nodes=ND,meshes=MS,materials=MT,textures=TX,images=IM,samplers=[dict(magFilter=9729,minFilter=9987,wrapS=10497,wrapT=10497),dict(magFilter=9729,minFilter=9987,wrapS=10497,wrapT=33071)],skins=SK,animations=AN,accessors=AC,bufferViews=BV)
 while len(buf)%4:buf.append(0)
 js['buffers']=[dict(byteLength=len(buf))];J=json.dumps(js,separators=(',',':')).encode();J+=b' '*(-len(J)%4)
 with open(keluar,'wb') as g:g.write(struct.pack('<III',0x46546C67,2,28+len(J)+len(buf))+struct.pack('<II',len(J),0x4E4F534A)+J+struct.pack('<II',len(buf),0x004E4942));g.write(buf)

@@ -1,4 +1,8 @@
-{"dalam_semakan":["duduk","tahiyat","qunut","salam"],"sumber": "Teks, urutan dan rakaman daripada I Prayer. Jangan ubah teks bacaan tanpa kebenaran pemilik.",
+{
+"dalam_semakan": [
+"sujud lelaki"
+],
+"sumber": "Teks, urutan dan rakaman daripada I Prayer. Jangan ubah teks bacaan tanpa kebenaran pemilik.",
 "waktu": {
 "subuh": [
 "Subuh",
@@ -4226,6 +4230,81 @@
 "Sahaja aku solat fardu Isyak empat rakaat, tunai kerana Allah Taala.",
 "",
 "Niat dalam bahasa Melayu"
+],
+"niat_en": [
+"I intend to pray the obligatory Fajr, two rakaat, on time, for the sake of Allah.",
+"",
+"Niat dalam bahasa anda"
+],
+"niat_zh": [
+"我举意为安拉按时礼两拜晨礼主命拜。",
+"",
+"Niat dalam bahasa anda"
+],
+"niat_ta": [
+"அல்லாஹ்வுக்காக ஃபஜ்ருடைய ஃபர்ளு இரண்டு ரக்அத் உரிய நேரத்தில் தொழ நிய்யத் செய்கிறேன்.",
+"",
+"Niat dalam bahasa anda"
+],
+"niat_en_zuhur": [
+"I intend to pray the obligatory Dhuhr, four rakaat, on time, for the sake of Allah.",
+"",
+"Niat dalam bahasa anda"
+],
+"niat_zh_zuhur": [
+"我举意为安拉按时礼四拜晌礼主命拜。",
+"",
+"Niat dalam bahasa anda"
+],
+"niat_ta_zuhur": [
+"அல்லாஹ்வுக்காக ளுஹருடைய ஃபர்ளு நான்கு ரக்அத் உரிய நேரத்தில் தொழ நிய்யத் செய்கிறேன்.",
+"",
+"Niat dalam bahasa anda"
+],
+"niat_en_asar": [
+"I intend to pray the obligatory Asr, four rakaat, on time, for the sake of Allah.",
+"",
+"Niat dalam bahasa anda"
+],
+"niat_zh_asar": [
+"我举意为安拉按时礼四拜晡礼主命拜。",
+"",
+"Niat dalam bahasa anda"
+],
+"niat_ta_asar": [
+"அல்லாஹ்வுக்காக அஸருடைய ஃபர்ளு நான்கு ரக்அத் உரிய நேரத்தில் தொழ நிய்யத் செய்கிறேன்.",
+"",
+"Niat dalam bahasa anda"
+],
+"niat_en_maghrib": [
+"I intend to pray the obligatory Maghrib, three rakaat, on time, for the sake of Allah.",
+"",
+"Niat dalam bahasa anda"
+],
+"niat_zh_maghrib": [
+"我举意为安拉按时礼三拜昏礼主命拜。",
+"",
+"Niat dalam bahasa anda"
+],
+"niat_ta_maghrib": [
+"அல்லாஹ்வுக்காக மஃரிபுடைய ஃபர்ளு மூன்று ரக்அத் உரிய நேரத்தில் தொழ நிய்யத் செய்கிறேன்.",
+"",
+"Niat dalam bahasa anda"
+],
+"niat_en_isyak": [
+"I intend to pray the obligatory Isha, four rakaat, on time, for the sake of Allah.",
+"",
+"Niat dalam bahasa anda"
+],
+"niat_zh_isyak": [
+"我举意为安拉按时礼四拜宵礼主命拜。",
+"",
+"Niat dalam bahasa anda"
+],
+"niat_ta_isyak": [
+"அல்லாஹ்வுக்காக இஷாவுடைய ஃபர்ளு நான்கு ரக்அத் உரிய நேரத்தில் தொழ நிய்யத் செய்கிறேன்.",
+"",
+"Niat dalam bahasa anda"
 ]
 },
 "imam": {
