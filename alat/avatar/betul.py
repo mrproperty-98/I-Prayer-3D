@@ -1,0 +1,90 @@
+"""Pembetulan gerakan yang diluluskan pemilik (31 Dis 2026). Rakaman asal tidak diubah; pembetulan ditambah semasa bina GLB.
+1. Rukuk (lelaki, wanita): tapak tangan rapat memegang lutut, jari turun di atas lutut.
+2. Berdiri (wanita): kaki dirapatkan."""
+import numpy as np
+from scipy.spatial import cKDTree
+from scipy.spatial.transform import Rotation as Ro,Slerp
+from scipy.optimize import least_squares
+from sumber import buka
+lembut=lambda x:(lambda t:t*t*t*(t*(t*6-15)+10))(np.clip(x,0,1))
+def putar(a,b):
+    a=a/np.linalg.norm(a);b=b/np.linalg.norm(b);v=np.cross(a,b);c=a@b;K=np.array([[0,-v[2],v[1]],[v[2],0,-v[0]],[-v[1],v[0],0]]);return np.eye(3)+K+K@K/max(1+c,1e-6)
+def campur(A,B,w):
+    return Slerp([0,1],Ro.from_matrix(np.stack([A,B])))(w).as_matrix()
+class Gerak:
+    def __init__(s,m,o,M):s.m,s.M,s.T=m,M.copy(),m['tulang'];s.S={t:np.array(m['sendi'][t],float) for t in s.T};s.i={t:k for k,t in enumerate(s.T)}
+    def R(s,f,t):return s.M[f,s.i[t],:3,:3]
+    def p(s,f,t):return s.R(f,t)@s.S[t]+s.M[f,s.i[t],:3,3]
+    def letak(s,f,t,R,p):s.M[f,s.i[t],:3,:3]=R;s.M[f,s.i[t],:3,3]=p-R@s.S[t]
+def betulkan(m,o,p):
+    """pulangkan C,A,mu,M yang telah dibetulkan (asas tambahan untuk kain)"""
+    C,A,mu,M=buka(m,o);F=m['fr'];nk=m['nk'];kf=o['kf'].reshape(-1,3).astype(int);nA=m['nAtas'];atas=np.zeros(nk,bool);atas[np.unique(kf[:nA])]=1
+    g=Gerak(m,o,M);D=np.zeros((F,nk,3),np.float32);kain=lambda f:(C[f]@A+mu).reshape(-1,3)
+    bv=np.c_[o['bv'].reshape(-1,3),np.ones(m['nb'])];bi=o['bi'].reshape(-1,4);bw=o['bw'].reshape(-1,4)/255.
+    kulit=lambda f:sum(bw[:,k,None]*np.einsum('nij,nj->ni',g.M[f][bi[:,k]],bv)[:,:3] for k in range(4))
+    seg=m['seg'];ubah=set()
+    # ---------- 2. kaki wanita ----------
+    if p:
+        wf=np.zeros(F);d=seg['diri'];wf[d['m']:d['m']+d['n']]=1
+        s=seg['sujud'];a,b=s['h']['sisi'][1],s['h']['simpuh'][0]-4;fr=np.arange(s['m'],b);wf[fr]=1-lembut((fr-a)/(b-a))
+        s=seg['bangun'];a,b=s['h']['qiam'][1],s['h']['tolak'][0];fr=np.arange(s['m'],b);wf[fr]=1-lembut((fr-a)/(b-a))
+        for f in np.where(wf>1e-4)[0]:
+            ubah.add(f);pj=g.p(f,'pel')[1]
+            for t,sx in(('L',1),('R',-1)):
+                h,l,k=g.p(f,'ul.'+t),g.p(f,'ll.'+t),g.p(f,'kaki.'+t);an=wf[f]*(.050*sx-k[0]) if sx*k[0]>.05 else 0
+                k2=k+[an,0,0];l2=l+[an*np.clip((h[1]-l[1])/max(h[1]-k[1],.05),0,1),0,0]
+                Rl,Ru=g.R(f,'ll.'+t).copy(),g.R(f,'ul.'+t).copy();q=g.p(f,'jarik.'+t)
+                g.letak(f,'ul.'+t,putar(l-h,l2-h)@Ru,h);g.letak(f,'ll.'+t,putar(k-l,k2-l2)@Rl,l2);g.letak(f,'kaki.'+t,g.R(f,'kaki.'+t).copy(),k2);g.letak(f,'jarik.'+t,g.R(f,'jarik.'+t).copy(),q+[an,0,0])
+            X=kain(f);u=lembut((pj-.04-X[:,1])/(pj-.09));D[f,:,0]-=X[:,0]*u*.20*wf[f]
+    # ---------- 1. rukuk ----------
+    H=seg['diri']['h'];r0,r1=H['rukuk'];f0,f1=r0-32,r1+30;fr=np.arange(f0,f1+1);wr=np.where(fr<r0,lembut((fr-f0)/(r0-f0)),np.where(fr>r1,1-lembut((fr-r1)/(f1-r1)),1.));fm=(r0+r1)//2
+    X0=kain(fm)+D[fm];V=kulit(fm);tekan=np.zeros(nk);jari=[f'j{a}{k}' for a in'12345' for k in'123']
+    G=np.zeros((0,));lapor=[]
+    for t,sx in(('L',1),('R',-1)):
+        lengan=('la.'+t,'lb.'+t,'tgn.'+t)
+        # bahu: titik tetap pada sp3 yang paling sepadan dengan jarak siku
+        e=np.array([g.R(f,'sp3').T@(g.p(f,lengan[0])-g.p(f,'sp3')) for f in range(0,F,6)]);ga=g.S['leher']-g.S['sp3']+np.array([sx*.17,-.03,0]);x=least_squares(lambda x:np.r_[np.linalg.norm(e-x[:3],axis=1)-x[3],(x[:3]-ga)*8,(x[3]-.29)*8],np.r_[ga,.29]).x[:3]
+        bahu=lambda f:g.R(f,'sp3')@x+g.p(f,'sp3')
+        # paksi tangan rehat: arah jari, arah tapak
+        s=g.S;fd=s['j31.'+t]-s['tgn.'+t];fd/=np.linalg.norm(fd);pn=np.cross(fd,s['j21.'+t]-s['j51.'+t]);pn/=np.linalg.norm(pn);cv=s['j33.'+t]-s['j31.'+t];pn=pn if pn@cv>0 else -pn
+        ft=np.array([-sx*.06,-1,.20]);ft/=np.linalg.norm(ft);nt=np.array([-sx*.10,0,-1.]);nt-=nt@ft*ft;nt/=np.linalg.norm(nt)
+        Rt=np.stack([ft,nt,np.cross(ft,nt)],1)@np.stack([fd,pn,np.cross(fd,pn)],1).T
+        kn=g.p(fm,'ll.'+t);pw0=g.p(fm,'tgn.'+t);LJ={}
+        def tangan(f,w,pw,Rh_):   # susun tangan + jari
+            Rl={};P0={j:g.p(f,j+'.'+t) for j in jari};R0={j:g.R(f,j+'.'+t).copy() for j in jari};Rh0=g.R(f,'tgn.'+t).copy();ph0=g.p(f,'tgn.'+t);g.letak(f,'tgn.'+t,Rh_,pw)
+            for a in'12345':
+                Rp0,pp0,Rp,pp=Rh0,ph0,Rh_,pw
+                for k in'123':
+                    j=f'j{a}{k}';L=Rp0.T@R0[j];off=Rp0.T@(P0[j]-pp0);lurus=campur(np.eye(3),L,{'1':.75}.get(a,(.30 if k=='1' else .42)));L2=campur(L,lurus,w);Rn=Rp@L2;pn_=Rp@off+pp;g.letak(f,j+'.'+t,Rn,pn_);Rp0,pp0,Rp,pp=R0[j],P0[j],Rn,pn_
+        # cari kedudukan: pusat tapak pada tempurung lutut, kemudian rapat sehingga menyentuh
+        simpan=g.M[fm].copy();tg=np.isin(bi[:,0],[g.i['tgn.'+t]]+[g.i[j+'.'+t] for j in jari]);kk=np.isin(bi[:,0],[g.i['ll.'+t],g.i['ul.'+t]])
+        jt=np.linalg.norm(s['j31.'+t]-s['tgn.'+t]);pw=np.array([kn[0]+sx*.006,kn[1]+.012,.06])-ft*jt*.62;tangan(fm,1,pw,Rt);Vh=kulit(fm)[tg];K=V[kk];K=K[K[:,2]>kn[2]-.01];tr=cKDTree(K[:,:2]);dd,ii=tr.query(Vh[:,:2],k=4);ok=dd[:,0]<.013;depan=K[ii,2].max(1)
+        z=(depan[ok]+.007-Vh[ok,2]).max();pw=pw+[0,0,z];g.M[fm]=simpan;tangan(fm,1,pw,Rt);Vh=kulit(fm)[tg];g.M[fm]=simpan
+        dw=pw-pw0
+        dd,ii=tr.query(Vh[:,:2],k=4);ok=dd[:,0]<.013;ruang=(Vh[ok,2]-K[ii[ok],2].max(1));tp=np.isin(bi[tg][ok][:,0],[g.i['tgn.'+t]]);lapor.append((t,dw.round(3).tolist(),'ruang tapak ke kaki mm',(np.percentile(ruang[tp],[0,10,30])*1e3).round(0).tolist() if tp.any() else None))
+        # kain di bawah tapak tangan ditekan ke belakang
+        trh=cKDTree(Vh[:,:2]);dd,ii=trh.query(X0[:,:2],k=5);blk=Vh[ii,2].min(1);had=np.where((dd[:,0]<.017)&~atas,X0[:,2]-(blk-.003),0);had[X0[:,2]<kn[2]-.02]=0;tekan=np.maximum(tekan,np.clip(had,0,.09))
+        for f,w in zip(fr,wr):
+            if w<1e-4:continue
+            ubah.add(f);b=bahu(f);E,Wp=g.p(f,'la.'+t),g.p(f,'tgn.'+t);W2=Wp+dw*w;a1,a2=np.linalg.norm(E-b),np.linalg.norm(Wp-E);v=W2-b;L=np.linalg.norm(v);b2=b
+            if L>(a1+a2)*.995:b2=b+v/L*(L-(a1+a2)*.995);v=W2-b2;L=np.linalg.norm(v)  # bahu turut menghulur sedikit
+            u=v/L;c=(a1*a1+L*L-a2*a2)/(2*a1*L);n=(E-b);n-=n@u*u;n=n/np.linalg.norm(n) if np.linalg.norm(n)>1e-3 else np.array([sx,0,0.]);E2=b2+u*a1*c+n*a1*np.sqrt(max(0,1-c*c))
+            Q=putar(Wp-E,W2-E2);pl=g.p(f,'lb.'+t);Ra,Rb,Rh=g.R(f,'la.'+t).copy(),g.R(f,'lb.'+t).copy(),g.R(f,'tgn.'+t).copy();R2=campur(Rh,Rt,w)
+            g.letak(f,'la.'+t,Q@Ra,E2);ax=(W2-E2)/np.linalg.norm(W2-E2);dv=Ro.from_matrix(R2@Rh.T@Q.T).as_quat();tw=2*np.arctan2(dv[:3]@ax,dv[3]);tw=(tw+np.pi)%(2*np.pi)-np.pi
+            g.letak(f,'lb.'+t,Ro.from_rotvec(ax*tw*.5).as_matrix()@Q@Rb,E2+Q@(pl-E));tangan(f,w,W2,R2)
+            # lengan baju ikut lengan
+            X=kain(f)+D[f];best=np.full(nk,9.);dp=np.zeros((nk,3))
+            for(q0,q1,d0,d1) in((b,E,b2-b,E2-E),(E,Wp+(Wp-E)*.25,E2-E,(W2-Wp)+((W2-E2)-(Wp-E))*.25)):
+                e_=q1-q0;tt=np.clip((X-q0)@e_/(e_@e_),0,1);ds=np.linalg.norm(X-q0-tt[:,None]*e_,axis=1);z_=ds<best;best[z_]=ds[z_];dp[z_]=(d0+tt[:,None]*(d1-d0))[z_]
+            lj,lb=(.09,.20) if p else (.085,.07);D[f]+=(dp*(atas*(1-lembut((best-lj)/lb)))[:,None])
+    import scipy.sparse as sp
+    e=np.concatenate([kf[:,[0,1]],kf[:,[1,2]],kf[:,[2,0]]]);B=sp.coo_matrix((np.ones(len(e)),(e[:,0],e[:,1])),(nk,nk));B=((B+B.T)>0).astype(float);B=sp.diags(1/np.maximum(np.asarray(B.sum(1)).ravel(),1))@B;q=tekan.copy()
+    for _ in range(14):q=np.maximum(tekan,.5*q+.5*(B@q))
+    q[atas]=0
+    for f,w in zip(fr,wr):D[f,:,2]-=q*w**2.2
+    # jadikan komponen tambahan kain
+    ub=np.array(sorted(ubah));Y=D[ub].reshape(len(ub),-1);U,sv,Vt=np.linalg.svd(Y@Y.T);n=1
+    while n<14 and np.sqrt(sv[n:].sum()/(len(ub)*nk))>.0003:n+=1
+    c=U[:,:n]*1.;bs=(c.T@Y);sk=np.linalg.norm(c.T@Y,axis=1,keepdims=True)*0+np.abs(bs).max(1,keepdims=True);bs=bs/sk;c=c*sk.T
+    ral=np.linalg.norm((c@bs-Y).reshape(-1,3),axis=1);print('pembetulan: komponen',n,'ralat mm purata',(ral.mean()*1e3).round(2),'maks',(ral.max()*1e3).round(1),'| pergelangan',lapor)
+    Ce=np.zeros((F,n),np.float32);Ce[ub]=c;return np.c_[C,Ce].astype(np.float32),np.r_[A,bs.astype(np.float32)],mu,g.M

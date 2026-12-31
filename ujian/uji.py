@@ -29,6 +29,10 @@ try:
             ok=e(f"return i.pemain.kini.id==='{x['id']}'&&i.pemain.aksi.getClip().name==='{x['klip']}'") and g.locator('#nama').text_content()==x['nama']
             if not ok:semak(f"{m}: {x['nama']}",0)
         else:semak(f'{m}: semua posisi boleh dipilih dan namanya dipaparkan',True)
+        # ketepatan gerakan: tapak tangan pada lutut semasa rukuk; jarak kaki semasa berdiri
+        r=e("i.pemain.pergi('rukuk',{t:1,main:false,segera:true});i.avatar.kemaskini(0,0);const T=n=>i.avatar.titik(n);return ['Left','Right'].map(s=>T(s+'Hand').lerp(T(s+'MiddleProximal'),.62).distanceTo(T(s+'LowerLeg'))*100)")
+        semak(f'{m}: tapak tangan pada lutut semasa rukuk',max(r)<9.5,f'{max(r):.1f} cm dari pusat sendi lutut')
+        k=e("i.pemain.pergi('berdiri',{t:1,main:false,segera:true});i.avatar.kemaskini(0,0);return i.avatar.titik('LeftFoot').distanceTo(i.avatar.titik('RightFoot'))*100");semak(f'{m}: jarak buku lali semasa berdiri',k<11 if m=='wanita' else 17<k<26,f'{k:.1f} cm')
     g.locator('.posisi[data-id=rukuk]').evaluate('n=>n.click()');g.wait_for_timeout(500);t0=e('return i.pemain.aksi.time');g.wait_for_timeout(1500);t1=e('return i.pemain.aksi.time');semak('Animasi bermain',t1>t0,f'{t0:.2f} ke {t1:.2f}')
     g.locator('#main').tap();g.wait_for_timeout(300);t0=e('return i.pemain.aksi.time');g.wait_for_timeout(900);t1=e('return i.pemain.aksi.time');semak('Berhenti',abs(t1-t0)<.12,f'{t0:.2f} ke {t1:.2f}')
     g.locator('#main').tap();g.wait_for_timeout(1200);semak('Sambung main',e('return i.pemain.aksi.time')>t1)

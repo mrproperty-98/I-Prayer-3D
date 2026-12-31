@@ -5,7 +5,8 @@ sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from sumber import *;from klip import KLIP;import tekstur
 from embreex import rtcore_scene as rs;from embreex.mesh_construction import TriangleMesh
 fail,jan,keluar=sys.argv[1:4];p=jan=='p'
-m,o=baca(fail);C,A,mu,M=buka(m,o);T=m['tulang'];nF=m['fr'];S=m['sendi'];K=m['K']
+from betul import betulkan
+m,o=baca(fail);C,A,mu,M=betulkan(m,o,p);T=m['tulang'];nF=m['fr'];S=m['sendi'];K=C.shape[1]
 kf=o['kf'].reshape(-1,3).astype(int);nk=m['nk'];nA=m['nAtas']
 kain=lambda i:(C[i]@A+mu).reshape(-1,3)
 # ---------- rangka ----------
