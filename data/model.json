@@ -1,0 +1,19 @@
+{
+ "versi": 1,
+ "catatan": "Tambah model baru di sini. Lihat docs/model-glb.md.",
+ "model": [
+  {
+   "id": "lelaki",
+   "nama": "Lelaki",
+   "jantina": "lelaki",
+   "url": "aset/model/lelaki.glb.gz",
+   "lalai": true
+  },
+  {
+   "id": "wanita",
+   "nama": "Wanita",
+   "jantina": "wanita",
+   "url": "aset/model/wanita.glb.gz"
+  }
+ ]
+}

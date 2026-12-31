@@ -1,0 +1,62 @@
+"""Ujian automatik iPrayer 3D. Guna: python3 ujian/uji.py [url]   (perlu Playwright + Chrome)
+Setiap ujian memakai butang sebenar pada skrin, bukan fungsi dalaman."""
+import json,os,subprocess,sys,time
+from playwright.sync_api import sync_playwright
+H=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));URL=sys.argv[1] if len(sys.argv)>1 else 'http://localhost:8896/';P=None
+if len(sys.argv)<2:
+    # laman dihidang dalam subfolder, sama seperti GitHub Pages (/I-Prayer-3D/)
+    import tempfile;d=tempfile.mkdtemp();os.symlink(H,d+'/I-Prayer-3D');P=subprocess.Popen(['python3','-m','http.server','8896','-d',d],stdout=-3,stderr=-3);URL+='I-Prayer-3D/';time.sleep(.7)
+LULUS=GAGAL=0
+def semak(n,ok,info=''):
+    global LULUS,GAGAL;LULUS+=bool(ok);GAGAL+=not ok;print(('LULUS ' if ok else 'GAGAL ')+n,info if not ok or info else '',flush=True)
+J="const i=iprayer3d;"
+try:
+  with sync_playwright() as p:
+    b=p.chromium.launch(executable_path=os.environ.get('CHROME','/usr/bin/google-chrome'),args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
+    c=b.new_context(viewport={'width':300,'height':620},has_touch=True,is_mobile=True);g=c.new_page();ralat=[];luar=[]
+    g.on('pageerror',lambda e:ralat.append(str(e)[:300]));g.on('console',lambda m:m.type=='error' and ralat.append(m.text[:300]));g.on('request',lambda r:None if r.url.startswith(URL) or r.url.startswith(('data:','blob:')) else luar.append(r.url));g.on('response',lambda r:r.status>=400 and ralat.append(f'{r.status} {r.url}'))
+    g.goto(URL);g.wait_for_function('window.iprayer3d?.siap',timeout=180000);g.wait_for_selector('#muat',state='detached',timeout=60000)
+    e=lambda s:g.evaluate('()=>{'+J+s+'}')
+    data=json.load(open(H+'/data/posisi.json'))
+    semak('Aplikasi dimuat',True);semak('Tiada fail dari luar (boleh jalan sendiri)',not luar,str(luar[:3]))
+    semak('10 posisi dalam senarai',g.locator('.posisi').count()==len(data['posisi']))
+    klip=e("return [...i.avatar.kini.klip.keys()]");semak('Setiap posisi ada klip sendiri',all(x['klip'] in klip for x in data['posisi']) and len({x['klip'] for x in data['posisi']})==len(data['posisi']))
+    jari=e("return ['Left','Right'].map(s=>['Thumb','Index','Middle','Ring','Little'].filter(j=>i.avatar.kini.tulang[s+j+'Distal']).length)");semak('Lima jari berangka pada setiap tangan',jari==[5,5],str(jari))
+    for m in('lelaki','wanita'):
+        g.locator(f'#jantina [data-id={m}]').tap();g.wait_for_function(f"iprayer3d.avatar.kini.info.id==='{m}'",timeout=120000);semak(f'Pilih avatar {m}',g.locator(f'#jantina [data-id={m}]').get_attribute('aria-checked')=='true')
+        for x in data['posisi']:
+            g.locator(f".posisi[data-id={x['id']}]").evaluate('n=>n.click()')
+            ok=e(f"return i.pemain.kini.id==='{x['id']}'&&i.pemain.aksi.getClip().name==='{x['klip']}'") and g.locator('#nama').text_content()==x['nama']
+            if not ok:semak(f"{m}: {x['nama']}",0)
+        else:semak(f'{m}: semua posisi boleh dipilih dan namanya dipaparkan',True)
+    g.locator('.posisi[data-id=rukuk]').evaluate('n=>n.click()');g.wait_for_timeout(500);t0=e('return i.pemain.aksi.time');g.wait_for_timeout(1500);t1=e('return i.pemain.aksi.time');semak('Animasi bermain',t1>t0,f'{t0:.2f} ke {t1:.2f}')
+    g.locator('#main').tap();g.wait_for_timeout(300);t0=e('return i.pemain.aksi.time');g.wait_for_timeout(900);t1=e('return i.pemain.aksi.time');semak('Berhenti',abs(t1-t0)<.12,f'{t0:.2f} ke {t1:.2f}')
+    g.locator('#main').tap();g.wait_for_timeout(1200);semak('Sambung main',e('return i.pemain.aksi.time')>t1)
+    g.locator('#laju').tap();semak('Kelajuan perlahan',e('return i.pemain.laju')==.5);g.locator('#laju').tap();g.locator('#laju').tap()
+    g.locator('#garis').evaluate("n=>{n.value=990;n.dispatchEvent(new Event('input',{bubbles:true}))}");g.wait_for_timeout(500);semak('Seret garis masa',e('return i.pemain.kemajuan')>.98)
+    g.locator('#ulang').tap();g.locator('#main').tap();a=0
+    for _ in range(80):
+        g.wait_for_timeout(300);k=e('return i.pemain.kemajuan')
+        if k<.5:a=1;break
+    semak('Ulang automatik',a);g.locator('#ulang').tap()
+    g.locator('#berturut').tap();g.wait_for_function("iprayer3d.pemain.kini.id==='iktidal'",timeout=90000);semak('Ikut urutan ke posisi seterusnya',True);g.locator('#berturut').tap()
+    g.locator('#maju').tap();semak('Butang posisi seterusnya',e("return i.pemain.kini.id")=='sujud');g.locator('#undur').tap();semak('Butang posisi sebelum',e("return i.pemain.kini.id")=='iktidal')
+    # kamera
+    az="const p=i.pentas.kamera.position,t=i.kamera.o.target;return [Math.atan2(p.x-t.x,p.z-t.z)*57.2958,p.distanceTo(t)]"
+    g.wait_for_timeout(2500);k0=e(az);kum=0;lalu=k0[0]
+    for _ in range(5):
+        g.mouse.move(60,180);g.mouse.down();g.mouse.move(150,182,steps=4);g.mouse.move(240,184,steps=4);g.mouse.up();g.wait_for_timeout(700);n=e(az)[0];kum+=abs((n-lalu+540)%360-180);lalu=n
+    semak('Kamera pusing 360 darjah',kum>=360,f'{kum:.0f} darjah')
+    j0=e(az)[1];g.locator('#zumMasuk').tap();g.wait_for_timeout(400);j1=e(az)[1];g.locator('#zumKeluar').tap();g.locator('#zumKeluar').tap();g.wait_for_timeout(400);j2=e(az)[1];semak('Zum masuk dan keluar',j1<j0<j2,f'{j1:.2f} < {j0:.2f} < {j2:.2f}')
+    g.locator('#bukaKamera').tap();semak('Menu kamera dibuka',g.locator('#kamera').is_visible());g.locator('#kamera button',has_text='Kaki').tap();g.wait_for_timeout(300);semak('Fokus kaki',e("return i.kamera.fokus")=='kaki' and not g.locator('#kamera').is_visible())
+    # suasana
+    m0=e('return i.masjid.mod');g.locator('#suasana').tap();g.wait_for_timeout(300);m1=e('return i.masjid.mod');semak('Tukar siang dan malam',{m0,m1}=={'siang','malam'});g.locator('#suasana').tap() if m1=='siang' else None;g.wait_for_timeout(300);semak('Lampu masjid menyala waktu malam',e("return i.masjid.titikHalo.visible&&i.masjid.titikHalo.geometry.attributes.position.count")>40,str(e("return i.masjid.titikHalo.geometry.attributes.position.count"))+' lampu')
+    # penerangan
+    g.locator('.posisi[data-id=sujud]').evaluate('n=>n.click()');g.locator('#baca').tap();g.wait_for_timeout(400);x=g.locator('#butiran').inner_text();semak('Penerangan, rujukan dan status semakan dipaparkan',all(s in x for s in('Tujuh anggota','YADIM','muka surat','Dalam semakan')) and 'undefined' not in x)
+    kotak=g.evaluate("()=>[document.documentElement.scrollWidth<=innerWidth,[...document.querySelectorAll('button')].filter(b=>b.offsetParent&&b.offsetHeight<36).map(b=>b.id||b.className)]");semak('Muat dalam telefon kecil, butang cukup besar',kotak[0] and set(kotak[1])<={'tarik'},str(kotak[1]))
+    ing=e("return i.pentas.r.info.render");semak('Beban ringan',ing['triangles']<200000 and ing['calls']<80,f"{ing['triangles']} segi tiga, {ing['calls']} panggilan lukis")
+    semak('Tiada ralat dalam konsol',not ralat,str(ralat[:4]))
+    b.close()
+finally:
+    P and P.kill()
+print(f'\n{LULUS} lulus, {GAGAL} gagal');sys.exit(GAGAL>0)
