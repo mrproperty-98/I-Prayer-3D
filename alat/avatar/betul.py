@@ -1,7 +1,8 @@
 """Pembetulan gerakan yang diluluskan pemilik (31 Dis 2026). Rakaman asal tidak diubah; pembetulan ditambah semasa bina GLB.
 1. Rukuk (lelaki, wanita): tapak tangan rapat memegang lutut, jari turun di atas lutut.
 2. Berdiri (wanita): kaki dirapatkan.
-3. Duduk, tahiyat dan salam: tangan ke depan di penjuru lutut, hujung jari tidak melebihi lutut."""
+3. Duduk, tahiyat dan salam: tangan ke depan di penjuru lutut, hujung jari tidak melebihi lutut.
+4. Duduk: sarung menutup tumit dan jari kaki, tidak ditembusi."""
 import numpy as np
 from scipy.spatial import cKDTree
 from scipy.spatial.transform import Rotation as Ro,Slerp
@@ -29,6 +30,7 @@ def betulkan(m,o,p):
         wf=np.zeros(F);d=seg['diri'];wf[d['m']:d['m']+d['n']]=1
         s=seg['sujud'];a,b=s['h']['sisi'][1],s['h']['simpuh'][0]-4;fr=np.arange(s['m'],b);wf[fr]=1-lembut((fr-a)/(b-a))
         s=seg['bangun'];a,b=s['h']['qiam'][1],s['h']['tolak'][0];fr=np.arange(s['m'],b);wf[fr]=1-lembut((fr-a)/(b-a))
+        s=seg['bangunA'];a,b=s['h']['sisi'][1],s['h']['simpuh'][0]-4;fr=np.arange(s['m'],b);wf[fr]=1-lembut((fr-a)/(b-a))
         for f in np.where(wf>1e-4)[0]:
             ubah.add(f);pj=g.p(f,'pel')[1]
             for t,sx in(('L',1),('R',-1)):
@@ -139,6 +141,34 @@ def betulkan(m,o,p):
         for fs_,ws_ in bb:
             for f,w in zip(fs_,ws_):
                 if w>1e-3:D[f,:,1]-=q*w**2.2
+    # ---------- 4. kain menutup kaki semasa duduk ----------
+    # kulit kaki yang menembusi kain (bukan yang keluar dari kelepet) dilitupi: kain ditolak keluar mengikut arah permukaannya
+    def nrm(X):
+        n_=np.cross(X[kf[:,1]]-X[kf[:,0]],X[kf[:,2]]-X[kf[:,0]]);N=np.zeros_like(X)
+        for k in range(3):np.add.at(N,kf[:,k],n_)
+        return N/np.maximum(np.linalg.norm(N,axis=1,keepdims=True),1e-9)
+    kaki=np.isin(bi[:,0],[g.i[x+'.'+t] for x in('kaki','jarik','ll') for t in'LR']);kiri=np.isin(bi[:,0],[g.i['kaki.L'],g.i['jarik.L']])
+    from embreex import rtcore_scene as rs;from embreex.mesh_construction import TriangleMesh
+    def jarak(X,a_,d_):  # jarak ke kain sepanjang sinar (1e9 jika tiada)
+        sc=rs.EmbreeScene();TriangleMesh(sc,X[kf].astype(np.float32));r=sc.run(a_.astype(np.float32),d_.astype(np.float32),output=1);return np.where(r['primID']>=0,r['tfar'],1e9)
+    for no,(bb,th) in enumerate(KUM):
+        f=(HU(*th[0],0)+HU(*th[0],1))//2;X0_=kain(f)+D[f];S=kulit(f);S=S[kaki&(~kiri if no==2 else True)];S=S[S[:,1]>.035];U_=np.zeros((nk,3));awal_=None
+        for _ in range(12):
+            X=X0_+U_;N=nrm(X);H=N*[1,.35,1];H/=np.maximum(np.linalg.norm(H,axis=1,keepdims=True),1e-9)
+            luar=(jarak(X,X+H*.004,H)>.35)&(X[:,1]>.02)&(np.linalg.norm(N*[1,0,1],axis=1)>.35);L_=np.where(luar)[0]  # lapisan kain paling luar
+            tr=cKDTree(X[L_]);dd,ii=tr.query(S,k=6);c_=L_[np.minimum(ii,len(L_)-1)];r=S[:,None]-X[c_];k_=np.einsum('nkj,nkj->nk',r,H[c_]);tepi=np.linalg.norm(r-k_[...,None]*H[c_],axis=2)
+            bebas=(jarak(X,S+H[c_[:,0]]*.002,H[c_[:,0]])>.35)  # kulit yang betul-betul kelihatan dari luar
+            dl=np.where((tepi<.025)&(k_>-.004)&(k_<.075)&bebas[:,None],k_+.016,0)
+            if awal_ is None:awal_=((dl>.016).any(1).sum(),dl.max())
+            if dl.max()<.0125:break
+            t_=np.zeros(nk);np.maximum.at(t_,c_.ravel(),dl.ravel());h_=t_.copy()
+            for _2 in range(7):h_=np.maximum(t_,.45*h_+.55*(B@h_))
+            U_+=H*(np.minimum(h_,.03)*(~atas|(t_>0)|(h_>.004)))[:,None]
+        U_[:,1]=np.maximum(U_[:,1],.003-X0_[:,1]);n_=np.linalg.norm(U_,axis=1);U_*=np.minimum(1,.095/np.maximum(n_,1e-9))[:,None]
+        lapor.append((th[0][1],'kaki tembus kain: titik',int(awal_[0]),'maks cm',round(float(awal_[1])*100,1),'-> titik',int((dl>.016).any(1).sum()),'maks cm',round(float(dl.max())*100,1),'alih kain cm',round(float(n_.max())*100,1),'vertex',int((n_>.003).sum())))
+        for fs_,ws_ in bb:
+            for f,w in zip(fs_,ws_):
+                if w>1e-3:D[f]+=U_*w**1.6
     # jadikan komponen tambahan kain
     ub=np.array(sorted(ubah));Y=D[ub].reshape(len(ub),-1);U,sv,Vt=np.linalg.svd(Y@Y.T);n=1
     while n<18 and np.sqrt(sv[n:].sum()/(len(ub)*nk))>.0003:n+=1

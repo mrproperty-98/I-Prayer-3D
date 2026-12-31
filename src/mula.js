@@ -6,6 +6,8 @@ import { Avatar } from './teras/avatar.js';
 import { Pemain } from './teras/pemain.js';
 import { Kamera } from './teras/kamera.js';
 import { Panel } from './antara_muka/panel.js';
+import { Solat } from './solat/solat.js';
+import { PanelSolat } from './antara_muka/solat.js';
 
 const ingat = { // storan pelayar boleh disekat; jangan sampai app terhenti
   baca(k, l) { try { return localStorage.getItem('iprayer3d.' + k) ?? l; } catch { return l; } },
@@ -16,7 +18,7 @@ const gagal = t => { const m = document.getElementById('muat'); if (m) { m.class
 async function mula() {
   let pentas;
   try { pentas = new Pentas(document.getElementById('kanvas')); } catch { return gagal('Pelayar ini tidak menyokong paparan 3D (WebGL 2). Cuba Chrome versi terkini.'); }
-  const [data, senaraiModel] = await Promise.all([muatJSON('data/posisi.json'), muatJSON('data/model.json')]);
+  const [data, senaraiModel, dataSolat] = await Promise.all([muatJSON('data/posisi.json'), muatJSON('data/model.json'), muatJSON('data/solat.json')]);
   const model = senaraiModel.model, masjid = new Masjid(pentas), avatar = new Avatar(pentas.babak, data.posisi.map(p => p.klip));
   const pemain = new Pemain(avatar, data.posisi, data.urutan), kamera = new Kamera(pentas, avatar);
   const peta = new Map(model.map(m => [m.id, m]));
@@ -36,6 +38,8 @@ async function mula() {
   };
   const ujiModel = async fail => tukarModel('uji', { id: 'uji-' + fail.name + fail.size, nama: fail.name, jantina: panel.kiniModel?.jantina, bait: await fail.arrayBuffer() });
   const panel = new Panel({ data, model, pemain, kamera, tukarModel, tukarSuasana: () => suasana(masjid.mod === 'siang' ? 'malam' : 'siang'), ujiModel });
+
+  const solat = new Solat({ data: dataSolat, pemain, kamera }), panelSolat = new PanelSolat({ solat, pemain, data: dataSolat, ingat, panel });
 
   // muat masjid dan avatar serentak
   const maju = { a: 0, b: 0 }, lapor = () => panel.kemajuan(maju.a * 0.25 + maju.b * 0.7, maju.b > 0.5 ? 'Memuatkan avatar' : 'Memuatkan masjid');
@@ -57,7 +61,7 @@ async function mula() {
     if (!berjalan || document.hidden || !pentas.giliran(kini)) return;
     const dt = Math.min(0.1, Math.max(0, (kini - lalu) / 1000)); lalu = kini; masa += dt;
     const t0 = performance.now();
-    avatar.kemaskini(pemain.kemaskini(dt), masa);
+    solat.kemaskini(dt); avatar.kemaskini(pemain.kemaskini(dt), masa);
     masjid.ikut(avatar.titik('Hips'));
     kamera.kemaskini(dt);
     if (n++ % 6 === 0) panel.bingkai(); // panel tidak perlu dilukis semula setiap bingkai
@@ -73,7 +77,7 @@ async function mula() {
   if (!navigator.connection?.saveData) setTimeout(() => { for (const x of model) if (x.id !== m.info.id) fetch(x.url, { priority: 'low' }).then(r => r.arrayBuffer()).catch(() => {}); }, 6000);
 
   // untuk ujian automatik dan pembangunan
-  window.iprayer3d = { pentas, masjid, avatar, pemain, kamera, panel, suasana, tukarModel, bingkai, henti() { berjalan = false; }, siap: true };
+  window.iprayer3d = { pentas, masjid, avatar, pemain, kamera, panel, solat, panelSolat, suasana, tukarModel, bingkai, henti() { berjalan = false; }, siap: true };
 }
 
 mula().catch(e => { console.error(e); gagal('Aplikasi tidak dapat dimuatkan. Semak sambungan internet, kemudian muat semula halaman.'); });

@@ -22,3 +22,6 @@ Aplikasi akan memindahkannya sendiri daripada kumpulan **Dalam semakan** ke kump
 ## Pembetulan gerakan
 
 Pembetulan yang diluluskan pemilik ditulis dalam `alat/avatar/betul.py`. Rakaman gerakan asal tidak diubah.
+
+## Gerakan tambahan solat penuh
+Qunut, telunjuk semasa syahadah, bangun dari tahiyat awal, dan salam kanan/kiri diambil daripada rakaman I Prayer yang sama. Statusnya **dalam semakan** sehingga disahkan dalam aplikasi ini. Selepas disahkan, buang namanya daripada `dalam_semakan` dalam `data/solat.json`.

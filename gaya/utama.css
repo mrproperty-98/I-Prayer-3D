@@ -101,10 +101,51 @@ h2{font-size:21px;line-height:1.2;font-weight:700;letter-spacing:-.02em;text-wra
 @media (max-width:899px) and (orientation:portrait){.buka #alat{visibility:hidden}}
 @media (max-width:374px){.pilih button{padding:0 10px}.teks{padding:0 9px}.butang .ikon:not(.utama){width:40px}}
 
+/* mod: belajar posisi atau solat penuh */
+@font-face{font-family:"Amiri Quran";src:url("../pustaka/fon/amiri-quran-arabic-400-normal.woff2") format("woff2");font-display:swap}
+#mod{margin:0 14px 8px;background:rgba(0,0,0,.22);flex:none}
+#mod button{flex:1;height:36px;padding:0 8px}
+.pilih [aria-selected=true]{background:var(--perak);color:var(--gelap)}
+#solat{display:none;flex-direction:column;min-height:0;padding:2px 16px 4px;gap:10px}
+.modSolat #solat{display:flex}
+.modSolat #tajuk,.modSolat #butiran,.modSolat #kawalan,.modSolat #senarai,.solatJalan #mod{display:none!important}
+#solatPilih{overflow-y:auto;overscroll-behavior:contain;display:grid;gap:12px}
+.medan h3{font-size:13px;font-weight:600;color:var(--lembut);margin-bottom:5px}
+.seg{display:flex;gap:4px;background:rgba(0,0,0,.2);border-radius:14px;padding:3px}
+.seg button{flex:1 1 auto;min-height:38px;padding:4px 6px;border-radius:11px;font-size:13.5px;font-weight:600;color:var(--lembut)}
+.seg [aria-checked=true]{background:var(--perak);color:var(--gelap)}
+#imam{width:100%;height:44px;border-radius:14px;border:1px solid var(--tepi);background:#253246;color:var(--dakwat);padding:0 12px;font:inherit;font-size:16px}
+.kecil,#sNota{font-size:13px;line-height:1.45;color:var(--lembut)}
+#sButang{display:flex;gap:8px;flex:none}
+#sMula{flex:1;height:52px;border-radius:16px;background:var(--perak);color:var(--gelap);font-weight:700;font-size:16px;display:flex;align-items:center;justify-content:center;gap:9px}
+#sMula svg{width:20px;height:20px}
+#sTamat{height:52px;padding:0 20px;border-radius:16px;background:var(--kaca2);font-weight:600}
+#solatJalan{display:flex;flex-direction:column;gap:8px;min-height:0}
+#sLangkah{font-weight:700;font-size:15px}
+#sKemajuan,#sGiliran b{height:3px;border-radius:9px;background:rgba(255,255,255,.18);overflow:hidden;display:block}
+#sKemajuan i,#sGiliran i{display:block;height:100%;background:var(--perak);transform:scaleX(0);transform-origin:left;transition:transform .5s}
+#sBaca{height:clamp(170px,27vh,250px);display:flex;flex-direction:column;justify-content:center;gap:8px;text-align:center;overflow:hidden}
+#sArab{font:400 34px/1.95 "Amiri Quran","Noto Naskh Arabic",serif;text-wrap:balance}
+#sArab:empty{display:none}
+#sRumi{font-size:16px;line-height:1.4;font-weight:600;text-wrap:balance}
+#sMaksud{font-size:14px;line-height:1.45;color:var(--lembut);text-wrap:balance}
+#sGiliran{display:grid;gap:6px;font-size:13px;font-weight:600;text-align:center;color:var(--lembut)}
+#sGiliran[data-fasa=giliran],#sGiliran[data-fasa=baca]{color:var(--emas)}
+#sGiliran i{background:var(--emas);transition:none}
+#sGiliran[data-fasa=dengar] b{visibility:hidden}
+.solatJeda #sGiliran i{animation-play-state:paused!important}
+.solatJalan #jantina{opacity:.45}
+@keyframes isi{to{transform:scaleX(1)}}
+
 /* desktop, tablet melintang dan telefon melintang: panel di kanan */
 @media (min-width:900px),(orientation:landscape) and (max-height:560px){
   #panel{left:auto;right:calc(12px + var(--ar));top:calc(12px + var(--at));bottom:calc(12px + var(--ab));width:380px;max-height:none;padding:6px 0 14px}
   #tarik,#baca{display:none}
+  #mod{margin:10px 16px 0}
+  .modSolat #solat{flex:1;padding:14px 20px 4px}
+  #solatJalan{flex:1}
+  #sBaca{flex:1;height:auto}
+  #sNota{margin-top:auto}
   #tajuk{padding:14px 20px 0}
   h2{font-size:25px}
   #butiran{display:block;flex:1 1 auto;min-height:0;padding:14px 20px 8px}
@@ -125,6 +166,7 @@ h2{font-size:21px;line-height:1.2;font-weight:700;letter-spacing:-.02em;text-wra
   #butiran{padding:8px 16px}
   .posisi{width:70px;padding:2px 2px 4px}.posisi .gambar{height:36px}.posisi .label{font-size:11px}
   #kawalan{padding:2px 10px 0}.butang .utama{width:44px;height:44px}#senarai{margin-top:2px}#garis{height:20px}
+  #mod{margin:8px 10px 0}#mod button{height:32px}.modSolat #solat{padding:8px 12px 2px;gap:6px}#sMula,#sTamat{height:42px}.solatJalan #panel{width:min(430px,56vw)}.solatJalan #atas,.solatJalan #alat{right:calc(min(430px,56vw) + 22px + var(--ar))}
   #atas,#alat{right:calc(min(330px,44vw) + 22px + var(--ar))}.timbul{right:calc(min(330px,44vw) + 76px + var(--ar))}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

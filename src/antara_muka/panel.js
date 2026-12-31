@@ -65,7 +65,7 @@ export class Panel {
     $('kanvas').addEventListener('pointerdown', () => this.tutup());
     p.addEventListener('posisi', e => this.posisi(e.detail)); p.addEventListener('keadaan', () => this.keadaan());
     addEventListener('keydown', e => {
-      if (e.target.matches('input')) return;
+      if (e.target.matches('input,select') || document.body.classList.contains('modSolat')) return;
       const k = { ' ': () => p.togol(), ArrowRight: () => p.langkah(1), ArrowLeft: () => p.langkah(-1), r: () => p.mulaSemula(), Escape: () => { this.tutup(); this.penerangan(false); } }[e.key];
       if (k && !(e.key === ' ' && e.target.matches('button'))) { e.preventDefault(); k(); }
     });
@@ -93,7 +93,7 @@ export class Panel {
       buat('p', { class: 'rujukan' }, document.createTextNode('Rujukan: '), buat('a', { href: this.data.sumber[0].url, target: '_blank', rel: 'noopener', teks: p.rujukan.sumber }), document.createTextNode(`, muka surat ${p.rujukan.muka}.`))].filter(Boolean));
     for (const g of document.querySelectorAll('.gambar')) g.style.backgroundImage = `url(aset/posisi/${jantina === 'wanita' ? 'wanita' : 'lelaki'}/${g.parentNode.dataset.id}.webp)`;
     for (const b of document.querySelectorAll('.posisi')) { const kini = b.dataset.id === p.id; if (kini) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); if (kini) { const w = $('senarai'); if (w.scrollWidth > w.clientWidth) w.scrollTo({ left: b.getBoundingClientRect().left - w.getBoundingClientRect().left + w.scrollLeft - w.clientWidth / 2 + b.offsetWidth / 2, behavior: 'smooth' }); else b.scrollIntoView({ block: 'nearest' }); } }
-    this.kamera.ke({ ...p.kamera, fokus: 'badan' });
+    if (!document.body.classList.contains('solatJalan')) this.kamera.ke({ ...p.kamera, fokus: 'badan' });
   }
 
   keadaan() {

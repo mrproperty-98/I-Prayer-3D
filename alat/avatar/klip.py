@@ -14,4 +14,18 @@ KLIP = [
  ('tahiyat_awal',          [('awal','sujud1','tahiyatA21')]),
  ('tahiyat_akhir',         [('turunB','sujud0','tahiyat1'),('akhir','tahiyat1','tahiyat21')]),
  ('salam',                 [('akhir','tahiyat21','tahiyat41')]),
+ # --- klip tambahan untuk solat penuh ---
+ ('qunut',                 [('diri','iktidal1','qunut1')]),
+ ('selepas_qunut',         [('diri','qunut1','iktidal21')]),
+ ('duduk_awal',            [('awal','sujud1','tahiyatA1')]),
+ ('telunjuk_awal_naik',    [('awal','tahiyatA1','telunjukA1')]),
+ ('telunjuk_awal_turun',   [('awal','telunjukA1','tahiyatA21')]),
+ ('bangun_awal',           [('bangunA','tahiyatA0','qiam1')]),
+ ('duduk_akhir',           [('turunB','sujud0','tahiyat1')]),
+ ('telunjuk_akhir_naik',   [('akhir','tahiyat1','telunjuk1')]),
+ ('telunjuk_akhir_turun',  [('akhir','telunjuk1','tahiyat21')]),
+ ('salam_kanan',           [('akhir','tahiyat21','salamKa1')]),
+ ('salam_tengah',          [('akhir','salamKa1','tahiyat31')]),
+ ('salam_kiri',            [('akhir','tahiyat31','salamKi1')]),
+ ('salam_selesai',         [('akhir','salamKi1','tahiyat41')]),
 ]

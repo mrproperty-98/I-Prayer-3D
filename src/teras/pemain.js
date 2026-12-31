@@ -18,6 +18,15 @@ export class Pemain extends EventTarget {
     return a;
   }
 
+  // main satu klip mengikut nama (solat penuh). Janji selesai apabila klip habis
+  klip(nama, pudar) {
+    const lama = this.aksi, a = this.aksiKlip(nama);
+    a.reset(); a.play(); a.setEffectiveWeight(1);
+    if (lama && lama !== a) a.crossFadeFrom(lama, pudar ?? (lama.time >= lama.getClip().duration - 0.05 ? 0.18 : 0.5), false);
+    this.aksi = a; this.tamat = false; this.janji?.();
+    return new Promise(y => { this.janji = y; });
+  }
+
   // pergi ke satu posisi. t = 0 mula dari awal gerakan; t = 1 terus ke kedudukan akhir
   pergi(id, { t = 0, main = true, segera = false } = {}) {
     const p = this.posisi.get(id); if (!p) return;
@@ -49,6 +58,10 @@ export class Pemain extends EventTarget {
   // dipanggil setiap bingkai; pulangkan masa yang mesti dimainkan
   kemaskini(dt) {
     if (!this.aksi) return 0;
+    if (this.modSolat) {
+      if (this.kemajuan >= 0.999 && this.janji) { const y = this.janji; this.janji = null; y(); }
+      return this.bekuSolat ? 0 : dt;
+    }
     const pudar = this.aksi.getEffectiveWeight() < 0.999;
     if (this.kemajuan >= 1 && !this.tamat) { this.tamat = true; this.siar('keadaan'); }
     if (this.tamat && this.main_) {

@@ -35,6 +35,11 @@ try:
         for q in('duduk_antara_dua_sujud','tahiyat_awal','tahiyat_akhir'):
             h=e("i.pemain.pergi('"+q+"',{t:1,main:false,segera:true});i.avatar.kemaskini(0,0);const V=n=>i.avatar.titik(n);return ['Left','Right'].map(s=>{const k=V(s+'LowerLeg'),d=k.clone().sub(V(s+'UpperLeg'));d.y=0;d.normalize();return Math.max(...['Index','Middle','Ring','Little'].map(j=>V(s+j+'Distal').sub(k).dot(d)))*100+2.2})")
             semak(f'{m}: {q}: tangan di penjuru lutut, jari tidak melebihi lutut',max(h)<6.6 and h[0]>1,f'hujung jari kiri {h[0]:.1f}, kanan {h[1]:.1f} cm dari sendi lutut')
+        # sambungan klip solat penuh: kedudukan akhir klip lama = awal klip baharu
+        j=e("""const m=i.avatar.pemacu,T=['Hips','Head','LeftHand','RightHand','LeftFoot','RightFoot','RightIndexDistal','LeftLowerArm','RightLowerArm'];
+          const pose=(n,t)=>{m.adun.stopAllAction();const a=i.pemain.aksiKlip(n);a.reset();a.play();a.setEffectiveWeight(1);a.time=t*a.getClip().duration;i.avatar.kemaskini(0,0);return T.map(x=>i.avatar.titik(x))};let mx=[0,''];
+          for(const L of ['berdiri takbiratul_ihram bersedekap rukuk iktidal sujud duduk_antara_dua_sujud sujud_kedua bangun rukuk iktidal qunut selepas_qunut sujud','sujud_kedua duduk_awal telunjuk_awal_naik telunjuk_awal_turun bangun_awal rukuk','sujud_kedua duduk_akhir telunjuk_akhir_naik telunjuk_akhir_turun salam_kanan salam_tengah salam_kiri salam_selesai'].map(x=>x.split(' ')))for(let k=1;k<L.length;k++){const a=pose(L[k-1],.9999),b=pose(L[k],0);const d=Math.max(...a.map((p,q)=>p.distanceTo(b[q])*100));if(d>mx[0])mx=[d,L[k-1]+' ke '+L[k]]}
+          return mx""");semak(f'{m}: semua gerakan solat bersambung tanpa lompatan',j[0]<1,f'{j[0]:.2f} cm {j[1]}')
         k=e("i.pemain.pergi('berdiri',{t:1,main:false,segera:true});i.avatar.kemaskini(0,0);return i.avatar.titik('LeftFoot').distanceTo(i.avatar.titik('RightFoot'))*100");semak(f'{m}: jarak buku lali semasa berdiri',k<11 if m=='wanita' else 17<k<26,f'{k:.1f} cm')
     g.locator('.posisi[data-id=rukuk]').evaluate('n=>n.click()');g.wait_for_timeout(500);t0=e('return i.pemain.aksi.time');g.wait_for_timeout(1500);t1=e('return i.pemain.aksi.time');semak('Animasi bermain',t1>t0,f'{t0:.2f} ke {t1:.2f}')
     g.locator('#main').tap();g.wait_for_timeout(300);t0=e('return i.pemain.aksi.time');g.wait_for_timeout(900);t1=e('return i.pemain.aksi.time');semak('Berhenti',abs(t1-t0)<.12,f'{t0:.2f} ke {t1:.2f}')
@@ -63,7 +68,26 @@ try:
     n_sah=sum(p['semakan']['status']=='disahkan' for p in data['posisi']);semak('Posisi disahkan diasingkan daripada yang masih disemak',g.locator('.kumpulan[data-status=disahkan] .posisi').count()==n_sah and g.locator('.kumpulan[data-status=dalam_semakan] .posisi').count()==len(data['posisi'])-n_sah,f'{n_sah} disahkan')
     kotak=g.evaluate("()=>[document.documentElement.scrollWidth<=innerWidth,[...document.querySelectorAll('button')].filter(b=>b.offsetParent&&b.offsetHeight<36).map(b=>b.id||b.className)]");semak('Muat dalam telefon kecil, butang cukup besar',kotak[0] and set(kotak[1])<={'tarik'},str(kotak[1]))
     ing=e("return i.pentas.r.info.render");semak('Beban ringan',ing['triangles']<200000 and ing['calls']<80,f"{ing['triangles']} segi tiga, {ing['calls']} panggilan lukis")
-    semak('Tiada ralat dalam konsol',not ralat,str(ralat[:4]))
+    # ---------- solat penuh ----------
+    S=json.load(open(H+'/data/solat.json'));tiada=[f'{j}/{k}' for j in('lelaki','wanita') for k in S['bacaan'] if k not in S['imam']['s']['ayat'] and not os.path.exists(f'{H}/aset/suara/{j}/{k}.mp3')]
+    semak('Setiap bacaan ada rakaman untuk lelaki dan wanita',not tiada,str(tiada[:4]));semak('Al-Fatihah dan surah guna rakaman imam, bukan suara jana',all(set(x['ayat'])>={f'f{n}' for n in range(1,8)} for x in S['imam'].values()) and not any(os.path.exists(f'{H}/aset/suara/{j}/f{n}.mp3') for j in('lelaki','wanita') for n in range(1,8)),f"{len(S['imam'])} imam")
+    g.locator('#jantina [data-id=lelaki]').tap();g.wait_for_function("iprayer3d.avatar.kini.info.id==='lelaki'");g.locator('[data-mod=solat]').tap();semak('Mod solat penuh dibuka',g.locator('#sMula').is_visible() and not g.locator('#kawalan').is_visible())
+    g.locator('#solatPilih [data-v=maghrib]').tap();semak('Pilih waktu','3 rakaat' in g.locator('#sNota').inner_text() and 'Maghrib' in g.locator('#sMula').inner_text())
+    semak('Gerakan belum disahkan ditanda dalam solat penuh',not S['dalam_semakan'] or 'masih dalam semakan' in g.locator('#sNota').inner_text())
+    g.locator('#solatPilih [data-v=subuh]').tap();g.locator('#sMula').tap();g.wait_for_function("iprayer3d.solat.jam>1.5",timeout=60000)
+    semak('Bacaan Arab, rumi dan maksud dipaparkan',all(len(g.locator(x).inner_text())>5 for x in('#sArab','#sRumi','#sMaksud')) and 'Rakaat 1 daripada 2' in g.locator('#sLangkah').inner_text())
+    semak('Tiada butang langkau semasa solat',g.evaluate("()=>[...document.querySelectorAll('#panel button')].filter(b=>b.offsetParent&&!b.closest('[inert]')).map(b=>b.id).sort().join()")in('sMula,sTamat','sMula,sTamat,tarik'))
+    g.locator('#sMula').tap();g.wait_for_timeout(300);t0=e('return i.solat.jam');g.wait_for_timeout(1200);semak('Jeda solat',e('return i.solat.jam')==t0 and e('return i.solat.keadaan')=='jeda');g.locator('#sMula').tap();g.wait_for_timeout(1200);semak('Sambung solat',e('return i.solat.jam')>t0)
+    g.locator('#sTamat').tap();semak('Tamat solat',e('return i.solat.keadaan')=='sedia' and g.locator('#solatPilih').is_visible())
+    # lima waktu penuh dari niat hingga salam, masa dipercepat dan suara diganti senyap
+    lari="""async([w,penuh])=>{const i=iprayer3d,s=i.solat,b=[],k=[],a=s.suara,ab=a.ambil,am=a.main,ak=i.pemain.klip;a.ambil=async()=>{};a.main=async x=>{b.push(x);return{tempoh:.5,habis:s.tunggu(.5)}};i.pemain.klip=function(n,p){k.push(n);return ak.call(this,n,p)};let t=0,n=0;s.mula({waktu:w,penuh,ikut:false,imam:'s',jantina:'lelaki'}).then(()=>t=1);
+      while(!t&&n++<30000){s.kemaskini(.05);i.avatar.kemaskini(i.pemain.kemaskini(.05),0);for(let q=0;q<6;q++)await 0;if(n%40==0)await new Promise(r=>setTimeout(r))}
+      const r=[s.keadaan,b.join()===s.urutan({waktu:w,penuh}).flatMap(x=>x[4]).join(),k.filter(x=>x==='rukuk').length,k.filter(x=>x.startsWith('sujud')).length,k.at(-1)];a.ambil=ab;a.main=am;i.pemain.klip=ak;s.tamat();return r}"""
+    for w,(nama,r) in S['waktu'].items():
+        for f in(False,True):x=g.evaluate(lari,[w,f]);semak(f"Solat {nama} {'penuh' if f else 'ringkas'}: niat hingga salam",x==['tamat',True,r,r*2,'salam_selesai'],str(x))
+    g.locator('[data-mod=posisi]').tap();semak('Kembali ke belajar posisi',g.locator('#kawalan').is_visible())
+    luar2=[x for x in luar if not x.startswith('https://everyayah.com/data/')];semak('Hanya ayat al-Quran dimuat dari luar',not luar2,str(luar2[:3]))
+    ralat=[x for x in ralat if 'everyayah' not in x and 'ERR_' not in x];semak('Tiada ralat dalam konsol',not ralat,str(ralat[:4]))
     b.close()
 finally:
     P and P.kill()

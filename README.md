@@ -2,7 +2,9 @@
 
 Platform pembelajaran solat 3D untuk telefon Android dan desktop. Avatar lelaki dan wanita, 10 posisi solat dengan animasi berasingan, masjid 3D siang dan malam.
 
-Jalan terus di GitHub Pages: tiada langkah bina, tiada pelayan, tiada pustaka dari luar.
+Belajar satu posisi demi satu posisi, atau ikut solat penuh lima waktu dari niat hingga salam dengan bacaan.
+
+Jalan terus di GitHub Pages: tiada langkah bina, tiada pelayan, tiada pustaka dari luar. Hanya ayat al-Quran dimuat dari EveryAyah semasa solat penuh.
 
 ## Cuba di komputer
 
@@ -22,7 +24,10 @@ python3 -m http.server 8000     # kemudian buka http://localhost:8000
 | `src/teras/pemain.js` | Main, henti, ulang, kelajuan, urutan |
 | `src/teras/kamera.js` | Pusing 360°, zum, sudut dan fokus |
 | `src/teras/sasaran.js` | Pindah gerakan solat ke model GLB profesional |
+| `src/solat/` | Solat penuh: susunan langkah, suara dan masa giliran |
 | `src/antara_muka/` | Panel, butang, ikon |
+| `data/solat.json` | Urutan lima waktu, teks bacaan dan senarai imam |
+| `aset/suara/` | Rakaman bacaan lelaki dan wanita |
 | `data/posisi.json` | Penerangan, rujukan, sudut kamera dan **status semakan** setiap posisi |
 | `data/model.json` | Senarai model avatar |
 | `aset/` | Model, peta cahaya masjid, gambar posisi |
