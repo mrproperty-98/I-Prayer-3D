@@ -11,7 +11,7 @@
 - Sistem model GLB profesional, dengan butang uji dalam aplikasi.
 - Prestasi menyesuaikan diri: rentak bingkai sekata pada skrin 90, 120 dan 144 Hz. Tambah `?ukur=1` pada alamat untuk melihat kelajuan sebenar.
 
-## Fasa 2: siap untuk disemak
+## Fasa 2: siap
 - Solat penuh lima waktu, dari niat hingga salam, bersambung tanpa langkau. Boleh dijeda.
 - Bacaan ringkas atau penuh (iftitah, surah, qunut Subuh, selawat), dengan teks Arab, rumi dan maksud. Teks dan suara disalin daripada I Prayer tanpa diubah.
 - Ikut selepas suara (ada masa giliran membaca) atau dengar sahaja.
@@ -19,13 +19,12 @@
 - Gerakan tambahan: qunut, telunjuk semasa syahadah, bangun dari tahiyat awal, salam kanan dan kiri.
 - Kamera berpindah sendiri mengikut posisi; masih boleh dipusing dengan jari.
 
-## Fasa 3: siap untuk disemak
+## Fasa 3: siap
 - Lima bahasa: Melayu, Inggeris, Mandarin, Tamil dan Arab (kanan ke kiri), dengan niat bersuara dalam bahasa pengguna. Tukar melalui ikon glob.
 - Sujud lelaki: tapak tangan sejajar bahu, jauh sedikit dari muka, siku mengepak.
 - Avatar dinaik taraf: songkok baldu, garis rambut semula jadi, bukaan telekung bujur dengan dahi terbuka, jahitan dan tenunan halus, cahaya kulit yang hangat, sarung menutup kaki semasa duduk. Badan dan gerakan kekal milik projek ini.
 
 ## Belum siap
-- Sujud lelaki yang baru menunggu semakan (`docs/semakan.md`).
 - Fasa 3 belum diuji pada telefon Android sebenar (Fasa 2 sudah diuji pemilik pada Infinix Note 60 Pro dan lancar).
 - Avatar masih buatan projek ini, bukan model studio. Model studio berbayar biasanya tidak boleh diletakkan dalam repo umum; semak lesen dahulu (`docs/model-glb.md`).
 - Pilihan surah selain al-Kauthar dan al-Ikhlas.

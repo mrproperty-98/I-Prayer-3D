@@ -16,8 +16,7 @@ Aplikasi akan memindahkannya sendiri daripada kumpulan **Dalam semakan** ke kump
 
 | Posisi | Status |
 |---|---|
-| Berdiri, Takbiratul Ihram, Bersedekap, Rukuk, Iktidal, Duduk Antara Dua Sujud, Tahiyat Awal, Tahiyat Akhir, Salam | Disahkan oleh pemilik projek |
-| Sujud | Wanita tidak berubah. Lelaki: tapak tangan dipindahkan sejajar bahu dan jauh sedikit dari muka, menunggu semakan |
+| Kesemua 10 posisi, termasuk sujud lelaki dengan tapak tangan sejajar bahu | Disahkan oleh pemilik projek |
 
 ## Pembetulan gerakan
 

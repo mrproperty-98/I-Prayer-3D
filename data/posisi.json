@@ -208,12 +208,10 @@
     "muka": "23, 29 hingga 35"
    },
    "semakan": {
-    "status": "dalam_semakan",
-    "disahkan_oleh": "",
+    "status": "disahkan",
+    "disahkan_oleh": "Pemilik projek",
     "tarikh": "2027-01-01",
-    "perkara": [
-     "Tangan sujud lelaki: sejajar bahu dan jauh sedikit dari muka (dibetulkan 1 Jan 2027)."
-    ]
+    "perkara": []
    },
    "selepas": [
     "iktidal"
