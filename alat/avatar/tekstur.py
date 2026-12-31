@@ -42,14 +42,30 @@ def bising(P,skala,biji=0):
     for k in range(14):
         d=r.normal(size=3);d/=np.linalg.norm(d);s=s+np.sin(P@d*2*np.pi/(skala*r.uniform(.6,1.7))+r.uniform(0,6.3))
     return s/14**.5
-def kulit(V,Nm,F,uv,BK,s0,p,kepala,N=1536):
+def songkok(v):
+    """Songkok baldu yang licin: dinding, bibir atas dan jahitan, ikut saiz dan condong songkok asal."""
+    a=v.min(0);b=v.max(0);cz,rz,rx=(a[2]+b[2])/2,(b[2]-a[2])/2,(b[0]-a[0])/2;n=88;th=np.arange(n)/n*2*np.pi;e=2/2.35
+    ox=np.sign(np.cos(th))*np.abs(np.cos(th))**e*rx;oz=np.sign(np.sin(th))*np.abs(np.sin(th))**e*rz
+    H=.0875;pf=[(.955,.006),(.985,.0005),(1.002,.0012),(1.004,.006),(1.002,.03),(.995,.06),(.988,H-.006),(.982,H-.0018),(.972,H),(.955,H-.0004),(.93,H-.0026),(.915,H-.0024),(.6,H-.0012),(.25,H-.0010)]
+    P=[];F=[]
+    for r,h in pf:
+        z=oz*r;P.append(np.c_[ox*r,1.*a[1]+.001+.115*(z+rz)+h,cz+z])
+    P=np.concatenate(P+[np.array([[0,a[1]+.001+.115*rz+H-.001,cz]])]);m=len(pf)
+    for i in range(m-1):
+        for k in range(n):p_,q_=i*n+k,i*n+(k+1)%n;F+=[[p_,p_+n,q_],[q_,p_+n,q_+n]]
+    for k in range(n):F.append([(m-1)*n+k,m*n,(m-1)*n+(k+1)%n])
+    return P,np.array(F)
+def kulit(V,Nm,F,uv,BK,s0,p,kepala,rambut=None,N=1536):
     T,B=raster(F,uv,N);ada=T>=0;t=T[ada];b=B[ada][:,:,None];f=F[t]
     P=(V[f]*b).sum(1);n=(Nm[f]*b).sum(1);n/=np.linalg.norm(n,axis=1,keepdims=True)+1e-9;kpl=kepala[f].all(1);stk=(BK[f]==2).any(1)|(p&(BK[f]>0).any(1))
     lin=lambda h:np.array([int(h[i:i+2],16)/255 for i in(1,3,5)])
     asas=lin('#ddb79c') if p else lin('#c69c80')
     kol=np.tile(asas,(len(P),1));ks=np.full(len(P),.56);tg=np.zeros(len(P))
-    kol*=(1+.022*bising(P,.05,1)+.018*bising(P,.017,2))[:,None];kol*=1+np.array([.012,-.012,-.018])*bising(P,.028,3)[:,None]
-    tg+=.05e-3*bising(P,.0022,4)*(~kpl)+.02e-3*bising(P,.0016,5)
+    mk=np.where(kpl,.35,1.)  # muka lebih rata supaya tidak nampak berjalur
+    kol*=(1+mk*(.022*bising(P,.05,1)+.018*bising(P,.017,2)))[:,None];kol*=1+(mk*bising(P,.028,3))[:,None]*np.array([.012,-.012,-.018])
+    tg+=.05e-3*bising(P,.0022,4)*(~kpl)+.02e-3*bising(P,.0016,5)*(~kpl)
+    if kpl.any():  # liang halus dan rona pipi, dahi sedikit cerah
+        r_=np.random.default_rng(8).normal(size=(N,N));r_=gaussian_filter(r_,1.1);r_/=r_.std();tg+=np.where(kpl,.010e-3*r_[ada],0);yh=P[:,1]-s0['Head'][1];kol*=1+(kpl*(.035*np.exp(-((yh-.095)/.03)**2)-.05*np.exp(-((yh+.075)/.035)**2)))[:,None]
     merah=np.zeros(len(P));gelap=np.zeros(len(P));cerah=np.zeros(len(P))
     kpl_=kepala
     for S,sx in(('Left',1),('Right',-1)):
@@ -91,8 +107,14 @@ def kulit(V,Nm,F,uv,BK,s0,p,kepala,N=1536):
     if p:
         for S in('Left','Right'):
             H=s0[S+'Hand'];d=s0[S+'LowerArm']-H;d/=np.linalg.norm(d);stk=stk|(((P-H)@d>.018)&(np.linalg.norm((P-H)-((P-H)@d)[:,None]*d,axis=1)<.09)&~kpl)
+    if rambut is not None:  # garis rambut pudar, bukan potongan bergerigi
+        from scipy.spatial import cKDTree
+        d_=cKDTree(rambut).query(P)[0];j_=.0022*bising(P*np.array([1,.25,1]),.0035,9);m_=np.clip((.0125-d_+j_)/.0085,0,1)*kpl;m_=m_*m_*(3-2*m_);kol=kol*(1-m_[:,None])+np.array([.125,.105,.09])*m_[:,None];ks=ks*(1-m_)+.62*m_
+    if p:  # anak telekung: bujur bersih mengelilingi muka, dahi kekal terbuka
+        yk=V[kepala][:,1];yc=(yk.min()+yk.max())/2+.001;e_=np.sqrt((P[:,0]/.0535)**2+((P[:,1]-yc)/.0885)**2);e_=np.where(P[:,2]<s0['Head'][2]-.0,9,e_);lp=kpl&(e_>1);tb=np.exp(-((e_-1.0)/.022)**2)*kpl;merah*=1;kol*=(1-.22*np.exp(-((e_-.985)/.05)**2)*(kpl&(e_<=1)))[:,None]
+        stk=stk|lp;tg+=np.where(lp,.35e-3*np.exp(-((e_-1.05)/.035)**2),0)
     if stk.any():
-        s=np.array([.905,.90,.945]);kol[stk]=s;ks[stk]=.9;tg[stk]=.12e-3*np.sin(P[stk,1]*2*np.pi/.0022)
+        s=np.array([.905,.90,.945]);kol[stk]=s;ks[stk]=.9;tg[stk]+=.12e-3*np.sin(P[stk,1]*2*np.pi/.0022)*np.where(kpl[stk],.3,1)
     W=np.zeros((N,N,3));W[ada]=np.clip(kol,0,1);R=np.full((N,N),.56);R[ada]=ks;H=np.zeros((N,N));H[ada]=tg
     # isi luar pulau supaya tiada garis pada mipmap
     ix=distance_transform_edt(~ada,return_distances=False,return_indices=True);W=W[ix[0],ix[1]];R=R[ix[0],ix[1]];H=H[ix[0],ix[1]]
@@ -109,19 +131,23 @@ def tenunan(N=512):
     y,x=np.mgrid[0:N,0:N]/N;k=64;a=x*k;b=y*k;ia,ib=np.floor(a),np.floor(b);par=(ia+ib)%2;fa,fb=(a%1)-.5,(b%1)-.5
     r=np.random.default_rng(5);tb=r.normal(1,.16,(k,k));v=tb[ib.astype(int)%k,ia.astype(int)%k]
     h=np.where(par<1,np.cos(fa*np.pi)*(.75+.25*np.cos(fb*np.pi)),np.cos(fb*np.pi)*(.75+.25*np.cos(fa*np.pi)))*v*.9
-    z=r.normal(size=(N,N));ked=gaussian_filter(z,(9,22),mode='wrap');ked/=ked.std();ke2=gaussian_filter(r.normal(size=(N,N)),(26,12),mode='wrap');ke2/=ke2.std();H=h+ked*1.0+ke2*1.7
+    z=r.normal(size=(N,N));ked=gaussian_filter(z,(9,22),mode='wrap');ked/=ked.std();ke2=gaussian_filter(r.normal(size=(N,N)),(26,12),mode='wrap');ke2/=ke2.std();H=h+ked*.35+ke2*.6
     gx=(np.roll(H,-1,1)-np.roll(H,1,1))/2;gy=(np.roll(H,-1,0)-np.roll(H,1,0))/2;s=.75;nz=1/np.sqrt(1+(gx*s)**2+(gy*s)**2)
     return Image.fromarray(((np.stack([-gx*s*nz,-gy*s*nz,nz],-1)*.5+.5)*255).astype(np.uint8))
 def kain(p):
     S=2
     if not p:
         im=Image.new('RGB',(1024*S,1024*S),'#eeedf5');g=ImageDraw.Draw(im);y=lambda v:1024*(1-v);ln=lambda pts,c,w:g.line([(a*S,b*S) for a,b in pts],fill=c,width=w*S,joint='curve');x=512
-        ln([(x-22,y(.9)),(x-22,y(.52)),(x+22,y(.52)),(x+22,y(.9))],'#bfbed2',3);ln([(x-18,y(.9)),(x-18,y(.525)),(x+18,y(.525)),(x+18,y(.9))],'#d9d8e6',1);ln([(x,y(.52)),(x,y(0))],'#cbcadb',2)
+        def jahit(pts,c='#c9c8da',j=9):  # benang jahitan putus-putus
+            for (x0,y0),(x1,y1) in zip(pts[:-1],pts[1:]):
+                L=np.hypot(x1-x0,y1-y0);n=max(int(L/j),1)
+                for i in range(n):t0,t1=(i+.15)/n,(i+.72)/n;g.line([((x0+(x1-x0)*t0)*S,(y0+(y1-y0)*t0)*S),((x0+(x1-x0)*t1)*S,(y0+(y1-y0)*t1)*S)],fill=c,width=S)
+        g.rectangle([(x-20)*S,y(.9)*S,(x+20)*S,y(.52)*S],fill='#f3f2f9');ln([(x+20,y(.9)),(x+20,y(.52))],'#d2d1e0',2);ln([(x-20,y(.52)),(x+20,y(.52))],'#d9d8e6',1);jahit([(x-16,y(.9)),(x-16,y(.527)),(x+16,y(.527)),(x+16,y(.9))]);ln([(x,y(.52)),(x,y(0))],'#e0dfeb',1)
         for v in(.83,.74,.65,.56):
             c=lambda r,dx,dy:[(x+dx-r)*S,(y(v)+dy-r)*S,(x+dx+r)*S,(y(v)+dy+r)*S]
-            g.ellipse(c(9,1,2),fill='#b4b3c8');g.ellipse(c(8,0,0),fill='#fbfaff');g.ellipse(c(5.5,0,0),outline='#d5d4e2',width=S)
-            for a,b in((-2,-2),(2,-2),(-2,2),(2,2)):g.ellipse(c(1,a,b),fill='#8f8ea6')
-        po=[(640,y(.7)),(790,y(.7)),(790,y(.56)),(715,y(.535)),(640,y(.56)),(640,y(.7))];ln(po,'#bfbed2',3);ln([(640,y(.675)),(790,y(.675))],'#cfcede',2)
+            g.line([((x-1)*S,(y(v)-13)*S),((x-1)*S,(y(v)+13)*S)],fill='#d0cfde',width=2*S);g.ellipse(c(8.5,1,2),fill='#bcbbcd');g.ellipse(c(7.5,0,0),fill='#fdfcff');g.ellipse(c(5,0,0),outline='#dddce8',width=S)
+            for a,b in((-1.8,-1.8),(1.8,-1.8),(-1.8,1.8),(1.8,1.8)):g.ellipse(c(.9,a,b),fill='#8f8ea6')
+        po=[(640,y(.7)),(790,y(.7)),(790,y(.56)),(715,y(.535)),(640,y(.56)),(640,y(.7))];g.polygon([(a*S,b*S) for a,b in po],fill='#f2f1f8');ln(po[1:6],'#dbdae7',1);jahit([(645,y(.675)),(785,y(.675))]);jahit([(645,y(.695)),(645,y(.5625)),(715,y(.54)),(785,y(.5625)),(785,y(.695))])
         return[im.filter(ImageFilter.GaussianBlur(1)).resize((1024,1024),Image.LANCZOS)]
     W,H=512*S,1024*S;im=Image.new('RGB',(W,H),'#eeedf6');g=ImageDraw.Draw(im);y=lambda m:H*(1-m/.36);g.rectangle([0,y(.062),W,H],fill='#dddbea');q=np.arange(0,W+1,2)
     lk=[(a,y(.062)+7*S*abs(np.sin(a/W*np.pi*8))) for a in q];g.polygon(lk+[(W,0),(0,0)],fill='#eeedf6');g.line(lk,fill='#ffffff',width=5*S)

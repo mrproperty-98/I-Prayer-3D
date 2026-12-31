@@ -1,0 +1,4940 @@
+{
+"dalam_semakan": [],
+"sumber": "Teks, urutan dan rakaman daripada I Prayer. Jangan ubah teks bacaan tanpa kebenaran pemilik.",
+"waktu": {
+"subuh": [
+"Subuh",
+2
+],
+"zuhur": [
+"Zuhur",
+4
+],
+"asar": [
+"Asar",
+4
+],
+"maghrib": [
+"Maghrib",
+3
+],
+"isyak": [
+"Isyak",
+4
+]
+},
+"urutan": {
+"subuh_ringkas": [
+[
+1,
+"iktidal",
+"Niat",
+1,
+[
+"niat_ar",
+"niat_ms"
+],
+"Berdiri menghadap kiblat. Niat itu di hati, lafaz ini untuk membantu."
+],
+[
+1,
+"takbir",
+"Takbiratulihram",
+1,
+[
+"takbir"
+],
+"Angkat tangan. Solat bermula di sini."
+],
+[
+1,
+"qiam",
+"Al-Fatihah",
+1,
+[
+"f1",
+"f2",
+"f3",
+"f4",
+"f5",
+"f6",
+"f7",
+"amin"
+],
+"Baca sampai telinga sendiri dengar."
+],
+[
+1,
+"rukuk",
+"Rukuk",
+1,
+[
+"takbir",
+"rukuk"
+],
+"Tunduk, belakang rata, tangan pegang lutut."
+],
+[
+1,
+"iktidal",
+"Iktidal",
+1,
+[
+"samia",
+"rabbana"
+],
+"Bangun dan berdiri tegak semula."
+],
+[
+1,
+"sujud",
+"Sujud pertama",
+1,
+[
+"takbir",
+"sujud"
+],
+"Bergerak masa takbir. Dahi, tapak tangan, lutut dan jari kaki kena lantai."
+],
+[
+1,
+"duduk",
+"Duduk antara dua sujud",
+1,
+[
+"takbir",
+"d1"
+],
+"Bangun dari sujud dan duduk tenang."
+],
+[
+1,
+"sujud",
+"Sujud kedua",
+1,
+[
+"takbir",
+"sujud"
+],
+"Bergerak masa takbir. Dahi, tapak tangan, lutut dan jari kaki kena lantai."
+],
+[
+2,
+"iktidal",
+"Bangun ke rakaat kedua",
+1,
+[
+"takbir"
+],
+"Berdiri tegak semula."
+],
+[
+2,
+"qiam",
+"Al-Fatihah",
+1,
+[
+"f1",
+"f2",
+"f3",
+"f4",
+"f5",
+"f6",
+"f7",
+"amin"
+],
+"Baca sampai telinga sendiri dengar."
+],
+[
+2,
+"rukuk",
+"Rukuk",
+1,
+[
+"takbir",
+"rukuk"
+],
+"Tunduk, belakang rata, tangan pegang lutut."
+],
+[
+2,
+"iktidal",
+"Iktidal",
+1,
+[
+"samia",
+"rabbana"
+],
+"Bangun dan berdiri tegak semula."
+],
+[
+2,
+"sujud",
+"Sujud pertama",
+1,
+[
+"takbir",
+"sujud"
+],
+"Bergerak masa takbir. Dahi, tapak tangan, lutut dan jari kaki kena lantai."
+],
+[
+2,
+"duduk",
+"Duduk antara dua sujud",
+1,
+[
+"takbir",
+"d1"
+],
+"Bangun dari sujud dan duduk tenang."
+],
+[
+2,
+"sujud",
+"Sujud kedua",
+1,
+[
+"takbir",
+"sujud"
+],
+"Bergerak masa takbir. Dahi, tapak tangan, lutut dan jari kaki kena lantai."
+],
+[
+2,
+"akhir",
+"Tahiyat akhir",
+1,
+[
+"takbir",
+"t1",
+"t2",
+"t3",
+"t4",
+"t5"
+],
+"Duduk. Angkat jari telunjuk kanan pada “illallah”."
+],
+[
+2,
+"selawat",
+"Selawat",
+1,
+[
+"s1"
+],
+""
+],
+[
+2,
+"kanan",
+"Salam pertama",
+1,
+[
+"salam"
+],
+"Toleh ke kanan."
+],
+[
+2,
+"kiri",
+"Salam kedua",
+0,
+[
+"salam"
+],
+"Toleh ke kiri. Solat selesai."
+]
+],
+"subuh_penuh": [
+[
+1,
+"iktidal",
+"Niat",
+1,
+[
+"niat_ar",
+"niat_ms"
+],
+"Berdiri menghadap kiblat. Niat itu di hati, lafaz ini untuk membantu."
+],
+[
+1,
+"takbir",
+"Takbiratulihram",
+1,
+[
+"takbir"
+],
+"Angkat tangan. Solat bermula di sini."
+],
+[
+1,
+"qiam",
+"Doa iftitah",
+0,
+[
+"if1",
+"if2",
+"if3",
+"if4",
+"if5",
+"if6"
+],
+"Tangan kanan atas tangan kiri."
+],
+[
+1,
+"qiam",
+"Al-Fatihah",
+1,
+[
+"f1",
+"f2",
+"f3",
+"f4",
+"f5",
+"f6",
+"f7",
+"amin"
+],
+"Baca sampai telinga sendiri dengar."
+],
+[
+1,
+"qiam",
+"Surah al-Kauthar",
+0,
+[
+"f1",
+"k1",
+"k2",
+"k3"
+],
+""
+],
+[
+1,
+"rukuk",
+"Rukuk",
+1,
+[
+"takbir",
+"rukuk",
+"rukuk",
+"rukuk"
+],
+"Tunduk, belakang rata, tangan pegang lutut."
+],
+[
+1,
+"iktidal",
+"Iktidal",
+1,
+[
+"samia",
+"rabbana"
+],
+"Bangun dan berdiri tegak semula."
+],
+[
+1,
+"sujud",
+"Sujud pertama",
+1,
+[
+"takbir",
+"sujud",
+"sujud",
+"sujud"
+],
+"Bergerak masa takbir. Dahi, tapak tangan, lutut dan jari kaki kena lantai."
+],
+[
+1,
+"duduk",
+"Duduk antara dua sujud",
+1,
+[
+"takbir",
+"d1",
+"d2",
+"d3"
+],
+"Bangun dari sujud dan duduk tenang."
+],
+[
+1,
+"sujud",
+"Sujud kedua",
+1,
+[
+"takbir",
+"sujud",
+"sujud",
+"sujud"
+],
+"Bergerak masa takbir. Dahi, tapak tangan, lutut dan jari kaki kena lantai."
+],
+[
+2,
+"iktidal",
+"Bangun ke rakaat kedua",
+1,
+[
+"takbir"
+],
+"Berdiri tegak semula."
+],
+[
+2,
+"qiam",
+"Al-Fatihah",
+1,
+[
+"f1",
+"f2",
+"f3",
+"f4",
+"f5",
+"f6",
+"f7",
+"amin"
+],
+"Baca sampai telinga sendiri dengar."
+],
+[
+2,
+"qiam",
+"Surah al-Ikhlas",
+0,
+[
+"f1",
+"i1",
+"i2",
+"i3",
+"i4"
+],
+""
+],
+[
+2,
+"rukuk",
+"Rukuk",
+1,
+[
+"takbir",
+"rukuk",
+"rukuk",
+"rukuk"
+],
+"Tunduk, belakang rata, tangan pegang lutut."
+],
+[
+2,
+"iktidal",
+"Iktidal",
+1,
+[
+"samia",
+"rabbana"
+],
+"Bangun dan berdiri tegak semula."
+],
+[
+2,
+"qunut",
+"Doa qunut",
+0,
+[
+"q1",
+"q2",
+"q3",
+"q4",
+"q5",
+"q6",
+"q7a",
+"q7b",
+"q8",
+"q9a",
+"q9b",
+"q10"
+],
+"Masih berdiri, angkat kedua-dua tangan."
+],
+[
+2,
+"sujud",
+"Sujud pertama",
+1,
+[
+"takbir",
+"sujud",
+"sujud",
+"sujud"
+],
+"Bergerak masa takbir. Dahi, tapak tangan, lutut dan jari kaki kena lantai."
+],
+[
+2,
+"duduk",
+"Duduk antara dua sujud",
+1,
+[
+"takbir",
+"d1",
+"d2",
+"d3"
+],
+"Bangun dari sujud dan duduk tenang."
+],
+[
+2,
+"sujud",
+"Sujud kedua",
+1,
+[
+"takbir",
+"sujud",
+"sujud",
+"sujud"
+],
+"Bergerak masa takbir. Dahi, tapak tangan, lutut dan jari kaki kena lantai."
+],
+[
+2,
+"akhir",
+"Tahiyat akhir",
+1,
+[
+"takbir",
+"t1",
+"t2",
+"t3",
+"t4",
+"t5"
+],
+"Duduk. Angkat jari telunjuk kanan pada “illallah”."
+],
+[
+2,
+"selawat",
+"Selawat",
+1,
+[
+"s1",
+"s2",
+"s3",
+"s4",
+"s5",
+"s6"
+],
+""
+],
+[
+2,
+"kanan",
+"Salam pertama",
+1,
+[
+"salam"
+],
+"Toleh ke kanan."
+],
+[
+2,
+"kiri",
+"Salam kedua",
+0,
+[
+"salam"
+],
+"Toleh ke kiri. Solat selesai."
+]
+],
+"zuhur_ringkas": [
+[
+1,
+"iktidal",
+"Niat",
+1,
+[
+"niat_ar_zuhur",
+"niat_ms_zuhur"
+],
+"Berdiri menghadap kiblat. Niat itu di hati, lafaz ini untuk membantu."
+],
+[
+1,
+"takbir",
+"Takbiratulihram",
+1,
+[
+"takbir"
+],
+"Angkat tangan. Solat bermula di sini."
+],
+[
+1,
+"qiam",
+"Al-Fatihah",
+1,
+[
+"f1",
+"f2",
+"f3",
+"f4",
+"f5",
+"f6",
+"f7",
+"amin"
+],
+"Baca sampai telinga sendiri dengar."
+],
+[
+1,
+"rukuk",
+"Rukuk",
+1,
+[
+"takbir",
+"rukuk"
+],
+"Tunduk, belakang rata, tangan pegang lutut."
+],
+[
+1,
+"iktidal",
+"Iktidal",
+1,
+[
+"samia",
+"rabbana"
+],
+"Bangun dan berdiri tegak semula."
+],
+[
+1,
+"sujud",
+"Sujud pertama",
+1,
+[
+"takbir",
+"sujud"
+],
+"Bergerak masa takbir. Dahi, tapak tangan, lutut dan jari kaki kena lantai."
+],
+[
+1,
+"duduk",
+"Duduk antara dua sujud",
+1,
+[
+"takbir",
+"d1"
+],
+"Bangun dari sujud dan duduk tenang."
+],
+[
+1,
+"sujud",
+"Sujud kedua",
+1,
+[
+"takbir",
+"sujud"
+],
+"Bergerak masa takbir. Dahi, tapak tangan, lutut dan jari kaki kena lantai."
+],
+[
+2,
+"iktidal",
+"Bangun ke rakaat kedua",
+1,
+[
+"takbir"
+],
+"Berdiri tegak semula."
+],
+[
+2,
+"qiam",
+"Al-Fatihah",
+1,
+[
+"f1",
+"f2",
+"f3",
+"f4",
+"f5",
+"f6",
+"f7",
+"amin"
+],
+"Baca sampai telinga sendiri dengar."
+],
+[
+2,
+"rukuk",
+"Rukuk",
+1,
+[
+"takbir",
+"rukuk"
+],
+"Tunduk, belakang rata, tangan pegang lutut."
+],
+[
+2,
+"iktidal",
+"Iktidal",
+1,
+[
+"samia",
+"rabbana"
+],
+"Bangun dan berdiri tegak semula."
+],
+[
+2,
+"sujud",
+"Sujud pertama",
+1,
+[
+"takbir",
+"sujud"
+],
+"Bergerak masa takbir. Dahi, tapak tangan, lutut dan jari kaki kena lantai."
+],
+[
+2,
+"duduk",
+"Duduk antara dua sujud",
+1,
+[
+"takbir",
+"d1"
+],
+"Bangun dari sujud dan duduk tenang."
+],
+[
+2,
+"sujud",
+"Sujud kedua",
+1,
+[
+"takbir",
+"sujud"
+],
+"Bergerak masa takbir. Dahi, tapak tangan, lutut dan jari kaki kena lantai."
+],
+[
+2,
+"awal",
+"Tahiyat awal",
+0,
+[
+"takbir",
+"t1",
+"t2",
+"t3",
+"t4",
+"t5",
+"s1"
+],
+"Duduk sekejap. Belum salam lagi."
+],
+[
+3,
+"iktidal",
+"Bangun ke rakaat ketiga",
+1,
+[
+"takbir"
+],
+"Berdiri tegak semula."
+],
+[
+3,
+"qiam",
+"Al-Fatihah",
+1,
+[
+"f1",
+"f2",
+"f3",
+"f4",
+"f5",
+"f6",
+"f7",
+"amin"
+],
+"Baca sampai telinga sendiri dengar."
+],
+[
+3,
+"rukuk",
+"Rukuk",
+1,
+[
+"takbir",
+"rukuk"
+],
+"Tunduk, belakang rata, tangan pegang lutut."
+],
+[
+3,
+"iktidal",
+"Iktidal",
+1,
+[
+"samia",
+"rabbana"
+],
+"Bangun dan berdiri tegak semula."
+],
+[
+3,
+"sujud",
+"Sujud pertama",
+1,
+[
+"takbir",
+"sujud"
+],
+"Bergerak masa takbir. Dahi, tapak tangan, lutut dan jari kaki kena lantai."
+],
+[
+3,
+"duduk",
+"Duduk antara dua sujud",
+1,
+[
+"takbir",
+"d1"
+],
+"Bangun dari sujud dan duduk tenang."
+],
+[
+3,
+"sujud",
+"Sujud kedua",
+1,
+[
+"takbir",
+"sujud"
+],
+"Bergerak masa takbir. Dahi, tapak tangan, lutut dan jari kaki kena lantai."
+],
+[
+4,
+"iktidal",
+"Bangun ke rakaat keempat",
+1,
+[
+"takbir"
+],
+"Berdiri tegak semula."
+],
+[
+4,
+"qiam",
+"Al-Fatihah",
+1,
+[
+"f1",
+"f2",
+"f3",
+"f4",
+"f5",
+"f6",
+"f7",
+"amin"
+],
+"Baca sampai telinga sendiri dengar."
+],
+[
+4,
+"rukuk",
+"Rukuk",
+1,
+[
+"takbir",
+"rukuk"
+],
+"Tunduk, belakang rata, tangan pegang lutut."
+],
+[
+4,
+"iktidal",
+"Iktidal",
+1,
+[
+"samia",
+"rabbana"
+],
+"Bangun dan berdiri tegak semula."
+],
+[
+4,
+"sujud",
+"Sujud pertama",
+1,
+[
+"takbir",
+"sujud"
+],
+"Bergerak masa takbir. Dahi, tapak tangan, lutut dan jari kaki kena lantai."
+],
+[
+4,
+"duduk",
+"Duduk antara dua sujud",
+1,
+[
+"takbir",
+"d1"
+],
+"Bangun dari sujud dan duduk tenang."
+],
+[
+4,
+"sujud",
+"Sujud kedua",
+1,
+[
+"takbir",
+"sujud"
+],
+"Bergerak masa takbir. Dahi, tapak tangan, lutut dan jari kaki kena lantai."
+],
+[
+4,
+"akhir",
+"Tahiyat akhir",
+1,
+[
+"takbir",
+"t1",
+"t2",
+"t3",
+"t4",
+"t5"
+],
+"Duduk. Angkat jari telunjuk kanan pada “illallah”."
+],
+[
+4,
+"selawat",
+"Selawat",
+1,
+[
+"s1"
+],
+""
+],
+[
+4,
+"kanan",
+"Salam pertama",
+1,
+[
+"salam"
+],
+"Toleh ke kanan."
+],
+[
+4,
+"kiri",
+"Salam kedua",
+0,
+[
+"salam"
+],
+"Toleh ke kiri. Solat selesai."
+]
+],
+"zuhur_penuh": [
+[
+1,
+"iktidal",
+"Niat",
+1,
+[
+"niat_ar_zuhur",
+"niat_ms_zuhur"
+],
+"Berdiri menghadap kiblat. Niat itu di hati, lafaz ini untuk membantu."
+],
+[
+1,
+"takbir",
+"Takbiratulihram",
+1,
+[
+"takbir"
+],
+"Angkat tangan. Solat bermula di sini."
+],
+[
+1,
+"qiam",
+"Doa iftitah",
+0,
+[
+"if1",
+"if2",
+"if3",
+"if4",
+"if5",
+"if6"
+],
+"Tangan kanan atas tangan kiri."
+],
+[
+1,
+"qiam",
+"Al-Fatihah",
+1,
+[
+"f1",
+"f2",
+"f3",
+"f4",
+"f5",
+"f6",
+"f7",
+"amin"
+],
+"Baca sampai telinga sendiri dengar."
+],
+[
+1,
+"qiam",
+"Surah al-Kauthar",
+0,
+[
+"f1",
+"k1",
+"k2",
+"k3"
+],
+""
+],
+[
+1,
+"rukuk",
+"Rukuk",
+1,
+[
+"takbir",
+"rukuk",
+"rukuk",
+"rukuk"
+],
+"Tunduk, belakang rata, tangan pegang lutut."
+],
+[
+1,
+"iktidal",
+"Iktidal",
+1,
+[
+"samia",
+"rabbana"
+],
+"Bangun dan berdiri tegak semula."
+],
+[
+1,
+"sujud",
+"Sujud pertama",
+1,
+[
+"takbir",
+"sujud",
+"sujud",
+"sujud"
+],
+"Bergerak masa takbir. Dahi, tapak tangan, lutut dan jari kaki kena lantai."
+],
+[
+1,
+"duduk",
+"Duduk antara dua sujud",
+1,
+[
+"takbir",
+"d1",
+"d2",
+"d3"
+],
+"Bangun dari sujud dan duduk tenang."
+],
+[
+1,
+"sujud",
+"Sujud kedua",
+1,
+[
+"takbir",
+"sujud",
+"sujud",
+"sujud"
+],
+"Bergerak masa takbir. Dahi, tapak tangan, lutut dan jari kaki kena lantai."
+],
+[
+2,
+"iktidal",
+"Bangun ke rakaat kedua",
+1,
+[
+"takbir"
+],
+"Berdiri tegak semula."
+],
+[
+2,
+"qiam",
+"Al-Fatihah",
+1,
+[
+"f1",
+"f2",
+"f3",
+"f4",
+"f5",
+"f6",
+"f7",
+"amin"
+],
+"Baca sampai telinga sendiri dengar."
+],
+[
+2,
+"qiam",
+"Surah al-Ikhlas",
+0,
+[
+"f1",
+"i1",
+"i2",
+"i3",
+"i4"
+],
+""
+],
+[
+2,
+"rukuk",
+"Rukuk",
+1,
+[
+"takbir",
+"rukuk",
+"rukuk",
+"rukuk"
+],
+"Tunduk, belakang rata, tangan pegang lutut."
+],
+[
+2,
+"iktidal",
+"Iktidal",
+1,
+[
+"samia",
+"rabbana"
+],
+"Bangun dan berdiri tegak semula."
+],
+[
+2,
+"sujud",
+"Sujud pertama",
+1,
+[
+"takbir",
+"sujud",
+"sujud",
+"sujud"
+],
+"Bergerak masa takbir. Dahi, tapak tangan, lutut dan jari kaki kena lantai."
+],
+[
+2,
+"duduk",
+"Duduk antara dua sujud",
+1,
+[
+"takbir",
+"d1",
+"d2",
+"d3"
+],
+"Bangun dari sujud dan duduk tenang."
+],
+[
+2,
+"sujud",
+"Sujud kedua",
+1,
+[
+"takbir",
+"sujud",
+"sujud",
+"sujud"
+],
+"Bergerak masa takbir. Dahi, tapak tangan, lutut dan jari kaki kena lantai."
+],
+[
+2,
+"awal",
+"Tahiyat awal",
+0,
+[
+"takbir",
+"t1",
+"t2",
+"t3",
+"t4",
+"t5",
+"s1"
+],
+"Duduk sekejap. Belum salam lagi."
+],
+[
+3,
+"iktidal",
+"Bangun ke rakaat ketiga",
+1,
+[
+"takbir"
+],
+"Berdiri tegak semula."
+],
+[
+3,
+"qiam",
+"Al-Fatihah",
+1,
+[
+"f1",
+"f2",
+"f3",
+"f4",
+"f5",
+"f6",
+"f7",
+"amin"
+],
+"Baca sampai telinga sendiri dengar."
+],
+[
+3,
+"rukuk",
+"Rukuk",
+1,
+[
+"takbir",
+"rukuk",
+"rukuk",
+"rukuk"
+],
+"Tunduk, belakang rata, tangan pegang lutut."
+],
+[
+3,
+"iktidal",
+"Iktidal",
+1,
+[
+"samia",
+"rabbana"
+],
+"Bangun dan berdiri tegak semula."
+],
+[
+3,
+"sujud",
+"Sujud pertama",
+1,
+[
+"takbir",
+"sujud",
+"sujud",
+"sujud"
+],
+"Bergerak masa takbir. Dahi, tapak tangan, lutut dan jari kaki kena lantai."
+],
+[
+3,
+"duduk",
+"Duduk antara dua sujud",
+1,
+[
+"takbir",
+"d1",
+"d2",
+"d3"
+],
+"Bangun dari sujud dan duduk tenang."
+],
+[
+3,
+"sujud",
+"Sujud kedua",
+1,
+[
+"takbir",
+"sujud",
+"sujud",
+"sujud"
+],
+"Bergerak masa takbir. Dahi, tapak tangan, lutut dan jari kaki kena lantai."
+],
+[
+4,
+"iktidal",
+"Bangun ke rakaat keempat",
+1,
+[
+"takbir"
+],
+"Berdiri tegak semula."
+],
+[
+4,
+"qiam",
+"Al-Fatihah",
+1,
+[
+"f1",
+"f2",
+"f3",
+"f4",
+"f5",
+"f6",
+"f7",
+"amin"
+],
+"Baca sampai telinga sendiri dengar."
+],
+[
+4,
+"rukuk",
+"Rukuk",
+1,
+[
+"takbir",
+"rukuk",
+"rukuk",
+"rukuk"
+],
+"Tunduk, belakang rata, tangan pegang lutut."
+],
+[
+4,
+"iktidal",
+"Iktidal",
+1,
+[
+"samia",
+"rabbana"
+],
+"Bangun dan berdiri tegak semula."
+],
+[
+4,
+"sujud",
+"Sujud pertama",
+1,
+[
+"takbir",
+"sujud",
+"sujud",
+"sujud"
+],
+"Bergerak masa takbir. Dahi, tapak tangan, lutut dan jari kaki kena lantai."
+],
+[
+4,
+"duduk",
+"Duduk antara dua sujud",
+1,
+[
+"takbir",
+"d1",
+"d2",
+"d3"
+],
+"Bangun dari sujud dan duduk tenang."
+],
+[
+4,
+"sujud",
+"Sujud kedua",
+1,
+[
+"takbir",
+"sujud",
+"sujud",
+"sujud"
+],
+"Bergerak masa takbir. Dahi, tapak tangan, lutut dan jari kaki kena lantai."
+],
+[
+4,
+"akhir",
+"Tahiyat akhir",
+1,
+[
+"takbir",
+"t1",
+"t2",
+"t3",
+"t4",
+"t5"
+],
+"Duduk. Angkat jari telunjuk kanan pada “illallah”."
+],
+[
+4,
+"selawat",
+"Selawat",
+1,
+[
+"s1",
+"s2",
+"s3",
+"s4",
+"s5",
+"s6"
+],
+""
+],
+[
+4,
+"kanan",
+"Salam pertama",
+1,
+[
+"salam"
+],
+"Toleh ke kanan."
+],
+[
+4,
+"kiri",
+"Salam kedua",
+0,
+[
+"salam"
+],
+"Toleh ke kiri. Solat selesai."
+]
+],
+"asar_ringkas": [
+[
+1,
+"iktidal",
+"Niat",
+1,
+[
+"niat_ar_asar",
+"niat_ms_asar"
+],
+"Berdiri menghadap kiblat. Niat itu di hati, lafaz ini untuk membantu."
+],
+[
+1,
+"takbir",
+"Takbiratulihram",
+1,
+[
+"takbir"
+],
+"Angkat tangan. Solat bermula di sini."
+],
+[
+1,
+"qiam",
+"Al-Fatihah",
+1,
+[
+"f1",
+"f2",
+"f3",
+"f4",
+"f5",
+"f6",
+"f7",
+"amin"
+],
+"Baca sampai telinga sendiri dengar."
+],
+[
+1,
+"rukuk",
+"Rukuk",
+1,
+[
+"takbir",
+"rukuk"
+],
+"Tunduk, belakang rata, tangan pegang lutut."
+],
+[
+1,
+"iktidal",
+"Iktidal",
+1,
+[
+"samia",
+"rabbana"
+],
+"Bangun dan berdiri tegak semula."
+],
+[
+1,
+"sujud",
+"Sujud pertama",
+1,
+[
+"takbir",
+"sujud"
+],
+"Bergerak masa takbir. Dahi, tapak tangan, lutut dan jari kaki kena lantai."
+],
+[
+1,
+"duduk",
+"Duduk antara dua sujud",
+1,
+[
+"takbir",
+"d1"
+],
+"Bangun dari sujud dan duduk tenang."
+],
+[
+1,
+"sujud",
+"Sujud kedua",
+1,
+[
+"takbir",
+"sujud"
+],
+"Bergerak masa takbir. Dahi, tapak tangan, lutut dan jari kaki kena lantai."
+],
+[
+2,
+"iktidal",
+"Bangun ke rakaat kedua",
+1,
+[
+"takbir"
+],
+"Berdiri tegak semula."
+],
+[
+2,
+"qiam",
+"Al-Fatihah",
+1,
+[
+"f1",
+"f2",
+"f3",
+"f4",
+"f5",
+"f6",
+"f7",
+"amin"
+],
+"Baca sampai telinga sendiri dengar."
+],
+[
+2,
+"rukuk",
+"Rukuk",
+1,
+[
+"takbir",
+"rukuk"
+],
+"Tunduk, belakang rata, tangan pegang lutut."
+],
+[
+2,
+"iktidal",
+"Iktidal",
+1,
+[
+"samia",
+"rabbana"
+],
+"Bangun dan berdiri tegak semula."
+],
+[
+2,
+"sujud",
+"Sujud pertama",
+1,
+[
+"takbir",
+"sujud"
+],
+"Bergerak masa takbir. Dahi, tapak tangan, lutut dan jari kaki kena lantai."
+],
+[
+2,
+"duduk",
+"Duduk antara dua sujud",
+1,
+[
+"takbir",
+"d1"
+],
+"Bangun dari sujud dan duduk tenang."
+],
+[
+2,
+"sujud",
+"Sujud kedua",
+1,
+[
+"takbir",
+"sujud"
+],
+"Bergerak masa takbir. Dahi, tapak tangan, lutut dan jari kaki kena lantai."
+],
+[
+2,
+"awal",
+"Tahiyat awal",
+0,
+[
+"takbir",
+"t1",
+"t2",
+"t3",
+"t4",
+"t5",
+"s1"
+],
+"Duduk sekejap. Belum salam lagi."
+],
+[
+3,
+"iktidal",
+"Bangun ke rakaat ketiga",
+1,
+[
+"takbir"
+],
+"Berdiri tegak semula."
+],
+[
+3,
+"qiam",
+"Al-Fatihah",
+1,
+[
+"f1",
+"f2",
+"f3",
+"f4",
+"f5",
+"f6",
+"f7",
+"amin"
+],
+"Baca sampai telinga sendiri dengar."
+],
+[
+3,
+"rukuk",
+"Rukuk",
+1,
+[
+"takbir",
+"rukuk"
+],
+"Tunduk, belakang rata, tangan pegang lutut."
+],
+[
+3,
+"iktidal",
+"Iktidal",
+1,
+[
+"samia",
+"rabbana"
+],
+"Bangun dan berdiri tegak semula."
+],
+[
+3,
+"sujud",
+"Sujud pertama",
+1,
+[
+"takbir",
+"sujud"
+],
+"Bergerak masa takbir. Dahi, tapak tangan, lutut dan jari kaki kena lantai."
+],
+[
+3,
+"duduk",
+"Duduk antara dua sujud",
+1,
+[
+"takbir",
+"d1"
+],
+"Bangun dari sujud dan duduk tenang."
+],
+[
+3,
+"sujud",
+"Sujud kedua",
+1,
+[
+"takbir",
+"sujud"
+],
+"Bergerak masa takbir. Dahi, tapak tangan, lutut dan jari kaki kena lantai."
+],
+[
+4,
+"iktidal",
+"Bangun ke rakaat keempat",
+1,
+[
+"takbir"
+],
+"Berdiri tegak semula."
+],
+[
+4,
+"qiam",
+"Al-Fatihah",
+1,
+[
+"f1",
+"f2",
+"f3",
+"f4",
+"f5",
+"f6",
+"f7",
+"amin"
+],
+"Baca sampai telinga sendiri dengar."
+],
+[
+4,
+"rukuk",
+"Rukuk",
+1,
+[
+"takbir",
+"rukuk"
+],
+"Tunduk, belakang rata, tangan pegang lutut."
+],
+[
+4,
+"iktidal",
+"Iktidal",
+1,
+[
+"samia",
+"rabbana"
+],
+"Bangun dan berdiri tegak semula."
+],
+[
+4,
+"sujud",
+"Sujud pertama",
+1,
+[
+"takbir",
+"sujud"
+],
+"Bergerak masa takbir. Dahi, tapak tangan, lutut dan jari kaki kena lantai."
+],
+[
+4,
+"duduk",
+"Duduk antara dua sujud",
+1,
+[
+"takbir",
+"d1"
+],
+"Bangun dari sujud dan duduk tenang."
+],
+[
+4,
+"sujud",
+"Sujud kedua",
+1,
+[
+"takbir",
+"sujud"
+],
+"Bergerak masa takbir. Dahi, tapak tangan, lutut dan jari kaki kena lantai."
+],
+[
+4,
+"akhir",
+"Tahiyat akhir",
+1,
+[
+"takbir",
+"t1",
+"t2",
+"t3",
+"t4",
+"t5"
+],
+"Duduk. Angkat jari telunjuk kanan pada “illallah”."
+],
+[
+4,
+"selawat",
+"Selawat",
+1,
+[
+"s1"
+],
+""
+],
+[
+4,
+"kanan",
+"Salam pertama",
+1,
+[
+"salam"
+],
+"Toleh ke kanan."
+],
+[
+4,
+"kiri",
+"Salam kedua",
+0,
+[
+"salam"
+],
+"Toleh ke kiri. Solat selesai."
+]
+],
+"asar_penuh": [
+[
+1,
+"iktidal",
+"Niat",
+1,
+[
+"niat_ar_asar",
+"niat_ms_asar"
+],
+"Berdiri menghadap kiblat. Niat itu di hati, lafaz ini untuk membantu."
+],
+[
+1,
+"takbir",
+"Takbiratulihram",
+1,
+[
+"takbir"
+],
+"Angkat tangan. Solat bermula di sini."
+],
+[
+1,
+"qiam",
+"Doa iftitah",
+0,
+[
+"if1",
+"if2",
+"if3",
+"if4",
+"if5",
+"if6"
+],
+"Tangan kanan atas tangan kiri."
+],
+[
+1,
+"qiam",
+"Al-Fatihah",
+1,
+[
+"f1",
+"f2",
+"f3",
+"f4",
+"f5",
+"f6",
+"f7",
+"amin"
+],
+"Baca sampai telinga sendiri dengar."
+],
+[
+1,
+"qiam",
+"Surah al-Kauthar",
+0,
+[
+"f1",
+"k1",
+"k2",
+"k3"
+],
+""
+],
+[
+1,
+"rukuk",
+"Rukuk",
+1,
+[
+"takbir",
+"rukuk",
+"rukuk",
+"rukuk"
+],
+"Tunduk, belakang rata, tangan pegang lutut."
+],
+[
+1,
+"iktidal",
+"Iktidal",
+1,
+[
+"samia",
+"rabbana"
+],
+"Bangun dan berdiri tegak semula."
+],
+[
+1,
+"sujud",
+"Sujud pertama",
+1,
+[
+"takbir",
+"sujud",
+"sujud",
+"sujud"
+],
+"Bergerak masa takbir. Dahi, tapak tangan, lutut dan jari kaki kena lantai."
+],
+[
+1,
+"duduk",
+"Duduk antara dua sujud",
+1,
+[
+"takbir",
+"d1",
+"d2",
+"d3"
+],
+"Bangun dari sujud dan duduk tenang."
+],
+[
+1,
+"sujud",
+"Sujud kedua",
+1,
+[
+"takbir",
+"sujud",
+"sujud",
+"sujud"
+],
+"Bergerak masa takbir. Dahi, tapak tangan, lutut dan jari kaki kena lantai."
+],
+[
+2,
+"iktidal",
+"Bangun ke rakaat kedua",
+1,
+[
+"takbir"
+],
+"Berdiri tegak semula."
+],
+[
+2,
+"qiam",
+"Al-Fatihah",
+1,
+[
+"f1",
+"f2",
+"f3",
+"f4",
+"f5",
+"f6",
+"f7",
+"amin"
+],
+"Baca sampai telinga sendiri dengar."
+],
+[
+2,
+"qiam",
+"Surah al-Ikhlas",
+0,
+[
+"f1",
+"i1",
+"i2",
+"i3",
+"i4"
+],
+""
+],
+[
+2,
+"rukuk",
+"Rukuk",
+1,
+[
+"takbir",
+"rukuk",
+"rukuk",
+"rukuk"
+],
+"Tunduk, belakang rata, tangan pegang lutut."
+],
+[
+2,
+"iktidal",
+"Iktidal",
+1,
+[
+"samia",
+"rabbana"
+],
+"Bangun dan berdiri tegak semula."
+],
+[
+2,
+"sujud",
+"Sujud pertama",
+1,
+[
+"takbir",
+"sujud",
+"sujud",
+"sujud"
+],
+"Bergerak masa takbir. Dahi, tapak tangan, lutut dan jari kaki kena lantai."
+],
+[
+2,
+"duduk",
+"Duduk antara dua sujud",
+1,
+[
+"takbir",
+"d1",
+"d2",
+"d3"
+],
+"Bangun dari sujud dan duduk tenang."
+],
+[
+2,
+"sujud",
+"Sujud kedua",
+1,
+[
+"takbir",
+"sujud",
+"sujud",
+"sujud"
+],
+"Bergerak masa takbir. Dahi, tapak tangan, lutut dan jari kaki kena lantai."
+],
+[
+2,
+"awal",
+"Tahiyat awal",
+0,
+[
+"takbir",
+"t1",
+"t2",
+"t3",
+"t4",
+"t5",
+"s1"
+],
+"Duduk sekejap. Belum salam lagi."
+],
+[
+3,
+"iktidal",
+"Bangun ke rakaat ketiga",
+1,
+[
+"takbir"
+],
+"Berdiri tegak semula."
+],
+[
+3,
+"qiam",
+"Al-Fatihah",
+1,
+[
+"f1",
+"f2",
+"f3",
+"f4",
+"f5",
+"f6",
+"f7",
+"amin"
+],
+"Baca sampai telinga sendiri dengar."
+],
+[
+3,
+"rukuk",
+"Rukuk",
+1,
+[
+"takbir",
+"rukuk",
+"rukuk",
+"rukuk"
+],
+"Tunduk, belakang rata, tangan pegang lutut."
+],
+[
+3,
+"iktidal",
+"Iktidal",
+1,
+[
+"samia",
+"rabbana"
+],
+"Bangun dan berdiri tegak semula."
+],
+[
+3,
+"sujud",
+"Sujud pertama",
+1,
+[
+"takbir",
+"sujud",
+"sujud",
+"sujud"
+],
+"Bergerak masa takbir. Dahi, tapak tangan, lutut dan jari kaki kena lantai."
+],
+[
+3,
+"duduk",
+"Duduk antara dua sujud",
+1,
+[
+"takbir",
+"d1",
+"d2",
+"d3"
+],
+"Bangun dari sujud dan duduk tenang."
+],
+[
+3,
+"sujud",
+"Sujud kedua",
+1,
+[
+"takbir",
+"sujud",
+"sujud",
+"sujud"
+],
+"Bergerak masa takbir. Dahi, tapak tangan, lutut dan jari kaki kena lantai."
+],
+[
+4,
+"iktidal",
+"Bangun ke rakaat keempat",
+1,
+[
+"takbir"
+],
+"Berdiri tegak semula."
+],
+[
+4,
+"qiam",
+"Al-Fatihah",
+1,
+[
+"f1",
+"f2",
+"f3",
+"f4",
+"f5",
+"f6",
+"f7",
+"amin"
+],
+"Baca sampai telinga sendiri dengar."
+],
+[
+4,
+"rukuk",
+"Rukuk",
+1,
+[
+"takbir",
+"rukuk",
+"rukuk",
+"rukuk"
+],
+"Tunduk, belakang rata, tangan pegang lutut."
+],
+[
+4,
+"iktidal",
+"Iktidal",
+1,
+[
+"samia",
+"rabbana"
+],
+"Bangun dan berdiri tegak semula."
+],
+[
+4,
+"sujud",
+"Sujud pertama",
+1,
+[
+"takbir",
+"sujud",
+"sujud",
+"sujud"
+],
+"Bergerak masa takbir. Dahi, tapak tangan, lutut dan jari kaki kena lantai."
+],
+[
+4,
+"duduk",
+"Duduk antara dua sujud",
+1,
+[
+"takbir",
+"d1",
+"d2",
+"d3"
+],
+"Bangun dari sujud dan duduk tenang."
+],
+[
+4,
+"sujud",
+"Sujud kedua",
+1,
+[
+"takbir",
+"sujud",
+"sujud",
+"sujud"
+],
+"Bergerak masa takbir. Dahi, tapak tangan, lutut dan jari kaki kena lantai."
+],
+[
+4,
+"akhir",
+"Tahiyat akhir",
+1,
+[
+"takbir",
+"t1",
+"t2",
+"t3",
+"t4",
+"t5"
+],
+"Duduk. Angkat jari telunjuk kanan pada “illallah”."
+],
+[
+4,
+"selawat",
+"Selawat",
+1,
+[
+"s1",
+"s2",
+"s3",
+"s4",
+"s5",
+"s6"
+],
+""
+],
+[
+4,
+"kanan",
+"Salam pertama",
+1,
+[
+"salam"
+],
+"Toleh ke kanan."
+],
+[
+4,
+"kiri",
+"Salam kedua",
+0,
+[
+"salam"
+],
+"Toleh ke kiri. Solat selesai."
+]
+],
+"maghrib_ringkas": [
+[
+1,
+"iktidal",
+"Niat",
+1,
+[
+"niat_ar_maghrib",
+"niat_ms_maghrib"
+],
+"Berdiri menghadap kiblat. Niat itu di hati, lafaz ini untuk membantu."
+],
+[
+1,
+"takbir",
+"Takbiratulihram",
+1,
+[
+"takbir"
+],
+"Angkat tangan. Solat bermula di sini."
+],
+[
+1,
+"qiam",
+"Al-Fatihah",
+1,
+[
+"f1",
+"f2",
+"f3",
+"f4",
+"f5",
+"f6",
+"f7",
+"amin"
+],
+"Baca sampai telinga sendiri dengar."
+],
+[
+1,
+"rukuk",
+"Rukuk",
+1,
+[
+"takbir",
+"rukuk"
+],
+"Tunduk, belakang rata, tangan pegang lutut."
+],
+[
+1,
+"iktidal",
+"Iktidal",
+1,
+[
+"samia",
+"rabbana"
+],
+"Bangun dan berdiri tegak semula."
+],
+[
+1,
+"sujud",
+"Sujud pertama",
+1,
+[
+"takbir",
+"sujud"
+],
+"Bergerak masa takbir. Dahi, tapak tangan, lutut dan jari kaki kena lantai."
+],
+[
+1,
+"duduk",
+"Duduk antara dua sujud",
+1,
+[
+"takbir",
+"d1"
+],
+"Bangun dari sujud dan duduk tenang."
+],
+[
+1,
+"sujud",
+"Sujud kedua",
+1,
+[
+"takbir",
+"sujud"
+],
+"Bergerak masa takbir. Dahi, tapak tangan, lutut dan jari kaki kena lantai."
+],
+[
+2,
+"iktidal",
+"Bangun ke rakaat kedua",
+1,
+[
+"takbir"
+],
+"Berdiri tegak semula."
+],
+[
+2,
+"qiam",
+"Al-Fatihah",
+1,
+[
+"f1",
+"f2",
+"f3",
+"f4",
+"f5",
+"f6",
+"f7",
+"amin"
+],
+"Baca sampai telinga sendiri dengar."
+],
+[
+2,
+"rukuk",
+"Rukuk",
+1,
+[
+"takbir",
+"rukuk"
+],
+"Tunduk, belakang rata, tangan pegang lutut."
+],
+[
+2,
+"iktidal",
+"Iktidal",
+1,
+[
+"samia",
+"rabbana"
+],
+"Bangun dan berdiri tegak semula."
+],
+[
+2,
+"sujud",
+"Sujud pertama",
+1,
+[
+"takbir",
+"sujud"
+],
+"Bergerak masa takbir. Dahi, tapak tangan, lutut dan jari kaki kena lantai."
+],
+[
+2,
+"duduk",
+"Duduk antara dua sujud",
+1,
+[
+"takbir",
+"d1"
+],
+"Bangun dari sujud dan duduk tenang."
+],
+[
+2,
+"sujud",
+"Sujud kedua",
+1,
+[
+"takbir",
+"sujud"
+],
+"Bergerak masa takbir. Dahi, tapak tangan, lutut dan jari kaki kena lantai."
+],
+[
+2,
+"awal",
+"Tahiyat awal",
+0,
+[
+"takbir",
+"t1",
+"t2",
+"t3",
+"t4",
+"t5",
+"s1"
+],
+"Duduk sekejap. Belum salam lagi."
+],
+[
+3,
+"iktidal",
+"Bangun ke rakaat ketiga",
+1,
+[
+"takbir"
+],
+"Berdiri tegak semula."
+],
+[
+3,
+"qiam",
+"Al-Fatihah",
+1,
+[
+"f1",
+"f2",
+"f3",
+"f4",
+"f5",
+"f6",
+"f7",
+"amin"
+],
+"Baca sampai telinga sendiri dengar."
+],
+[
+3,
+"rukuk",
+"Rukuk",
+1,
+[
+"takbir",
+"rukuk"
+],
+"Tunduk, belakang rata, tangan pegang lutut."
+],
+[
+3,
+"iktidal",
+"Iktidal",
+1,
+[
+"samia",
+"rabbana"
+],
+"Bangun dan berdiri tegak semula."
+],
+[
+3,
+"sujud",
+"Sujud pertama",
+1,
+[
+"takbir",
+"sujud"
+],
+"Bergerak masa takbir. Dahi, tapak tangan, lutut dan jari kaki kena lantai."
+],
+[
+3,
+"duduk",
+"Duduk antara dua sujud",
+1,
+[
+"takbir",
+"d1"
+],
+"Bangun dari sujud dan duduk tenang."
+],
+[
+3,
+"sujud",
+"Sujud kedua",
+1,
+[
+"takbir",
+"sujud"
+],
+"Bergerak masa takbir. Dahi, tapak tangan, lutut dan jari kaki kena lantai."
+],
+[
+3,
+"akhir",
+"Tahiyat akhir",
+1,
+[
+"takbir",
+"t1",
+"t2",
+"t3",
+"t4",
+"t5"
+],
+"Duduk. Angkat jari telunjuk kanan pada “illallah”."
+],
+[
+3,
+"selawat",
+"Selawat",
+1,
+[
+"s1"
+],
+""
+],
+[
+3,
+"kanan",
+"Salam pertama",
+1,
+[
+"salam"
+],
+"Toleh ke kanan."
+],
+[
+3,
+"kiri",
+"Salam kedua",
+0,
+[
+"salam"
+],
+"Toleh ke kiri. Solat selesai."
+]
+],
+"maghrib_penuh": [
+[
+1,
+"iktidal",
+"Niat",
+1,
+[
+"niat_ar_maghrib",
+"niat_ms_maghrib"
+],
+"Berdiri menghadap kiblat. Niat itu di hati, lafaz ini untuk membantu."
+],
+[
+1,
+"takbir",
+"Takbiratulihram",
+1,
+[
+"takbir"
+],
+"Angkat tangan. Solat bermula di sini."
+],
+[
+1,
+"qiam",
+"Doa iftitah",
+0,
+[
+"if1",
+"if2",
+"if3",
+"if4",
+"if5",
+"if6"
+],
+"Tangan kanan atas tangan kiri."
+],
+[
+1,
+"qiam",
+"Al-Fatihah",
+1,
+[
+"f1",
+"f2",
+"f3",
+"f4",
+"f5",
+"f6",
+"f7",
+"amin"
+],
+"Baca sampai telinga sendiri dengar."
+],
+[
+1,
+"qiam",
+"Surah al-Kauthar",
+0,
+[
+"f1",
+"k1",
+"k2",
+"k3"
+],
+""
+],
+[
+1,
+"rukuk",
+"Rukuk",
+1,
+[
+"takbir",
+"rukuk",
+"rukuk",
+"rukuk"
+],
+"Tunduk, belakang rata, tangan pegang lutut."
+],
+[
+1,
+"iktidal",
+"Iktidal",
+1,
+[
+"samia",
+"rabbana"
+],
+"Bangun dan berdiri tegak semula."
+],
+[
+1,
+"sujud",
+"Sujud pertama",
+1,
+[
+"takbir",
+"sujud",
+"sujud",
+"sujud"
+],
+"Bergerak masa takbir. Dahi, tapak tangan, lutut dan jari kaki kena lantai."
+],
+[
+1,
+"duduk",
+"Duduk antara dua sujud",
+1,
+[
+"takbir",
+"d1",
+"d2",
+"d3"
+],
+"Bangun dari sujud dan duduk tenang."
+],
+[
+1,
+"sujud",
+"Sujud kedua",
+1,
+[
+"takbir",
+"sujud",
+"sujud",
+"sujud"
+],
+"Bergerak masa takbir. Dahi, tapak tangan, lutut dan jari kaki kena lantai."
+],
+[
+2,
+"iktidal",
+"Bangun ke rakaat kedua",
+1,
+[
+"takbir"
+],
+"Berdiri tegak semula."
+],
+[
+2,
+"qiam",
+"Al-Fatihah",
+1,
+[
+"f1",
+"f2",
+"f3",
+"f4",
+"f5",
+"f6",
+"f7",
+"amin"
+],
+"Baca sampai telinga sendiri dengar."
+],
+[
+2,
+"qiam",
+"Surah al-Ikhlas",
+0,
+[
+"f1",
+"i1",
+"i2",
+"i3",
+"i4"
+],
+""
+],
+[
+2,
+"rukuk",
+"Rukuk",
+1,
+[
+"takbir",
+"rukuk",
+"rukuk",
+"rukuk"
+],
+"Tunduk, belakang rata, tangan pegang lutut."
+],
+[
+2,
+"iktidal",
+"Iktidal",
+1,
+[
+"samia",
+"rabbana"
+],
+"Bangun dan berdiri tegak semula."
+],
+[
+2,
+"sujud",
+"Sujud pertama",
+1,
+[
+"takbir",
+"sujud",
+"sujud",
+"sujud"
+],
+"Bergerak masa takbir. Dahi, tapak tangan, lutut dan jari kaki kena lantai."
+],
+[
+2,
+"duduk",
+"Duduk antara dua sujud",
+1,
+[
+"takbir",
+"d1",
+"d2",
+"d3"
+],
+"Bangun dari sujud dan duduk tenang."
+],
+[
+2,
+"sujud",
+"Sujud kedua",
+1,
+[
+"takbir",
+"sujud",
+"sujud",
+"sujud"
+],
+"Bergerak masa takbir. Dahi, tapak tangan, lutut dan jari kaki kena lantai."
+],
+[
+2,
+"awal",
+"Tahiyat awal",
+0,
+[
+"takbir",
+"t1",
+"t2",
+"t3",
+"t4",
+"t5",
+"s1"
+],
+"Duduk sekejap. Belum salam lagi."
+],
+[
+3,
+"iktidal",
+"Bangun ke rakaat ketiga",
+1,
+[
+"takbir"
+],
+"Berdiri tegak semula."
+],
+[
+3,
+"qiam",
+"Al-Fatihah",
+1,
+[
+"f1",
+"f2",
+"f3",
+"f4",
+"f5",
+"f6",
+"f7",
+"amin"
+],
+"Baca sampai telinga sendiri dengar."
+],
+[
+3,
+"rukuk",
+"Rukuk",
+1,
+[
+"takbir",
+"rukuk",
+"rukuk",
+"rukuk"
+],
+"Tunduk, belakang rata, tangan pegang lutut."
+],
+[
+3,
+"iktidal",
+"Iktidal",
+1,
+[
+"samia",
+"rabbana"
+],
+"Bangun dan berdiri tegak semula."
+],
+[
+3,
+"sujud",
+"Sujud pertama",
+1,
+[
+"takbir",
+"sujud",
+"sujud",
+"sujud"
+],
+"Bergerak masa takbir. Dahi, tapak tangan, lutut dan jari kaki kena lantai."
+],
+[
+3,
+"duduk",
+"Duduk antara dua sujud",
+1,
+[
+"takbir",
+"d1",
+"d2",
+"d3"
+],
+"Bangun dari sujud dan duduk tenang."
+],
+[
+3,
+"sujud",
+"Sujud kedua",
+1,
+[
+"takbir",
+"sujud",
+"sujud",
+"sujud"
+],
+"Bergerak masa takbir. Dahi, tapak tangan, lutut dan jari kaki kena lantai."
+],
+[
+3,
+"akhir",
+"Tahiyat akhir",
+1,
+[
+"takbir",
+"t1",
+"t2",
+"t3",
+"t4",
+"t5"
+],
+"Duduk. Angkat jari telunjuk kanan pada “illallah”."
+],
+[
+3,
+"selawat",
+"Selawat",
+1,
+[
+"s1",
+"s2",
+"s3",
+"s4",
+"s5",
+"s6"
+],
+""
+],
+[
+3,
+"kanan",
+"Salam pertama",
+1,
+[
+"salam"
+],
+"Toleh ke kanan."
+],
+[
+3,
+"kiri",
+"Salam kedua",
+0,
+[
+"salam"
+],
+"Toleh ke kiri. Solat selesai."
+]
+],
+"isyak_ringkas": [
+[
+1,
+"iktidal",
+"Niat",
+1,
+[
+"niat_ar_isyak",
+"niat_ms_isyak"
+],
+"Berdiri menghadap kiblat. Niat itu di hati, lafaz ini untuk membantu."
+],
+[
+1,
+"takbir",
+"Takbiratulihram",
+1,
+[
+"takbir"
+],
+"Angkat tangan. Solat bermula di sini."
+],
+[
+1,
+"qiam",
+"Al-Fatihah",
+1,
+[
+"f1",
+"f2",
+"f3",
+"f4",
+"f5",
+"f6",
+"f7",
+"amin"
+],
+"Baca sampai telinga sendiri dengar."
+],
+[
+1,
+"rukuk",
+"Rukuk",
+1,
+[
+"takbir",
+"rukuk"
+],
+"Tunduk, belakang rata, tangan pegang lutut."
+],
+[
+1,
+"iktidal",
+"Iktidal",
+1,
+[
+"samia",
+"rabbana"
+],
+"Bangun dan berdiri tegak semula."
+],
+[
+1,
+"sujud",
+"Sujud pertama",
+1,
+[
+"takbir",
+"sujud"
+],
+"Bergerak masa takbir. Dahi, tapak tangan, lutut dan jari kaki kena lantai."
+],
+[
+1,
+"duduk",
+"Duduk antara dua sujud",
+1,
+[
+"takbir",
+"d1"
+],
+"Bangun dari sujud dan duduk tenang."
+],
+[
+1,
+"sujud",
+"Sujud kedua",
+1,
+[
+"takbir",
+"sujud"
+],
+"Bergerak masa takbir. Dahi, tapak tangan, lutut dan jari kaki kena lantai."
+],
+[
+2,
+"iktidal",
+"Bangun ke rakaat kedua",
+1,
+[
+"takbir"
+],
+"Berdiri tegak semula."
+],
+[
+2,
+"qiam",
+"Al-Fatihah",
+1,
+[
+"f1",
+"f2",
+"f3",
+"f4",
+"f5",
+"f6",
+"f7",
+"amin"
+],
+"Baca sampai telinga sendiri dengar."
+],
+[
+2,
+"rukuk",
+"Rukuk",
+1,
+[
+"takbir",
+"rukuk"
+],
+"Tunduk, belakang rata, tangan pegang lutut."
+],
+[
+2,
+"iktidal",
+"Iktidal",
+1,
+[
+"samia",
+"rabbana"
+],
+"Bangun dan berdiri tegak semula."
+],
+[
+2,
+"sujud",
+"Sujud pertama",
+1,
+[
+"takbir",
+"sujud"
+],
+"Bergerak masa takbir. Dahi, tapak tangan, lutut dan jari kaki kena lantai."
+],
+[
+2,
+"duduk",
+"Duduk antara dua sujud",
+1,
+[
+"takbir",
+"d1"
+],
+"Bangun dari sujud dan duduk tenang."
+],
+[
+2,
+"sujud",
+"Sujud kedua",
+1,
+[
+"takbir",
+"sujud"
+],
+"Bergerak masa takbir. Dahi, tapak tangan, lutut dan jari kaki kena lantai."
+],
+[
+2,
+"awal",
+"Tahiyat awal",
+0,
+[
+"takbir",
+"t1",
+"t2",
+"t3",
+"t4",
+"t5",
+"s1"
+],
+"Duduk sekejap. Belum salam lagi."
+],
+[
+3,
+"iktidal",
+"Bangun ke rakaat ketiga",
+1,
+[
+"takbir"
+],
+"Berdiri tegak semula."
+],
+[
+3,
+"qiam",
+"Al-Fatihah",
+1,
+[
+"f1",
+"f2",
+"f3",
+"f4",
+"f5",
+"f6",
+"f7",
+"amin"
+],
+"Baca sampai telinga sendiri dengar."
+],
+[
+3,
+"rukuk",
+"Rukuk",
+1,
+[
+"takbir",
+"rukuk"
+],
+"Tunduk, belakang rata, tangan pegang lutut."
+],
+[
+3,
+"iktidal",
+"Iktidal",
+1,
+[
+"samia",
+"rabbana"
+],
+"Bangun dan berdiri tegak semula."
+],
+[
+3,
+"sujud",
+"Sujud pertama",
+1,
+[
+"takbir",
+"sujud"
+],
+"Bergerak masa takbir. Dahi, tapak tangan, lutut dan jari kaki kena lantai."
+],
+[
+3,
+"duduk",
+"Duduk antara dua sujud",
+1,
+[
+"takbir",
+"d1"
+],
+"Bangun dari sujud dan duduk tenang."
+],
+[
+3,
+"sujud",
+"Sujud kedua",
+1,
+[
+"takbir",
+"sujud"
+],
+"Bergerak masa takbir. Dahi, tapak tangan, lutut dan jari kaki kena lantai."
+],
+[
+4,
+"iktidal",
+"Bangun ke rakaat keempat",
+1,
+[
+"takbir"
+],
+"Berdiri tegak semula."
+],
+[
+4,
+"qiam",
+"Al-Fatihah",
+1,
+[
+"f1",
+"f2",
+"f3",
+"f4",
+"f5",
+"f6",
+"f7",
+"amin"
+],
+"Baca sampai telinga sendiri dengar."
+],
+[
+4,
+"rukuk",
+"Rukuk",
+1,
+[
+"takbir",
+"rukuk"
+],
+"Tunduk, belakang rata, tangan pegang lutut."
+],
+[
+4,
+"iktidal",
+"Iktidal",
+1,
+[
+"samia",
+"rabbana"
+],
+"Bangun dan berdiri tegak semula."
+],
+[
+4,
+"sujud",
+"Sujud pertama",
+1,
+[
+"takbir",
+"sujud"
+],
+"Bergerak masa takbir. Dahi, tapak tangan, lutut dan jari kaki kena lantai."
+],
+[
+4,
+"duduk",
+"Duduk antara dua sujud",
+1,
+[
+"takbir",
+"d1"
+],
+"Bangun dari sujud dan duduk tenang."
+],
+[
+4,
+"sujud",
+"Sujud kedua",
+1,
+[
+"takbir",
+"sujud"
+],
+"Bergerak masa takbir. Dahi, tapak tangan, lutut dan jari kaki kena lantai."
+],
+[
+4,
+"akhir",
+"Tahiyat akhir",
+1,
+[
+"takbir",
+"t1",
+"t2",
+"t3",
+"t4",
+"t5"
+],
+"Duduk. Angkat jari telunjuk kanan pada “illallah”."
+],
+[
+4,
+"selawat",
+"Selawat",
+1,
+[
+"s1"
+],
+""
+],
+[
+4,
+"kanan",
+"Salam pertama",
+1,
+[
+"salam"
+],
+"Toleh ke kanan."
+],
+[
+4,
+"kiri",
+"Salam kedua",
+0,
+[
+"salam"
+],
+"Toleh ke kiri. Solat selesai."
+]
+],
+"isyak_penuh": [
+[
+1,
+"iktidal",
+"Niat",
+1,
+[
+"niat_ar_isyak",
+"niat_ms_isyak"
+],
+"Berdiri menghadap kiblat. Niat itu di hati, lafaz ini untuk membantu."
+],
+[
+1,
+"takbir",
+"Takbiratulihram",
+1,
+[
+"takbir"
+],
+"Angkat tangan. Solat bermula di sini."
+],
+[
+1,
+"qiam",
+"Doa iftitah",
+0,
+[
+"if1",
+"if2",
+"if3",
+"if4",
+"if5",
+"if6"
+],
+"Tangan kanan atas tangan kiri."
+],
+[
+1,
+"qiam",
+"Al-Fatihah",
+1,
+[
+"f1",
+"f2",
+"f3",
+"f4",
+"f5",
+"f6",
+"f7",
+"amin"
+],
+"Baca sampai telinga sendiri dengar."
+],
+[
+1,
+"qiam",
+"Surah al-Kauthar",
+0,
+[
+"f1",
+"k1",
+"k2",
+"k3"
+],
+""
+],
+[
+1,
+"rukuk",
+"Rukuk",
+1,
+[
+"takbir",
+"rukuk",
+"rukuk",
+"rukuk"
+],
+"Tunduk, belakang rata, tangan pegang lutut."
+],
+[
+1,
+"iktidal",
+"Iktidal",
+1,
+[
+"samia",
+"rabbana"
+],
+"Bangun dan berdiri tegak semula."
+],
+[
+1,
+"sujud",
+"Sujud pertama",
+1,
+[
+"takbir",
+"sujud",
+"sujud",
+"sujud"
+],
+"Bergerak masa takbir. Dahi, tapak tangan, lutut dan jari kaki kena lantai."
+],
+[
+1,
+"duduk",
+"Duduk antara dua sujud",
+1,
+[
+"takbir",
+"d1",
+"d2",
+"d3"
+],
+"Bangun dari sujud dan duduk tenang."
+],
+[
+1,
+"sujud",
+"Sujud kedua",
+1,
+[
+"takbir",
+"sujud",
+"sujud",
+"sujud"
+],
+"Bergerak masa takbir. Dahi, tapak tangan, lutut dan jari kaki kena lantai."
+],
+[
+2,
+"iktidal",
+"Bangun ke rakaat kedua",
+1,
+[
+"takbir"
+],
+"Berdiri tegak semula."
+],
+[
+2,
+"qiam",
+"Al-Fatihah",
+1,
+[
+"f1",
+"f2",
+"f3",
+"f4",
+"f5",
+"f6",
+"f7",
+"amin"
+],
+"Baca sampai telinga sendiri dengar."
+],
+[
+2,
+"qiam",
+"Surah al-Ikhlas",
+0,
+[
+"f1",
+"i1",
+"i2",
+"i3",
+"i4"
+],
+""
+],
+[
+2,
+"rukuk",
+"Rukuk",
+1,
+[
+"takbir",
+"rukuk",
+"rukuk",
+"rukuk"
+],
+"Tunduk, belakang rata, tangan pegang lutut."
+],
+[
+2,
+"iktidal",
+"Iktidal",
+1,
+[
+"samia",
+"rabbana"
+],
+"Bangun dan berdiri tegak semula."
+],
+[
+2,
+"sujud",
+"Sujud pertama",
+1,
+[
+"takbir",
+"sujud",
+"sujud",
+"sujud"
+],
+"Bergerak masa takbir. Dahi, tapak tangan, lutut dan jari kaki kena lantai."
+],
+[
+2,
+"duduk",
+"Duduk antara dua sujud",
+1,
+[
+"takbir",
+"d1",
+"d2",
+"d3"
+],
+"Bangun dari sujud dan duduk tenang."
+],
+[
+2,
+"sujud",
+"Sujud kedua",
+1,
+[
+"takbir",
+"sujud",
+"sujud",
+"sujud"
+],
+"Bergerak masa takbir. Dahi, tapak tangan, lutut dan jari kaki kena lantai."
+],
+[
+2,
+"awal",
+"Tahiyat awal",
+0,
+[
+"takbir",
+"t1",
+"t2",
+"t3",
+"t4",
+"t5",
+"s1"
+],
+"Duduk sekejap. Belum salam lagi."
+],
+[
+3,
+"iktidal",
+"Bangun ke rakaat ketiga",
+1,
+[
+"takbir"
+],
+"Berdiri tegak semula."
+],
+[
+3,
+"qiam",
+"Al-Fatihah",
+1,
+[
+"f1",
+"f2",
+"f3",
+"f4",
+"f5",
+"f6",
+"f7",
+"amin"
+],
+"Baca sampai telinga sendiri dengar."
+],
+[
+3,
+"rukuk",
+"Rukuk",
+1,
+[
+"takbir",
+"rukuk",
+"rukuk",
+"rukuk"
+],
+"Tunduk, belakang rata, tangan pegang lutut."
+],
+[
+3,
+"iktidal",
+"Iktidal",
+1,
+[
+"samia",
+"rabbana"
+],
+"Bangun dan berdiri tegak semula."
+],
+[
+3,
+"sujud",
+"Sujud pertama",
+1,
+[
+"takbir",
+"sujud",
+"sujud",
+"sujud"
+],
+"Bergerak masa takbir. Dahi, tapak tangan, lutut dan jari kaki kena lantai."
+],
+[
+3,
+"duduk",
+"Duduk antara dua sujud",
+1,
+[
+"takbir",
+"d1",
+"d2",
+"d3"
+],
+"Bangun dari sujud dan duduk tenang."
+],
+[
+3,
+"sujud",
+"Sujud kedua",
+1,
+[
+"takbir",
+"sujud",
+"sujud",
+"sujud"
+],
+"Bergerak masa takbir. Dahi, tapak tangan, lutut dan jari kaki kena lantai."
+],
+[
+4,
+"iktidal",
+"Bangun ke rakaat keempat",
+1,
+[
+"takbir"
+],
+"Berdiri tegak semula."
+],
+[
+4,
+"qiam",
+"Al-Fatihah",
+1,
+[
+"f1",
+"f2",
+"f3",
+"f4",
+"f5",
+"f6",
+"f7",
+"amin"
+],
+"Baca sampai telinga sendiri dengar."
+],
+[
+4,
+"rukuk",
+"Rukuk",
+1,
+[
+"takbir",
+"rukuk",
+"rukuk",
+"rukuk"
+],
+"Tunduk, belakang rata, tangan pegang lutut."
+],
+[
+4,
+"iktidal",
+"Iktidal",
+1,
+[
+"samia",
+"rabbana"
+],
+"Bangun dan berdiri tegak semula."
+],
+[
+4,
+"sujud",
+"Sujud pertama",
+1,
+[
+"takbir",
+"sujud",
+"sujud",
+"sujud"
+],
+"Bergerak masa takbir. Dahi, tapak tangan, lutut dan jari kaki kena lantai."
+],
+[
+4,
+"duduk",
+"Duduk antara dua sujud",
+1,
+[
+"takbir",
+"d1",
+"d2",
+"d3"
+],
+"Bangun dari sujud dan duduk tenang."
+],
+[
+4,
+"sujud",
+"Sujud kedua",
+1,
+[
+"takbir",
+"sujud",
+"sujud",
+"sujud"
+],
+"Bergerak masa takbir. Dahi, tapak tangan, lutut dan jari kaki kena lantai."
+],
+[
+4,
+"akhir",
+"Tahiyat akhir",
+1,
+[
+"takbir",
+"t1",
+"t2",
+"t3",
+"t4",
+"t5"
+],
+"Duduk. Angkat jari telunjuk kanan pada “illallah”."
+],
+[
+4,
+"selawat",
+"Selawat",
+1,
+[
+"s1",
+"s2",
+"s3",
+"s4",
+"s5",
+"s6"
+],
+""
+],
+[
+4,
+"kanan",
+"Salam pertama",
+1,
+[
+"salam"
+],
+"Toleh ke kanan."
+],
+[
+4,
+"kiri",
+"Salam kedua",
+0,
+[
+"salam"
+],
+"Toleh ke kiri. Solat selesai."
+]
+]
+},
+"bacaan": {
+"niat_ar": [
+"أُصَلِّي فَرْضَ الصُّبْحِ رَكْعَتَيْنِ أَدَاءً لِلَّهِ تَعَالَى",
+"Usolli fardhas-subhi rak'ataini adaa-an lillaahi ta'aalaa",
+"Sahaja aku solat fardu Subuh dua rakaat, tunai kerana Allah Taala"
+],
+"niat_ms": [
+"Sahaja aku solat fardu Subuh dua rakaat, tunai kerana Allah Taala.",
+"",
+"Niat dalam bahasa Melayu"
+],
+"takbir": [
+"اللَّهُ أَكْبَرُ",
+"Allaahu akbar",
+"Allah Maha Besar"
+],
+"f1": [
+"بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
+"Bismillaahir-rahmaanir-rahiim",
+"Dengan nama Allah, Yang Maha Pemurah, lagi Maha Mengasihani"
+],
+"f2": [
+"الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ",
+"Alhamdu lillaahi rabbil 'aalamiin",
+"Segala puji bagi Allah, Tuhan sekalian alam"
+],
+"f3": [
+"الرَّحْمَٰنِ الرَّحِيمِ",
+"Ar-rahmaanir-rahiim",
+"Yang Maha Pemurah, lagi Maha Mengasihani"
+],
+"f4": [
+"مَالِكِ يَوْمِ الدِّينِ",
+"Maaliki yaumid-diin",
+"Yang menguasai hari pembalasan"
+],
+"f5": [
+"إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ",
+"Iyyaaka na'budu wa iyyaaka nasta'iin",
+"Engkaulah sahaja yang kami sembah, dan kepada Engkaulah sahaja kami memohon pertolongan"
+],
+"f6": [
+"اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ",
+"Ihdinas-siraatal-mustaqiim",
+"Tunjukilah kami jalan yang lurus"
+],
+"f7": [
+"صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّآلِّينَ",
+"Siraatal-laziina an'amta 'alaihim, ghairil-maghdhuubi 'alaihim wa ladh-dhaalliin",
+"Iaitu jalan orang yang Engkau beri nikmat, bukan jalan orang yang dimurkai, dan bukan jalan orang yang sesat"
+],
+"amin": [
+"آمِينَ",
+"Aamiin",
+"Ya Allah, perkenankanlah"
+],
+"rukuk": [
+"سُبْحَانَ رَبِّيَ الْعَظِيمِ وَبِحَمْدِهِ",
+"Subhaana rabbiyal 'aziimi wa bihamdih",
+"Maha Suci Tuhanku Yang Maha Agung, dan dengan memuji-Nya"
+],
+"samia": [
+"سَمِعَ اللَّهُ لِمَنْ حَمِدَهُ",
+"Sami'allaahu liman hamidah",
+"Allah mendengar orang yang memuji-Nya"
+],
+"rabbana": [
+"رَبَّنَا لَكَ الْحَمْدُ",
+"Rabbanaa lakal hamd",
+"Wahai Tuhan kami, bagi-Mu segala puji"
+],
+"sujud": [
+"سُبْحَانَ رَبِّيَ الْأَعْلَىٰ وَبِحَمْدِهِ",
+"Subhaana rabbiyal a'laa wa bihamdih",
+"Maha Suci Tuhanku Yang Maha Tinggi, dan dengan memuji-Nya"
+],
+"d1": [
+"رَبِّ اغْفِرْ لِي وَارْحَمْنِي وَاجْبُرْنِي",
+"Rabbighfir lii warhamnii wajburnii",
+"Tuhanku, ampunilah aku, rahmatilah aku, cukupkanlah kekuranganku"
+],
+"t1": [
+"التَّحِيَّاتُ الْمُبَارَكَاتُ الصَّلَوَاتُ الطَّيِّبَاتُ لِلَّهِ",
+"Attahiyyaatul mubaarakaatus-solawaatut-toyyibaatu lillaah",
+"Segala penghormatan yang berkat, segala solat dan kebaikan adalah bagi Allah"
+],
+"t2": [
+"السَّلَامُ عَلَيْكَ أَيُّهَا النَّبِيُّ وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ",
+"Assalaamu 'alaika ayyuhan-nabiyyu wa rahmatullaahi wa barakaatuh",
+"Sejahtera ke atasmu wahai Nabi, serta rahmat Allah dan keberkatan-Nya"
+],
+"t3": [
+"السَّلَامُ عَلَيْنَا وَعَلَىٰ عِبَادِ اللَّهِ الصَّالِحِينَ",
+"Assalaamu 'alainaa wa 'alaa 'ibaadillaahis-soolihiin",
+"Sejahtera ke atas kami dan hamba-hamba Allah yang soleh"
+],
+"t4": [
+"أَشْهَدُ أَنْ لَا إِلَٰهَ إِلَّا اللَّهُ",
+"Asyhadu allaa ilaaha illallaah",
+"Aku bersaksi bahawa tiada Tuhan melainkan Allah"
+],
+"t5": [
+"وَأَشْهَدُ أَنَّ مُحَمَّدًا رَسُولُ اللَّهِ",
+"Wa asyhadu anna Muhammadar-rasuulullaah",
+"Dan aku bersaksi bahawa Muhammad itu utusan Allah"
+],
+"s1": [
+"اللَّهُمَّ صَلِّ عَلَىٰ مُحَمَّدٍ",
+"Allaahumma solli 'alaa Muhammad",
+"Ya Allah, limpahkanlah rahmat ke atas Nabi Muhammad"
+],
+"salam": [
+"السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ",
+"Assalaamu 'alaikum wa rahmatullaah",
+"Sejahtera ke atas kamu serta rahmat Allah"
+],
+"if1": [
+"اللَّهُ أَكْبَرُ كَبِيرًا وَالْحَمْدُ لِلَّهِ كَثِيرًا",
+"Allaahu akbaru kabiiraa, walhamdu lillaahi katsiiraa",
+"Allah Maha Besar sebesar-besarnya, dan segala puji bagi Allah sebanyak-banyaknya"
+],
+"if2": [
+"وَسُبْحَانَ اللَّهِ بُكْرَةً وَأَصِيلًا",
+"Wa subhaanallaahi bukratan wa asiilaa",
+"Maha Suci Allah pagi dan petang"
+],
+"if3": [
+"وَجَّهْتُ وَجْهِيَ لِلَّذِي فَطَرَ السَّمَاوَاتِ وَالْأَرْضَ",
+"Wajjahtu wajhiya lillazii fatoras-samaawaati wal ardh",
+"Aku hadapkan wajahku kepada Tuhan yang mencipta langit dan bumi"
+],
+"if4": [
+"حَنِيفًا مُسْلِمًا وَمَا أَنَا مِنَ الْمُشْرِكِينَ",
+"Haniifan musliman wa maa ana minal musyrikiin",
+"Dalam keadaan lurus dan berserah diri, dan aku bukan daripada golongan musyrik"
+],
+"if5": [
+"إِنَّ صَلَاتِي وَنُسُكِي وَمَحْيَايَ وَمَمَاتِي لِلَّهِ رَبِّ الْعَالَمِينَ",
+"Inna solaatii wa nusukii wa mahyaaya wa mamaatii lillaahi rabbil 'aalamiin",
+"Sesungguhnya solatku, ibadahku, hidupku dan matiku untuk Allah, Tuhan sekalian alam"
+],
+"if6": [
+"لَا شَرِيكَ لَهُ وَبِذَٰلِكَ أُمِرْتُ وَأَنَا مِنَ الْمُسْلِمِينَ",
+"Laa syariika lahu wa bizaalika umirtu wa ana minal muslimiin",
+"Tiada sekutu bagi-Nya. Dengan itu aku diperintah, dan aku daripada golongan Muslim"
+],
+"k1": [
+"إِنَّآ أَعْطَيْنَاكَ الْكَوْثَرَ",
+"Innaa a'tainaakal-kautsar",
+"Sesungguhnya Kami telah memberimu kebaikan yang banyak"
+],
+"k2": [
+"فَصَلِّ لِرَبِّكَ وَانْحَرْ",
+"Fasolli lirabbika wanhar",
+"Maka solatlah kerana Tuhanmu, dan berkorbanlah"
+],
+"k3": [
+"إِنَّ شَانِئَكَ هُوَ الْأَبْتَرُ",
+"Inna syaani-aka huwal-abtar",
+"Sesungguhnya orang yang membencimu, dialah yang terputus"
+],
+"d2": [
+"وَارْفَعْنِي وَارْزُقْنِي وَاهْدِنِي",
+"Warfa'nii warzuqnii wahdinii",
+"Angkatlah darjatku, berilah aku rezeki, tunjukilah aku"
+],
+"d3": [
+"وَعَافِنِي وَاعْفُ عَنِّي",
+"Wa 'aafinii wa'fu 'annii",
+"Sihatkanlah aku dan maafkanlah aku"
+],
+"i1": [
+"قُلْ هُوَ اللَّهُ أَحَدٌ",
+"Qul huwallaahu ahad",
+"Katakanlah: Dialah Allah, Yang Maha Esa"
+],
+"i2": [
+"اللَّهُ الصَّمَدُ",
+"Allaahus-somad",
+"Allah tempat bergantung segala sesuatu"
+],
+"i3": [
+"لَمْ يَلِدْ وَلَمْ يُولَدْ",
+"Lam yalid wa lam yuulad",
+"Dia tidak beranak dan tidak diperanakkan"
+],
+"i4": [
+"وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ",
+"Wa lam yakun lahuu kufuwan ahad",
+"Dan tiada sesiapa pun yang setara dengan-Nya"
+],
+"q1": [
+"اللَّهُمَّ اهْدِنِي فِيمَنْ هَدَيْتَ",
+"Allaahummahdinii fiiman hadait",
+"Ya Allah, berilah aku petunjuk bersama orang yang Engkau beri petunjuk"
+],
+"q2": [
+"وَعَافِنِي فِيمَنْ عَافَيْتَ",
+"Wa 'aafinii fiiman 'aafait",
+"Sejahterakanlah aku bersama orang yang Engkau sejahterakan"
+],
+"q3": [
+"وَتَوَلَّنِي فِيمَنْ تَوَلَّيْتَ",
+"Wa tawallanii fiiman tawallait",
+"Peliharalah aku bersama orang yang Engkau pelihara"
+],
+"q4": [
+"وَبَارِكْ لِي فِيمَا أَعْطَيْتَ",
+"Wa baarik lii fiimaa a'tait",
+"Berkatilah apa yang Engkau kurniakan kepadaku"
+],
+"q5": [
+"وَقِنِي شَرَّ مَا قَضَيْتَ",
+"Wa qinii syarra maa qadhait",
+"Lindungilah aku daripada keburukan yang Engkau tetapkan"
+],
+"q6": [
+"فَإِنَّكَ تَقْضِي وَلَا يُقْضَىٰ عَلَيْكَ",
+"Fa innaka taqdhii wa laa yuqdhaa 'alaik",
+"Engkaulah yang menetapkan, dan tiada siapa menetapkan atas-Mu"
+],
+"q7a": [
+"وَإِنَّهُ لَا يَذِلُّ مَنْ وَالَيْتَ",
+"Wa innahu laa yazillu man waalait",
+"Sesungguhnya tidak hina orang yang Engkau pelihara"
+],
+"q7b": [
+"وَلَا يَعِزُّ مَنْ عَادَيْتَ",
+"Wa laa ya'izzu man 'aadait",
+"Dan tidak mulia orang yang Engkau musuhi"
+],
+"q8": [
+"تَبَارَكْتَ رَبَّنَا وَتَعَالَيْتَ",
+"Tabaarakta rabbanaa wa ta'aalait",
+"Maha Berkat Engkau wahai Tuhan kami, dan Maha Tinggi"
+],
+"q9a": [
+"فَلَكَ الْحَمْدُ عَلَىٰ مَا قَضَيْتَ",
+"Falakal hamdu 'alaa maa qadhait",
+"Bagi-Mu segala puji atas apa yang Engkau tetapkan"
+],
+"q9b": [
+"وَنَسْتَغْفِرُكَ وَنَتُوبُ إِلَيْكَ",
+"Wa nastaghfiruka wa natuubu ilaik",
+"Kami memohon ampun dan bertaubat kepada-Mu"
+],
+"q10": [
+"وَصَلَّى اللَّهُ عَلَىٰ سَيِّدِنَا مُحَمَّدٍ النَّبِيِّ الْأُمِّيِّ وَعَلَىٰ آلِهِ وَصَحْبِهِ وَسَلَّمَ",
+"Wa sollallaahu 'alaa sayyidinaa Muhammadinin-nabiyyil ummiyyi wa 'alaa aalihi wa sohbihi wa sallam",
+"Semoga Allah mencurahkan rahmat dan sejahtera ke atas junjungan kami Nabi Muhammad, keluarga dan sahabatnya"
+],
+"s2": [
+"وَعَلَىٰ آلِ مُحَمَّدٍ",
+"Wa 'alaa aali Muhammad",
+"Dan ke atas keluarga Nabi Muhammad"
+],
+"s3": [
+"كَمَا صَلَّيْتَ عَلَىٰ إِبْرَاهِيمَ وَعَلَىٰ آلِ إِبْرَاهِيمَ",
+"Kamaa sollaita 'alaa Ibraahiim wa 'alaa aali Ibraahiim",
+"Sebagaimana Engkau merahmati Nabi Ibrahim dan keluarganya"
+],
+"s4": [
+"وَبَارِكْ عَلَىٰ مُحَمَّدٍ وَعَلَىٰ آلِ مُحَمَّدٍ",
+"Wa baarik 'alaa Muhammad wa 'alaa aali Muhammad",
+"Berkatilah Nabi Muhammad dan keluarganya"
+],
+"s5": [
+"كَمَا بَارَكْتَ عَلَىٰ إِبْرَاهِيمَ وَعَلَىٰ آلِ إِبْرَاهِيمَ",
+"Kamaa baarakta 'alaa Ibraahiim wa 'alaa aali Ibraahiim",
+"Sebagaimana Engkau memberkati Nabi Ibrahim dan keluarganya"
+],
+"s6": [
+"فِي الْعَالَمِينَ إِنَّكَ حَمِيدٌ مَجِيدٌ",
+"Fil 'aalamiina innaka hamiidum majiid",
+"Dalam sekalian alam, Engkau Maha Terpuji lagi Maha Mulia"
+],
+"niat_ar_zuhur": [
+"أُصَلِّي فَرْضَ الظُّهْرِ أَرْبَعَ رَكَعَاتٍ أَدَاءً لِلَّهِ تَعَالَى",
+"Usolli fardhaz-zuhri arba'a raka'aatin adaa-an lillaahi ta'aalaa",
+"Sahaja aku solat fardu Zuhur empat rakaat, tunai kerana Allah Taala"
+],
+"niat_ms_zuhur": [
+"Sahaja aku solat fardu Zuhur empat rakaat, tunai kerana Allah Taala.",
+"",
+"Niat dalam bahasa Melayu"
+],
+"niat_ar_asar": [
+"أُصَلِّي فَرْضَ الْعَصْرِ أَرْبَعَ رَكَعَاتٍ أَدَاءً لِلَّهِ تَعَالَى",
+"Usolli fardhal-'asri arba'a raka'aatin adaa-an lillaahi ta'aalaa",
+"Sahaja aku solat fardu Asar empat rakaat, tunai kerana Allah Taala"
+],
+"niat_ms_asar": [
+"Sahaja aku solat fardu Asar empat rakaat, tunai kerana Allah Taala.",
+"",
+"Niat dalam bahasa Melayu"
+],
+"niat_ar_maghrib": [
+"أُصَلِّي فَرْضَ الْمَغْرِبِ ثَلَاثَ رَكَعَاتٍ أَدَاءً لِلَّهِ تَعَالَى",
+"Usolli fardhal-maghribi tsalaatsa raka'aatin adaa-an lillaahi ta'aalaa",
+"Sahaja aku solat fardu Maghrib tiga rakaat, tunai kerana Allah Taala"
+],
+"niat_ms_maghrib": [
+"Sahaja aku solat fardu Maghrib tiga rakaat, tunai kerana Allah Taala.",
+"",
+"Niat dalam bahasa Melayu"
+],
+"niat_ar_isyak": [
+"أُصَلِّي فَرْضَ الْعِشَاءِ أَرْبَعَ رَكَعَاتٍ أَدَاءً لِلَّهِ تَعَالَى",
+"Usolli fardhal-'isyaa-i arba'a raka'aatin adaa-an lillaahi ta'aalaa",
+"Sahaja aku solat fardu Isyak empat rakaat, tunai kerana Allah Taala"
+],
+"niat_ms_isyak": [
+"Sahaja aku solat fardu Isyak empat rakaat, tunai kerana Allah Taala.",
+"",
+"Niat dalam bahasa Melayu"
+],
+"niat_en": [
+"I intend to pray the obligatory Fajr, two rakaat, on time, for the sake of Allah.",
+"",
+"Niat dalam bahasa anda"
+],
+"niat_zh": [
+"我举意为安拉按时礼两拜晨礼主命拜。",
+"",
+"Niat dalam bahasa anda"
+],
+"niat_ta": [
+"அல்லாஹ்வுக்காக ஃபஜ்ருடைய ஃபர்ளு இரண்டு ரக்அத் உரிய நேரத்தில் தொழ நிய்யத் செய்கிறேன்.",
+"",
+"Niat dalam bahasa anda"
+],
+"niat_en_zuhur": [
+"I intend to pray the obligatory Dhuhr, four rakaat, on time, for the sake of Allah.",
+"",
+"Niat dalam bahasa anda"
+],
+"niat_zh_zuhur": [
+"我举意为安拉按时礼四拜晌礼主命拜。",
+"",
+"Niat dalam bahasa anda"
+],
+"niat_ta_zuhur": [
+"அல்லாஹ்வுக்காக ளுஹருடைய ஃபர்ளு நான்கு ரக்அத் உரிய நேரத்தில் தொழ நிய்யத் செய்கிறேன்.",
+"",
+"Niat dalam bahasa anda"
+],
+"niat_en_asar": [
+"I intend to pray the obligatory Asr, four rakaat, on time, for the sake of Allah.",
+"",
+"Niat dalam bahasa anda"
+],
+"niat_zh_asar": [
+"我举意为安拉按时礼四拜晡礼主命拜。",
+"",
+"Niat dalam bahasa anda"
+],
+"niat_ta_asar": [
+"அல்லாஹ்வுக்காக அஸருடைய ஃபர்ளு நான்கு ரக்அத் உரிய நேரத்தில் தொழ நிய்யத் செய்கிறேன்.",
+"",
+"Niat dalam bahasa anda"
+],
+"niat_en_maghrib": [
+"I intend to pray the obligatory Maghrib, three rakaat, on time, for the sake of Allah.",
+"",
+"Niat dalam bahasa anda"
+],
+"niat_zh_maghrib": [
+"我举意为安拉按时礼三拜昏礼主命拜。",
+"",
+"Niat dalam bahasa anda"
+],
+"niat_ta_maghrib": [
+"அல்லாஹ்வுக்காக மஃரிபுடைய ஃபர்ளு மூன்று ரக்அத் உரிய நேரத்தில் தொழ நிய்யத் செய்கிறேன்.",
+"",
+"Niat dalam bahasa anda"
+],
+"niat_en_isyak": [
+"I intend to pray the obligatory Isha, four rakaat, on time, for the sake of Allah.",
+"",
+"Niat dalam bahasa anda"
+],
+"niat_zh_isyak": [
+"我举意为安拉按时礼四拜宵礼主命拜。",
+"",
+"Niat dalam bahasa anda"
+],
+"niat_ta_isyak": [
+"அல்லாஹ்வுக்காக இஷாவுடைய ஃபர்ளு நான்கு ரக்அத் உரிய நேரத்தில் தொழ நிய்யத் செய்கிறேன்.",
+"",
+"Niat dalam bahasa anda"
+]
+},
+"imam": {
+"s": {
+"nama": "Abdurrahman as-Sudais",
+"folder": "Abdurrahmaan_As-Sudais_64kbps",
+"ayat": {
+"f1": [
+"001001",
+0,
+3.004,
+1.9
+],
+"f2": [
+"001002",
+0,
+4.414,
+0.95
+],
+"f3": [
+"001003",
+0,
+3.03,
+1
+],
+"f4": [
+"001004",
+0,
+3.369,
+1.22
+],
+"f5": [
+"001005",
+0,
+4.858,
+0.94
+],
+"f6": [
+"001006",
+0,
+4.127,
+0.92
+],
+"f7": [
+"001007",
+0,
+11.572,
+0.94
+],
+"k1": [
+"108001",
+0,
+4.728,
+2.19
+],
+"k2": [
+"108002",
+0,
+3.16,
+2.64
+],
+"k3": [
+"108003",
+0,
+5.094,
+2.55
+],
+"i1": [
+"112001",
+0,
+2.873,
+2.1
+],
+"i2": [
+"112002",
+0,
+2.481,
+2
+],
+"i3": [
+"112003",
+0,
+2.69,
+2.78
+],
+"i4": [
+"112004",
+0,
+4.493,
+2.19
+]
+}
+},
+"m": {
+"nama": "Maher al-Muaiqly",
+"folder": "Maher_AlMuaiqly_64kbps",
+"ayat": {
+"f1": [
+"001001",
+0.004,
+3.499,
+2.15
+],
+"f2": [
+"001002",
+0,
+3.37,
+1.16
+],
+"f3": [
+"001003",
+0,
+2.638,
+0.97
+],
+"f4": [
+"001004",
+0,
+2.978,
+0.93
+],
+"f5": [
+"001005",
+0,
+3.762,
+0.89
+],
+"f6": [
+"001006",
+0,
+2.299,
+1.08
+],
+"f7": [
+"001007",
+0,
+10.24,
+0.85
+],
+"k1": [
+"108001",
+0,
+4.258,
+0.67
+],
+"k2": [
+"108002",
+0,
+2.194,
+0.73
+],
+"k3": [
+"108003",
+0,
+3.657,
+0.79
+],
+"i1": [
+"112001",
+0,
+1.907,
+0.76
+],
+"i2": [
+"112002",
+0,
+1.567,
+0.7
+],
+"i3": [
+"112003",
+0,
+2.09,
+0.8
+],
+"i4": [
+"112004",
+0,
+2.9,
+0.63
+]
+}
+},
+"a": {
+"nama": "Mishary Rashid Alafasy",
+"folder": "Alafasy_64kbps",
+"ayat": {
+"f1": [
+"001001",
+0.021,
+6.013,
+1.34
+],
+"f2": [
+"001002",
+0.021,
+5.534,
+1.32
+],
+"f3": [
+"001003",
+0.021,
+4.572,
+1.21
+],
+"f4": [
+"001004",
+0.021,
+4.601,
+1.34
+],
+"f5": [
+"001005",
+0.022,
+6.652,
+1.33
+],
+"f6": [
+"001006",
+0.021,
+5.544,
+1.32
+],
+"f7": [
+"001007",
+0.021,
+13.187,
+1.24
+],
+"k1": [
+"108001",
+0.071,
+6.51,
+1.34
+],
+"k2": [
+"108002",
+0.051,
+3.25,
+1.34
+],
+"k3": [
+"108003",
+0.021,
+4.96,
+1.34
+],
+"i1": [
+"112001",
+0.031,
+2.89,
+1.32
+],
+"i2": [
+"112002",
+0.021,
+2.486,
+1.34
+],
+"i3": [
+"112003",
+0.021,
+2.917,
+1.32
+],
+"i4": [
+"112004",
+0.021,
+4.32,
+1.34
+]
+}
+},
+"g": {
+"nama": "Saad al-Ghamdi",
+"folder": "Ghamadi_40kbps",
+"ayat": {
+"f1": [
+"001001",
+0.15,
+5.28,
+2.27
+],
+"f2": [
+"001002",
+0,
+5.329,
+2.08
+],
+"f3": [
+"001003",
+0.01,
+4.326,
+2.09
+],
+"f4": [
+"001004",
+0.01,
+3.517,
+2.18
+],
+"f5": [
+"001005",
+0.01,
+4.979,
+2.2
+],
+"f6": [
+"001006",
+0.37,
+4.28,
+2.02
+],
+"f7": [
+"001007",
+0.01,
+12.44,
+2.09
+],
+"k1": [
+"108001",
+0.21,
+5.119,
+1.53
+],
+"k2": [
+"108002",
+0.01,
+2.916,
+1.64
+],
+"k3": [
+"108003",
+0.01,
+3.49,
+1.65
+],
+"i1": [
+"112001",
+0.11,
+2.842,
+1.41
+],
+"i2": [
+"112002",
+0.03,
+2.06,
+1.53
+],
+"i3": [
+"112003",
+0.01,
+2.472,
+1.46
+],
+"i4": [
+"112004",
+0.01,
+3.386,
+1.67
+]
+}
+},
+"r": {
+"nama": "Saud ash-Shuraim",
+"folder": "Saood_ash-Shuraym_64kbps",
+"ayat": {
+"f1": [
+"001001",
+0,
+2.722,
+1.57
+],
+"f2": [
+"001002",
+0,
+3.5,
+1.74
+],
+"f3": [
+"001003",
+0,
+3.135,
+1.65
+],
+"f4": [
+"001004",
+0,
+2.769,
+1.68
+],
+"f5": [
+"001005",
+0,
+4.754,
+1.62
+],
+"f6": [
+"001006",
+0,
+3.579,
+1.58
+],
+"f7": [
+"001007",
+0,
+13.976,
+1.53
+],
+"k1": [
+"108001",
+0,
+2.978,
+1.09
+],
+"k2": [
+"108002",
+0,
+2.325,
+1.12
+],
+"k3": [
+"108003",
+0,
+3.762,
+1.19
+],
+"i1": [
+"112001",
+0,
+1.985,
+1.13
+],
+"i2": [
+"112002",
+0,
+1.698,
+1.18
+],
+"i3": [
+"112003",
+0,
+2.194,
+1.21
+],
+"i4": [
+"112004",
+0,
+3.239,
+1.28
+]
+}
+},
+"b": {
+"nama": "Abdul Basit Abdus Samad",
+"folder": "Abdul_Basit_Murattal_64kbps",
+"ayat": {
+"f1": [
+"001001",
+0.47,
+3.866,
+1.49
+],
+"f2": [
+"001002",
+0,
+5.13,
+1.35
+],
+"f3": [
+"001003",
+0.87,
+3.127,
+1.35
+],
+"f4": [
+"001004",
+0.05,
+4.469,
+1.36
+],
+"f5": [
+"001005",
+0.83,
+4.76,
+1.45
+],
+"f6": [
+"001006",
+0,
+4.78,
+1.32
+],
+"f7": [
+"001007",
+1.69,
+11.12,
+1.24
+],
+"k1": [
+"108001",
+0.47,
+5.408,
+1.33
+],
+"k2": [
+"108002",
+0.59,
+3.119,
+1.51
+],
+"k3": [
+"108003",
+0.49,
+3.92,
+1.85
+],
+"i1": [
+"112001",
+0.39,
+2.745,
+1.72
+],
+"i2": [
+"112002",
+0.43,
+2.24,
+1.64
+],
+"i3": [
+"112003",
+0.35,
+3.02,
+1.47
+],
+"i4": [
+"112004",
+0.13,
+4,
+1.5
+]
+}
+},
+"t": {
+"nama": "Abu Bakr ash-Shatri",
+"folder": "Abu_Bakr_Ash-Shaatree_64kbps",
+"ayat": {
+"f1": [
+"001001",
+0,
+6.47,
+1.52
+],
+"f2": [
+"001002",
+0,
+5.016,
+1.38
+],
+"f3": [
+"001003",
+0,
+4.415,
+1.3
+],
+"f4": [
+"001004",
+0,
+4.59,
+1.42
+],
+"f5": [
+"001005",
+0.03,
+6.266,
+1.46
+],
+"f6": [
+"001006",
+0,
+5.538,
+1.57
+],
+"f7": [
+"001007",
+0,
+19.43,
+1.56
+],
+"k1": [
+"108001",
+0.19,
+4.408,
+1.29
+],
+"k2": [
+"108002",
+0,
+2.795,
+1.24
+],
+"k3": [
+"108003",
+0,
+4.11,
+1.41
+],
+"i1": [
+"112001",
+0.07,
+2.542,
+1.34
+],
+"i2": [
+"112002",
+0,
+2.064,
+1.34
+],
+"i3": [
+"112003",
+0,
+2.691,
+1.36
+],
+"i4": [
+"112004",
+0,
+3.736,
+1.46
+]
+}
+}
+}
+}

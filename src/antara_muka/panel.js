@@ -1,5 +1,6 @@
 // Antara muka: senarai posisi, penerangan, kawalan main, kamera dan ujian model.
 import { IKON } from './ikon.js';
+import { Bahasa } from '../bahasa/bahasa.js';
 
 const $ = id => document.getElementById(id);
 const buat = (tag, sifat = {}, ...anak) => {
@@ -13,13 +14,13 @@ const FOKUS = [['Seluruh badan', 'badan'], ['Tangan', 'tangan'], ['Telunjuk', 'j
 const SUDUT_FOKUS = { tangan: { az: 16, el: 18 }, jari: { az: -52, el: 18 }, kaki: { az: -160, el: 18 }, kepala: { az: 10, el: 5 } };
 
 export class Panel {
-  constructor({ data, model, pemain, kamera, tukarModel, tukarSuasana, ujiModel }) {
-    Object.assign(this, { data, model, pemain, kamera, tukarModel, tukarSuasana, ujiModel });
+  constructor({ data, model, pemain, kamera, tukarModel, tukarSuasana, ujiModel, tukarBahasa }) {
+    Object.assign(this, { data, model, pemain, kamera, tukarModel, tukarSuasana, ujiModel, tukarBahasa });
     this.bina(); this.dengar();
   }
 
   bina() {
-    for (const [id, i] of Object.entries({ zumMasuk: 'tambah', zumKeluar: 'tolak', bukaKamera: 'kamera', bukaModel: 'kubus', undur: 'undur', maju: 'maju', ulang: 'ulang' })) $(id).innerHTML = IKON[i];
+    for (const [id, i] of Object.entries({ zumMasuk: 'tambah', zumKeluar: 'tolak', bukaKamera: 'kamera', bukaModel: 'kubus', bukaBahasa: 'dunia', undur: 'undur', maju: 'maju', ulang: 'ulang' })) $(id).innerHTML = IKON[i];
     $('laju').textContent = '1×';
     // avatar
     for (const m of this.model) $('jantina').append(buat('button', { role: 'radio', 'data-id': m.id, 'aria-checked': 'false', teks: m.nama }));
@@ -33,6 +34,7 @@ export class Panel {
     // kamera
     const kotak = (tajuk, isi) => [buat('h3', { teks: tajuk }), buat('div', { class: 'cip' }, ...isi)];
     $('kamera').append(...kotak('Sudut', SUDUT.map(([n, s], i) => buat('button', { teks: n, 'data-sudut': String(i) }))), ...kotak('Fokus', FOKUS.map(([n, f]) => buat('button', { teks: n, 'data-fokus': f }))));
+    $('bahasa').append(...Bahasa.senarai.map(([k, n]) => buat('button', { teks: n, lang: k, 'data-bahasa': k })));
     $('model').append(buat('h3', { teks: 'Uji model 3D anda' }), buat('p', { teks: 'Pilih fail GLB dengan rangka humanoid (Mixamo, Unreal, VRM). Gerakan solat dipindahkan ke model itu. Fail kekal dalam telefon anda.' }),
       buat('label', { class: 'fail' }, buat('span', { teks: 'Pilih fail GLB' }), buat('input', { type: 'file', accept: '.glb,.gz,.vrm', id: 'failModel' })));
   }
@@ -50,7 +52,9 @@ export class Panel {
     $('garis').oninput = e => p.cari(e.target.value / 1000);
     $('zumMasuk').onclick = () => this.kamera.zum(0.8); $('zumKeluar').onclick = () => this.kamera.zum(1.25);
     const timbul = (b, k) => { $(b).onclick = () => { const buka = $(k).hidden; this.tutup(); $(k).hidden = !buka; $(b).setAttribute('aria-expanded', buka); }; };
-    timbul('bukaKamera', 'kamera'); timbul('bukaModel', 'model');
+    timbul('bukaKamera', 'kamera'); timbul('bukaModel', 'model'); timbul('bukaBahasa', 'bahasa');
+    $('bahasa').onclick = e => { const b = e.target.dataset.bahasa; if (b) { this.tutup(); this.tukarBahasa(b); } };
+    Bahasa.apabila(() => { if (p.kini) { this.posisi(p.kini, false); this.keadaan(); } for (const b of $('bahasa').children) b.setAttribute('aria-pressed', b.dataset.bahasa === Bahasa.kini); });
     $('kamera').onclick = e => {
       const d = e.target.dataset; if (d.sudut) this.kamera.ke({ ...SUDUT[d.sudut][1], fokus: 'badan' });
       if (d.fokus) this.kamera.ke({ ...(SUDUT_FOKUS[d.fokus] || p.kini.kamera), fokus: d.fokus });
@@ -65,14 +69,14 @@ export class Panel {
     $('kanvas').addEventListener('pointerdown', () => this.tutup());
     p.addEventListener('posisi', e => this.posisi(e.detail)); p.addEventListener('keadaan', () => this.keadaan());
     addEventListener('keydown', e => {
-      if (e.target.matches('input')) return;
+      if (e.target.matches('input,select') || document.body.classList.contains('modSolat')) return;
       const k = { ' ': () => p.togol(), ArrowRight: () => p.langkah(1), ArrowLeft: () => p.langkah(-1), r: () => p.mulaSemula(), Escape: () => { this.tutup(); this.penerangan(false); } }[e.key];
       if (k && !(e.key === ' ' && e.target.matches('button'))) { e.preventDefault(); k(); }
     });
     new ResizeObserver(() => this.ruang()).observe($('panel')); addEventListener('resize', () => this.ruang());
   }
 
-  tutup() { for (const [b, k] of [['bukaKamera', 'kamera'], ['bukaModel', 'model']]) { $(k).hidden = true; $(b).setAttribute('aria-expanded', 'false'); } }
+  tutup() { for (const [b, k] of [['bukaKamera', 'kamera'], ['bukaModel', 'model'], ['bukaBahasa', 'bahasa']]) { $(k).hidden = true; $(b).setAttribute('aria-expanded', 'false'); } }
   penerangan(b) { document.body.classList.toggle('buka', b); for (const i of ['tarik', 'baca']) $(i).setAttribute('aria-expanded', b); $('baca').textContent = b ? 'Tutup' : 'Penerangan'; if (b) $('butiran').scrollTop = 0; }
 
   // beritahu kamera kawasan mana yang dilindungi panel
@@ -81,19 +85,20 @@ export class Panel {
     if (luas) this.kamera.ruang({ kiri: 0, kanan: lebar - r.left, atas: 0, bawah: 0 }); else this.kamera.ruang({ kiri: 0, kanan: 0, atas: 56, bawah: innerHeight - r.top });
   }
 
-  posisi(p) {
+  posisi(p, gerakKamera = true) {
+    const t = Bahasa.t;
     $('nama').textContent = p.nama; $('ringkas').textContent = p.ringkas;
     const s = p.semakan, sah = s.status === 'disahkan', jantina = this.kiniModel?.jantina;
     $('butiran').replaceChildren(...[
       buat('p', { class: 'lencana', 'data-status': s.status }, buat('b', { teks: sah ? 'Disahkan' : 'Dalam semakan' }), document.createTextNode(' ' + this.data.status[s.status])),
-      buat('p', { class: 'hukum', teks: [p.nama2, p.hukum].filter(Boolean).join(' · ') }),
+      buat('p', { class: 'hukum', 'data-siap': '', teks: [p.nama2, p.hukum].filter(Boolean).map(x => t(x)).join(' · ') }),
       buat('ol', {}, ...p.langkah.map(x => buat('li', { teks: x }))),
       p.lelaki && jantina !== 'wanita' && buat('p', { class: 'beza' }, buat('b', { teks: 'Lelaki. ' }), document.createTextNode(p.lelaki)),
       p.wanita && jantina !== 'lelaki' && buat('p', { class: 'beza' }, buat('b', { teks: 'Wanita. ' }), document.createTextNode(p.wanita)),
-      buat('p', { class: 'rujukan' }, document.createTextNode('Rujukan: '), buat('a', { href: this.data.sumber[0].url, target: '_blank', rel: 'noopener', teks: p.rujukan.sumber }), document.createTextNode(`, muka surat ${p.rujukan.muka}.`))].filter(Boolean));
+      buat('p', { class: 'rujukan', 'data-siap': '' }, document.createTextNode(t('Rujukan:') + ' '), buat('a', { href: this.data.sumber[0].url, target: '_blank', rel: 'noopener', teks: p.rujukan.sumber }), document.createTextNode(`, ${t('muka surat')} ${p.rujukan.muka.replace('hingga', t('hingga'))}.`))].filter(Boolean));
     for (const g of document.querySelectorAll('.gambar')) g.style.backgroundImage = `url(aset/posisi/${jantina === 'wanita' ? 'wanita' : 'lelaki'}/${g.parentNode.dataset.id}.webp)`;
-    for (const b of document.querySelectorAll('.posisi')) { const kini = b.dataset.id === p.id; if (kini) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); if (kini) { const w = b.closest('.baris'); if (w.scrollWidth > w.clientWidth) w.scrollTo({ left: b.offsetLeft - w.clientWidth / 2 + b.offsetWidth / 2, behavior: 'smooth' }); else b.scrollIntoView({ block: 'nearest' }); } }
-    this.kamera.ke({ ...p.kamera, fokus: 'badan' });
+    for (const b of document.querySelectorAll('.posisi')) { const kini = b.dataset.id === p.id; if (kini) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); if (kini) { const w = $('senarai'); if (w.scrollWidth > w.clientWidth) w.scrollTo({ left: b.getBoundingClientRect().left - w.getBoundingClientRect().left + w.scrollLeft - w.clientWidth / 2 + b.offsetWidth / 2, behavior: 'smooth' }); else b.scrollIntoView({ block: 'nearest' }); } }
+    if (gerakKamera && !document.body.classList.contains('solatJalan')) this.kamera.ke({ ...p.kamera, fokus: 'badan' });
   }
 
   keadaan() {
@@ -101,7 +106,7 @@ export class Panel {
     const tamat = p.tamat && !jalan;
     $('main').innerHTML = jalan ? IKON.henti : tamat ? IKON.semula : IKON.main; $('main').setAttribute('aria-label', jalan ? 'Berhenti' : tamat ? 'Main semula' : 'Main');
     $('ulang').setAttribute('aria-pressed', p.ulang); $('berturut').setAttribute('aria-pressed', p.berturut);
-    $('laju').textContent = p.laju + '×'; $('laju').setAttribute('aria-label', `Kelajuan ${p.laju} kali`); $('laju').classList.toggle('hidup', p.laju !== 1);
+    $('laju').textContent = p.laju + '×'; $('laju').setAttribute('aria-label', Bahasa.t('Kelajuan {n} kali', { n: p.laju })); $('laju').classList.toggle('hidup', p.laju !== 1);
   }
 
   bingkai() { const g = $('garis'); if (document.activeElement !== g || this.pemain.main_) { const v = Math.round(this.pemain.kemajuan * 1000); if (+g.value !== v) g.value = v; } g.style.setProperty('--k', this.pemain.kemajuan * 100 + '%'); }

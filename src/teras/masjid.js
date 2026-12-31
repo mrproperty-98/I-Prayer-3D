@@ -28,7 +28,7 @@ export class Masjid {
     g.scene.traverse(o => {
       if (!o.isMesh) return;
       const n = o.material.name, peta = o.material.map;
-      if (peta) peta.anisotropy = Math.min(n === 'karpet' ? 16 : 8, maks);
+      if (peta) peta.anisotropy = Math.min(matchMedia('(pointer:coarse)').matches ? (n === 'karpet' ? 6 : 2) : (n === 'karpet' ? 16 : 8), maks);
       this.bahan[n] ||= this.buatBahan(n, o.material);
       o.material = this.bahan[n];
       o.matrixAutoUpdate = false; o.updateMatrix();
