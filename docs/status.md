@@ -24,7 +24,17 @@
 - Sujud lelaki: tapak tangan sejajar bahu, jauh sedikit dari muka, siku mengepak.
 - Avatar dinaik taraf: songkok baldu, garis rambut semula jadi, bukaan telekung bujur dengan dahi terbuka, jahitan dan tenunan halus, cahaya kulit yang hangat, sarung menutup kaki semasa duduk. Badan dan gerakan kekal milik projek ini.
 
+## Lobi utama: siap
+- Lobi dengan Kaabah di hadapan avatar (diuji: kurang 1 darjah dari pusat Kaabah, dalam lobi dan semua 10 posisi).
+- Jemaah latar 2D: tawaf lawan arah jam, mengaji, solat menghadap Kaabah, zikir dan doa.
+- Pagi, tengah hari, petang dan malam; ikut jam telefon atau pilih sendiri.
+- Misi harian, ganjaran, pencapaian dan profil dikira daripada perbuatan sebenar, disimpan dalam telefon sahaja.
+- Peralihan lobi ke mod belajar sudah berfungsi. Dewan solat asal boleh dipilih di **Masjid**.
+
 ## Belum siap
+- Lobi belum diuji pada telefon Android sebenar.
+- Al-Quran: navigasi sahaja, belum ada isi.
+- Seni bina serambi dan menara ialah tafsiran ringkas, bukan ukuran tepat Masjidil Haram.
 - Fasa 3 belum diuji pada telefon Android sebenar (Fasa 2 sudah diuji pemilik pada Infinix Note 60 Pro dan lancar).
 - Avatar masih buatan projek ini, bukan model studio. Model studio berbayar biasanya tidak boleh diletakkan dalam repo umum; semak lesen dahulu (`docs/model-glb.md`).
 - Pilihan surah selain al-Kauthar dan al-Ikhlas.
@@ -32,4 +42,5 @@
 ## Lesen aset
 - three.js: MIT. Plus Jakarta Sans dan Amiri Quran: SIL OFL.
 - Tekstur, masjid dan ikon: dilukis dengan kod dalam repo ini.
+- Ayat pada hizam dan sitara Kaabah: pakej `quran-json` (CC BY 4.0), dilukis dengan fon Amiri Quran.
 - Badan avatar berasaskan MakeHuman (CC0).

@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { muatGLB, bacaGLB } from './muat.js';
 import { Sasaran } from './sasaran.js';
 
-const _v = new THREE.Vector3();
+const _v = new THREE.Vector3(), _q = new THREE.Quaternion(), _p = new THREE.Quaternion(), _e = new THREE.Euler();
 
 export class Avatar {
   constructor(babak, klipPerlu = []) { this.babak = babak; this.klipPerlu = klipPerlu; this.simpanan = new Map(); this.kini = null; this.akar = new THREE.Group(); babak.add(this.akar); }
@@ -82,7 +82,7 @@ export class Avatar {
   async pakai(m, sumber) {
     if (this.kini) this.akar.remove(this.kini.akar);
     this.pandu?.lepas(); this.pandu = null;
-    this.kini = m;
+    this.kini = m; this.simpanNafas?.clear();
     if (!m.lengkap && sumber) { this.pandu = new Sasaran(sumber, m); this.akar.add(sumber.akar); this.pemacu = sumber; } else this.pemacu = m;
     this.akar.add(m.akar);
     this.akar.updateMatrixWorld(true);
@@ -96,6 +96,7 @@ export class Avatar {
       const w = k.o.morphTargetInfluences;
       for (let i = 0; i < w.length; i++) { const x = k.asal[i] = w[i], h = k.had[i]; w[i] = x > h ? x - h : x < -h ? x + h : 0; } // ambang lembut: tiada lompatan
     }
+    this.bernafas(masa);
     // ayunan badan yang sangat halus supaya tidak nampak seperti patung
     const h = Math.min(1, Math.max(0, (this.titik('Head').y - 0.7) / 0.6)) * 0.7 + 0.3;
     this.akar.rotation.set((Math.sin(masa * .61) * .5 + Math.sin(masa * 1.07 + 1) * .3) * .005 * h, 0, (Math.sin(masa * .43 + 2) * .6 + Math.sin(masa * .89) * .3) * .005 * h);
@@ -103,6 +104,22 @@ export class Avatar {
     this.pandu?.kemaskini();
     const l = this.pemacu.lubang;
     if (l) { l.uKakiA.value.copy(this.titik('LeftFoot')); l.uKakiB.value.copy(this.titik('RightFoot')); l.uLut.value += ((this.lutsinar ? 1 : 0) - l.uLut.value) * Math.min(1, dt * 5); }
+  }
+
+  // nafas dan gerak lengan halus di lobi sahaja. Ditambah di atas klip, jadi gerakan solat tidak berubah
+  bernafas(masa) {
+    const T = this.pemacu.tulang, n = this.nafasKini = (this.nafasKini || 0) + ((this.nafas || 0) - (this.nafasKini || 0)) * .06, S = this.simpanNafas ||= new Map(); if (n < .002 && !S.size) return;
+    const a = Math.sin(masa * 1.35), b = Math.sin(masa * 1.35 - .5), c = Math.sin(masa * .47 + 1);
+    for (const [k, x, z] of [['Chest', -.011 * a, 0], ['UpperChest', -.010 * a, 0], ['Neck', .014 * a + .006 * c, 0], ['Head', .010 * c, .006 * c], ['LeftUpperArm', .012 * b, .007 * b], ['RightUpperArm', .012 * b, -.007 * b], ['LeftLowerArm', -.010 * b, 0], ['RightLowerArm', -.010 * b, 0]]) {
+      const t = T[k]; if (!t) continue; let s = S.get(t); if (!s) S.set(t, s = { asal: t.quaternion.clone(), tulis: t.quaternion.clone() });
+      if (!t.quaternion.equals(s.tulis)) s.asal.copy(t.quaternion); // klip sudah menulis nilai baharu
+      t.quaternion.copy(s.asal).multiply(_q.setFromEuler(_e.set(x * n, 0, z * n))); s.tulis.copy(t.quaternion);
+    }
+    // buka lengan sedikit supaya tangan yang menadah nampak dari belakang. Putaran pada paksi dunia: [tulang, x, y, z] radian
+    for (const [k, x, y, z] of [['UpperArm', -.10, .16, .20], ['LowerArm', -.10, .34, .10]]) for (const [s, m] of [['Left', 1], ['Right', -1]]) {
+      const t = T[s + k]; if (!t) continue; t.parent.updateWorldMatrix(true, false); t.parent.getWorldQuaternion(_p); _q.setFromEuler(_e.set(x * n, y * m * n, z * m * n)); t.quaternion.premultiply(_p.clone().invert().multiply(_q).multiply(_p)); S.get(t).tulis.copy(t.quaternion); t.updateMatrixWorld(true);
+    }
+    if (n < .002) { for (const [t, s] of S) if (t.quaternion.equals(s.tulis)) t.quaternion.copy(s.asal); S.clear(); }
   }
 
   titik(nama, sasar = new THREE.Vector3()) { const t = this.pemacu?.tulang[nama]; return t ? sasar.setFromMatrixPosition(t.matrixWorld) : sasar.set(0, 1, 0); }

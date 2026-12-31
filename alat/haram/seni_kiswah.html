@@ -1,0 +1,74 @@
+<!doctype html><meta charset="utf-8">
+<style>@font-face{font-family:AQ;src:url(/pustaka/fon/amiri-quran-arabic-400-normal.woff2)}</style>
+<script>
+// Lukis empat muka kiswah. Ayat datang daripada pangkalan teks al-Quran (quran-json), bukan ditaip di sini.
+const S=117.25,H=13.1,emas='#d9ab4e',emas2='#f0cd7c',emasGelap='#8a6426';
+const MUKA={pintu:11.68,hajar:10.18,belakang:12.04,hijr:9.9};
+function kanvas(w){const c=document.createElement('canvas');c.width=Math.round(w*S);c.height=Math.round(H*S);const x=c.getContext('2d');x.setTransform(S,0,0,-S,0,c.height);return[c,x]}
+// kartus: bujur berhujung lengkung, seperti panel hizam
+function kartus(x,a,b,w,h,k=.42){const r=h*k;x.beginPath();x.moveTo(a+r,b);x.lineTo(a+w-r,b);x.quadraticCurveTo(a+w-r*.2,b+h*.12,a+w-r*.45,b+h*.3);x.quadraticCurveTo(a+w+r*.1,b+h*.42,a+w,b+h*.5);x.quadraticCurveTo(a+w+r*.1,b+h*.58,a+w-r*.45,b+h*.7);x.quadraticCurveTo(a+w-r*.2,b+h*.88,a+w-r,b+h);x.lineTo(a+r,b+h);x.quadraticCurveTo(a+r*.2,b+h*.88,a+r*.45,b+h*.7);x.quadraticCurveTo(a-r*.1,b+h*.58,a,b+h*.5);x.quadraticCurveTo(a-r*.1,b+h*.42,a+r*.45,b+h*.3);x.quadraticCurveTo(a+r*.2,b+h*.12,a+r,b);x.closePath()}
+function bintang(x,cx,cy,r,n=8,k=.62){x.beginPath();for(let i=0;i<n*2;i++){const a=i*Math.PI/n,q=i%2?r*k:r;x.lineTo(cx+q*Math.sin(a),cy+q*Math.cos(a))}x.closePath()}
+function tulis(x,t,cx,cy,w,h){ // muat satu baris dalam kotak w x h; huruf Arab dibentuk oleh pelayar
+  x.save();x.translate(cx,cy);x.scale(1/S,-1/S);x.direction='rtl';x.textAlign='center';let f=h*S;x.font=`${f}px AQ`;const l=x.measureText(t).width;if(l>w*S){f*=w*S/l;x.font=`${f}px AQ`}
+  x.fillStyle=emas2;x.fillText(t,0,f*.22);x.restore();return f/S}
+function pecah(t,n){const k=t.split(' '),jumlah=t.length;const r=[];let i=0;for(let b=0;b<n;b++){let s=[];const sasar=(b+1)*jumlah/n;let l=r.join(' ').length;while(i<k.length&&(b===n-1||l+s.join(' ').length+k[i].length/2<sasar))s.push(k[i++]);r.push(s.join(' '))}return r}
+function sulur(x,cx,cy,r,n=6){ // hiasan arabes ringkas: kelopak berpusing
+  for(let i=0;i<n;i++){x.save();x.translate(cx,cy);x.rotate(i*2*Math.PI/n);x.beginPath();x.moveTo(0,r*.18);x.bezierCurveTo(r*.42,r*.38,r*.3,r*.85,0,r);x.bezierCurveTo(-r*.3,r*.85,-r*.42,r*.38,0,r*.18);x.stroke();x.beginPath();x.arc(0,r*.62,r*.1,0,7);x.fill();x.restore()}
+  x.beginPath();x.arc(cx,cy,r*.14,0,7);x.fill()}
+function bulatan(x,cx,cy,r,ayat){x.lineWidth=.035;x.strokeStyle=emas;x.fillStyle=emas;x.strokeRect(cx-r,cy-r,2*r,2*r);x.strokeRect(cx-r+.07,cy-r+.07,2*r-.14,2*r-.14);x.beginPath();x.arc(cx,cy,r*.84,0,7);x.stroke();for(const[i,j]of[[1,1],[1,-1],[-1,1],[-1,-1]])sulur(x,cx+i*r*.76,cy+j*r*.76,r*.14,5);
+  const L=ayat,h=r*1.36/L.length;L.forEach((t,i)=>tulis(x,t,cx,cy+(L.length/2-i-.5)*h,2*Math.sqrt(Math.max(.04,(r*.78)**2-((L.length/2-i-.5)*h)**2)),h*.62))}
+function qandil(x,cx,y,k=1){ // bentuk pelita bawah hizam
+  x.save();x.translate(cx,y);x.scale(k,k);x.lineWidth=.03;x.strokeStyle=emas;x.fillStyle=emas;x.beginPath();x.moveTo(0,.62);x.lineTo(-.16,.42);x.quadraticCurveTo(-.1,.3,-.12,.24);x.quadraticCurveTo(-.36,.1,-.3,-.14);x.quadraticCurveTo(-.24,-.34,-.08,-.4);x.lineTo(-.14,-.54);x.lineTo(.14,-.54);x.lineTo(.08,-.4);x.quadraticCurveTo(.24,-.34,.3,-.14);x.quadraticCurveTo(.36,.1,.12,.24);x.quadraticCurveTo(.1,.3,.16,.42);x.closePath();x.stroke();sulur(x,0,-.1,.2,6);x.restore()}
+function lukis(nama,q){
+  const w=MUKA[nama],[c,x]=kanvas(w);
+  x.fillStyle='#0d0d0e';x.fillRect(0,0,w,H);
+  // tenunan zigzag hitam atas hitam
+  x.lineWidth=.09;x.strokeStyle='#121213';for(let y=-1;y<H+1;y+=.36){x.beginPath();for(let i=0,a=0;a<=w+.4;a+=.36,i++)x.lineTo(a,y+(i%2?.3:0));x.stroke()}
+  x.lineWidth=.012;x.strokeStyle='#18181a';for(let y=-1;y<H+1;y+=.36)for(const o of[-.07,.07]){x.beginPath();for(let i=0,a=0;a<=w+.4;a+=.36,i++)x.lineTo(a,y+o+(i%2?.3:0));x.stroke()}
+  x.strokeStyle='#060606';x.lineWidth=.02;for(let a=1.0;a<w;a+=1.0){x.beginPath();x.moveTo(a,0);x.lineTo(a,H);x.stroke()}
+  // hizam
+  const y0=8.72,h=.96;x.fillStyle='#0a0a0a';x.fillRect(0,y0,w,h);x.fillStyle=emas;for(const y of[y0,y0+h-.05])x.fillRect(0,y,w,.05);for(const y of[y0+.075,y0+h-.095])x.fillRect(0,y,w,.018);
+  const g=.72,pw=(w-g*3+.36)/2;for(let i=0;i<2;i++){const a=w-(i+1)*pw-(i+1)*g+.18;kartus(x,a,y0+.13,pw,h-.26);x.fillStyle='#101011';x.fill();x.strokeStyle=emas;x.lineWidth=.03;x.stroke();const L=pecah(q.hizam[i],2);L.forEach((t,j)=>tulis(x,t,a+pw/2,y0+h/2+(.5-j)*.34-.035,pw*.9,.31))}
+  x.fillStyle=emas;x.strokeStyle=emas;x.lineWidth=.02;for(const a of[g/2-.02,w/2,w-g/2+.02]){x.beginPath();x.arc(a,y0+h/2,.27,0,7);x.stroke();sulur(x,a,y0+h/2,.23,8)}
+  // bawah hizam: surah al-Ikhlas di penjuru, pelita di antaranya
+  const r=.52,y1=y0-.32-r;for(const a of[.95,w-.95])bulatan(x,a,y1,r,q.ikhlas);
+  const tengah=nama==='pintu'?q.pintu:null;for(let a=2.55;a<w-2.3;a+=1.35)if(!tengah||Math.abs(a-tengah)>2.35)qandil(x,a,y1,.85);
+  if(tengah){ // pintu emas dan sitara
+    const p=tengah,a=p-1.72,b=1.95,W=3.44,T=8.6;x.fillStyle='#0b0b0b';x.fillRect(a,b,W,T-b);x.strokeStyle=emas;x.fillStyle=emas;x.lineWidth=.06;x.strokeRect(a+.03,b+.03,W-.06,T-b-.06);x.lineWidth=.02;x.strokeRect(a+.12,b+.12,W-.24,T-b-.24);
+    for(let i=0,n=22;i<n;i++)for(const u of[a+.27,a+W-.27])sulur(x,u,b+.3+i*(T-b-.6)/(n-1),.12,6);for(let i=1;i<10;i++)sulur(x,a+.27+i*(W-.54)/10,T-.27,.12,6);
+    x.strokeRect(a+.42,b+.12,W-.84,T-b-.54);
+    // panel atas pintu
+    kartus(x,a+.55,7.5,W-1.1,.52);x.lineWidth=.028;x.stroke();tulis(x,q.sitara[0],p,7.76,W*.6,.26);
+    kartus(x,a+.55,6.86,W-1.1,.52);x.stroke();tulis(x,q.sitara[1],p,7.12,W*.6,.26);
+    for(const u of[-.82,0,.82]){x.beginPath();x.arc(p+u,6.32,.34,0,7);x.stroke();sulur(x,p+u,6.32,.3,8)}
+    x.lineWidth=.03;x.beginPath();x.moveTo(p-1.12,5.35);x.lineTo(p-1.12,5.55);x.quadraticCurveTo(p-.6,5.62,p,5.93);x.quadraticCurveTo(p+.6,5.62,p+1.12,5.55);x.lineTo(p+1.12,5.35);x.stroke();
+    // pintu
+    const e=p-.95,f=2.13,G=x.createLinearGradient(e,f,e+1.9,f+3.1);G.addColorStop(0,'#b98937');G.addColorStop(.45,'#efc873');G.addColorStop(1,'#a87a2e');x.fillStyle='#7c5a22';x.fillRect(e-.14,f-.08,2.18,3.3);x.fillStyle=G;x.fillRect(e,f,1.9,3.1);
+    x.strokeStyle='#6f4f1c';x.lineWidth=.03;x.beginPath();x.moveTo(p,f);x.lineTo(p,f+3.1);x.stroke();for(const u of[e+.09,p+.07])for(let i=0;i<4;i++){const v=f+.1+i*.755;x.lineWidth=.022;x.strokeRect(u,v,.79,.64);x.strokeStyle='#8a6426';x.strokeRect(u+.06,v+.06,.67,.52);x.fillStyle='#7d5a22';x.strokeStyle='#7d5a22';x.lineWidth=.014;sulur(x,u+.395,v+.32,.22,8)}
+    x.fillStyle='#fff0c0';for(const u of[-.09,.09]){x.beginPath();x.arc(p+u,f+1.45,.045,0,7);x.fill()}
+  }
+  // jalur emas halus di hujung bawah kiswah
+  x.fillStyle=emasGelap;x.fillRect(0,.62,w,.03);
+  return c.toDataURL('image/png')}
+// sejadah: lengkung mihrab di hujung atas gambar = arah Kaabah. Hiasan geometri dan bunga sahaja, tiada tulisan.
+function sejadah(){
+  const w=1.04,h=1.76,P=640/w,c=document.createElement('canvas');c.width=640;c.height=Math.round(h*P);const x=c.getContext('2d');x.setTransform(P,0,0,-P,0,c.height);
+  const hijau='#41584b',tua='#2f4238',emas='#b69a64',gading='#e6dcc6',bata='#6f5b45';
+  x.fillStyle=gading;x.fillRect(0,0,w,h);x.strokeStyle='#cbbd9f';x.lineWidth=.004;for(let a=.006;a<w;a+=.012)for(const[b0,b1]of[[0,.05],[h-.05,h]]){x.beginPath();x.moveTo(a,b0);x.lineTo(a+(Math.sin(a*900)*.002),b1);x.stroke()}
+  const kotak=(m,f)=>{x.fillStyle=f;x.fillRect(m,.05+m,w-2*m,h-.1-2*m)};kotak(0,tua);kotak(.018,emas);kotak(.026,tua);
+  // jalur tepi berbunga
+  x.fillStyle=emas;x.strokeStyle=emas;x.lineWidth=.0035;const m=.078,nx=10,ny=17;for(let i=0;i<=nx;i++)for(const b of[.05+m,h-.05-m]){const a=m+i*(w-2*m)/nx;i%2?(bintang(x,a,b,.026),x.fill()):sulur(x,a,b,.036,8)}for(let i=1;i<ny;i++)for(const a of[m,w-m]){const b=.05+m+i*(h-.1-2*m)/ny;i%2?(bintang(x,a,b,.026),x.fill()):sulur(x,a,b,.036,8)}
+  kotak(.13,emas);kotak(.137,gading);kotak(.150,emas);kotak(.157,hijau);
+  // medan mihrab
+  const L=.215,R=w-L,B=.29,S=1.13,T=1.44,jalan=(o,isi)=>{x.beginPath();x.moveTo(L-o,B-o);x.lineTo(L-o,S);x.bezierCurveTo(L-o,S+.16+o*.4,w/2-.13,S+.21+o*.6,w/2,T+o*1.5);x.bezierCurveTo(w/2+.13,S+.21+o*.6,R+o,S+.16+o*.4,R+o,S);x.lineTo(R+o,B-o);x.closePath();x.fillStyle=isi;x.fill()};
+  // sudut atas: sulur emas
+  x.save();x.fillStyle=emas;x.strokeStyle=emas;x.lineWidth=.004;for(const s of[-1,1]){sulur(x,w/2+s*.26,1.45,.062,8);sulur(x,w/2+s*.155,1.515,.034,6);sulur(x,w/2+s*.325,1.335,.034,6);bintang(x,w/2+s*.33,1.53,.02);x.fill()}x.restore();
+  jalan(.024,emas);jalan(.017,tua);jalan(.010,gading);const g=x.createLinearGradient(0,B,0,T);g.addColorStop(0,'#5b7565');g.addColorStop(.6,'#4c6556');g.addColorStop(1,'#3a4f43');jalan(0,g);
+  x.save();x.clip();x.globalAlpha=.32;x.strokeStyle=emas;x.lineWidth=.0028;for(let j=0;j<16;j++)for(let i=0;i<10;i++){bintang(x,L+(i+(j%2?.5:0))*.075,B+j*.075,.017);x.stroke()}x.globalAlpha=1;x.restore();
+  // pelita gantung di puncak mihrab dan medalion tengah
+  x.strokeStyle=emas;x.fillStyle=emas;x.lineWidth=.003;x.beginPath();x.moveTo(w/2,T);x.lineTo(w/2,1.31);x.stroke();x.save();x.translate(w/2,1.235);x.scale(.13,.13);x.lineWidth=.03;x.restore();qandil(x,w/2,1.225,.135);
+  x.fillStyle='#4c6556';x.beginPath();x.arc(w/2,.71,.135,0,7);x.fill();x.fillStyle=emas;x.lineWidth=.004;sulur(x,w/2,.71,.12,8);x.beginPath();x.arc(w/2,.71,.135,0,7);x.stroke();bintang(x,w/2,.71,.158,16,.9);x.stroke();
+  // tenunan: urat halus dan bintik
+  const d=x.getImageData(0,0,c.width,c.height),q=d.data;let r=7;for(let j=0;j<c.height;j++)for(let i=0;i<c.width;i++){r=r*16807%2147483647;const k=1+(r/2147483647-.5)*.13+((i^j)&1?.018:-.018)+(j%4<1?-.045:0),o=(j*c.width+i)*4;q[o]*=k;q[o+1]*=k;q[o+2]*=k}x.putImageData(d,0,0);
+  return c.toDataURL('image/png')}
+</script>

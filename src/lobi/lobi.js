@@ -1,0 +1,75 @@
+// Lobi: avatar berdoa menghadap Kaabah, dan peralihan lancar ke mod belajar solat.
+// Tidak mengubah gerakan solat: pose doa ialah hujung klip "qunut", dan turun tangan ialah klip "selepas_qunut".
+import * as THREE from 'three';
+import { KIBLAT } from '../teras/haram.js';
+
+const MATA = 1.5, TINGGI = 1.67, FOV = 34, D = 180 / Math.PI, lembut = t => t * t * (3 - 2 * t), _v = new THREE.Vector3();
+
+export class Lobi extends EventTarget {
+  constructor({ pentas, avatar, pemain, kamera, jemaah }) {
+    super(); Object.assign(this, { p: pentas, avatar, pemain, kamera, jemaah }); this.aktif = false; this.gerak = null; this.masa = 0; this.seret = 0; this.ruang = { atas: 70, bawah: 190, kiri: 0, kanan: 0 };
+    let x0 = null, s0 = 0; const k = pentas.kanvas;
+    k.addEventListener('pointerdown', e => { if (this.aktif && !this.gerak) { x0 = e.clientX; s0 = this.seret; } });
+    addEventListener('pointermove', e => { if (x0 !== null) { this.seretKe = THREE.MathUtils.clamp(s0 + (e.clientX - x0) / pentas.lebar * 3.2, -1, 1); this.sentuh = true; } });
+    for (const n of ['pointerup', 'pointercancel']) addEventListener(n, () => { x0 = null; this.seretKe = 0; });
+    this.seretKe = 0;
+  }
+
+  // ---------- kamera: aras mata dan tidak menunduk, supaya Kaabah dan menara tegak lurus ----------
+  gubahan() {
+    const { lebar: w, tinggi: h } = this.p, r = this.ruang, W = w - r.kiri - r.kanan, H = h - r.atas - r.bawah, tegak = w < h;
+    // jarak dekat membuat Kaabah kecil sedikit berbanding avatar, jadi keseluruhan Kaabah muat dalam skrin
+    const d = tegak ? 3.9 : 4.1, jarak = d + KIBLAT.z, muat = (h - r.bawah) * .965 / (MATA / d + 11.7 / (jarak - 7.4)) * TINGGI / d;
+    const A = tegak ? Math.min(H * .47, w * .68, 460) : Math.min(H * .72, muat, 520), f = A * d / TINGGI, beza = f * (1 / d - 1 / jarak);
+    // Kaabah di tengah ruang antara navigasi, avatar sedikit ke kanan supaya tidak melindunginya
+    const x = THREE.MathUtils.clamp((tegak ? w * .25 : Math.min(W * .30, A * .95)) / beza, .5, 1.75), xa = f * x / d, xk = f * x / jarak, tengah = r.kiri + W / 2 - (tegak ? xk + w * .045 : xk * .62 + xa * .38), y = h - r.bawah - A * .05 - f * MATA / d;
+    return { x, d, fov: 2 * Math.atan(h / 2 / f) * D, ox: w / 2 - tengah, oy: h / 2 - y, f };
+  }
+  pasang(fov, ox, oy) { const c = this.p.kamera; c.fov = fov; c.setViewOffset(this.p.lebar, this.p.tinggi, ox, oy, this.p.lebar, this.p.tinggi); }
+
+  pose(segera) { // tangan menadah doa, kekal di hujung klip
+    const p = this.pemain; p.modSolat = true; p.bekuSolat = false; if (segera) { this.avatar.pemacu.adun.stopAllAction(); p.aksi = null; }
+    p.klip('qunut', .7); if (segera) p.aksi.time = p.aksi.getClip().duration * .999; this.avatar.nafas = 1;
+  }
+
+  masuk({ segera = false } = {}) {
+    const c = this.p.kamera; this.kamera.lepas = true; this.kamera.o.enabled = false; this.aktif = true; this.jemaah.papar(true);
+    const berdiri = !this.pemain.aksi || this.avatar.titik('Head').y > 1.35; this.pose(segera || !berdiri);
+    if (segera) this.gerak = null; else {
+      const t = this.kamera.o.target, v = _v.copy(c.position).sub(this.avatar.titik('Hips').setY(0));
+      this.gerak = { t: 0, masa: 1.7, ke: 'lobi', sudut: Math.atan2(v.x, v.z), r: Math.hypot(v.x, v.z), y: v.y, lihat: t.clone(), fov: c.fov, ox: c.view?.offsetX || 0, oy: c.view?.offsetY || 0 };
+    }
+    this.dispatchEvent(new Event('masuk'));
+  }
+
+  // jemaah pudar, animasi latar berhenti, kamera ke avatar, tangan turun, kemudian antara muka solat dibuka
+  async keluar(sudut) {
+    if (!this.aktif || this.gerak) return false;
+    const c = this.p.kamera, k = this.kamera; this.jemaah.papar(false); this.avatar.nafas = 0; this.aktif = false;
+    k.o.target.set(c.position.x, c.position.y, 0); this.gerak = { t: 0, masa: 1.5, ke: 'solat', fov: c.fov, ox: c.view.offsetX, oy: c.view.offsetY }; k.ke({ ...sudut, fokus: 'badan' });
+    const tamat = new Promise(y => { this.gerak.siap = y; });
+    await Promise.all([this.pemain.klip('selepas_qunut'), tamat]); this.pemain.modSolat = false; this.pemain.janji = null; k.o.enabled = true;
+    this.dispatchEvent(new Event('keluar')); return true;
+  }
+
+  // pulangkan true jika lobi memandu kamera pada bingkai ini
+  kemaskini(dt) {
+    const c = this.p.kamera, g = this.gerak; this.masa += dt;
+    if (g?.ke === 'solat') { // medan pandang dan anjakan kembali kepada tetapan mod belajar
+      g.t = Math.min(1, g.t + dt / g.masa); const u = lembut(g.t), [ox, oy] = this.kamera.anjakan(); this.kamera.kemaskini(dt); this.pasang(g.fov + (FOV - g.fov) * u, g.ox + (ox - g.ox) * u, g.oy + (oy - g.oy) * u);
+      if (g.t >= 1) { this.gerak = null; this.kamera.lepas = false; this.kamera.anjak(); g.siap(); } return true;
+    }
+    if (!this.aktif) return false;
+    this.seret += (this.seretKe - this.seret) * (1 - Math.exp(-dt * 4));
+    const q = this.gubahan(), x = q.x * (1 + this.seret * .62) + Math.sin(this.masa * .16) * .035, y = MATA + Math.sin(this.masa * .11) * .012;
+    if (g) {
+      g.t = Math.min(1, g.t + dt / g.masa); const u = lembut(g.t), s1 = Math.atan2(x, -q.d), r1 = Math.hypot(x, q.d), d = ((s1 - g.sudut + Math.PI * 3) % (Math.PI * 2)) - Math.PI, s = g.sudut + d * u, r = g.r + (r1 - g.r) * u;
+      c.position.set(Math.sin(s) * r, g.y + (y - g.y) * u, Math.cos(s) * r); c.lookAt(_v.copy(g.lihat).lerp(new THREE.Vector3(x, y, 0), u)); this.pasang(g.fov + (q.fov - g.fov) * u, g.ox + (q.ox - g.ox) * u, g.oy + (q.oy - g.oy) * u);
+      if (g.t >= 1) this.gerak = null;
+    } else { c.position.set(x, y, -q.d); c.lookAt(x, y, 0); this.pasang(q.fov, q.ox - this.seret * q.x * .62 * q.f / q.d * -.4, q.oy); }
+    return true;
+  }
+
+  // lobi yang tenang tidak perlu 60 bingkai sesaat pada telefon
+  get tenang() { return this.aktif && !this.gerak && Math.abs(this.seret) < .002 && !this.seretKe; }
+}
