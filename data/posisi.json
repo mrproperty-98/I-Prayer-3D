@@ -1,0 +1,369 @@
+{
+ "versi": 1,
+ "sumber": [
+  {
+   "nama": "Klinik Solat YADIM (2024)",
+   "penerbit": "Yayasan Dakwah Islamiah Malaysia",
+   "url": "https://www.yadim.com.my/v2/wp-content/uploads/2024/11/Klinik-Solat-YADIM-BAHASA-MELAYU-UTK-RUJUKAN-2024.pdf"
+  }
+ ],
+ "status": {
+  "dalam_semakan": "Gerakan belum disahkan. Belum boleh dijadikan panduan rasmi.",
+  "disahkan": "Gerakan sudah disahkan oleh penyemak."
+ },
+ "urutan": [
+  "berdiri",
+  "takbiratul_ihram",
+  "bersedekap",
+  "rukuk",
+  "iktidal",
+  "sujud",
+  "duduk_antara_dua_sujud",
+  "tahiyat_awal",
+  "tahiyat_akhir",
+  "salam"
+ ],
+ "posisi": [
+  {
+   "id": "berdiri",
+   "nama": "Berdiri",
+   "nama2": "Qiyam",
+   "klip": "berdiri",
+   "hukum": "Rukun",
+   "ringkas": "Berdiri tegak menghadap kiblat dan hadirkan niat.",
+   "langkah": [
+    "Berdiri betul bagi yang mampu, menghadap kiblat.",
+    "Renggangkan kaki dengan sederhana, kira-kira sejengkal atau sepanjang tapak kaki sendiri.",
+    "Pandangan ke tempat sujud. Jangan pejamkan mata tanpa keperluan."
+   ],
+   "wanita": "Tangan dan kaki dirapatkan.",
+   "kamera": {
+    "az": -22,
+    "el": 3
+   },
+   "nombor": 1,
+   "rujukan": {
+    "sumber": "Klinik Solat YADIM (2024)",
+    "muka": "14, 22"
+   },
+   "semakan": {
+    "status": "dalam_semakan",
+    "disahkan_oleh": null,
+    "tarikh": null,
+    "perkara": [
+     "Jarak kaki avatar wanita: YADIM menyebut dirapatkan, avatar sekarang lebih kurang sejengkal."
+    ]
+   },
+   "selepas": []
+  },
+  {
+   "id": "takbiratul_ihram",
+   "nama": "Takbiratul Ihram",
+   "nama2": "",
+   "klip": "takbiratul_ihram",
+   "hukum": "Rukun",
+   "ringkas": "Angkat kedua-dua tangan sambil melafazkan takbir.",
+   "langkah": [
+    "Angkat tangan hingga paras bahu atau telinga, dengan hujung ibu jari dekat cuping telinga.",
+    "Lafaz takbir mesti didengar sekurang-kurangnya oleh diri sendiri.",
+    "Hadirkan niat dalam hati ketika bertakbir."
+   ],
+   "lelaki": "Dada dan ketiak dibuka.",
+   "wanita": "Tangan diangkat tanpa mendepang, ketiak dirapatkan.",
+   "kamera": {
+    "az": 14,
+    "el": 4
+   },
+   "nombor": 2,
+   "rujukan": {
+    "sumber": "Klinik Solat YADIM (2024)",
+    "muka": "18, 19, 22"
+   },
+   "semakan": {
+    "status": "dalam_semakan",
+    "disahkan_oleh": null,
+    "tarikh": null,
+    "perkara": [
+     "Renggang jari lelaki dan rapat jari wanita semasa takbir."
+    ]
+   },
+   "selepas": [
+    "berdiri"
+   ]
+  },
+  {
+   "id": "bersedekap",
+   "nama": "Bersedekap",
+   "nama2": "Semasa membaca al-Fatihah",
+   "klip": "bersedekap",
+   "hukum": "Sunat",
+   "ringkas": "Turunkan tangan dan letakkan tangan kanan di atas tangan kiri.",
+   "langkah": [
+    "Tapak tangan kanan di atas pergelangan tangan kiri, digenggam sedikit.",
+    "Letakkan di bawah dada, di atas pusat.",
+    "Pandangan kekal ke tempat sujud."
+   ],
+   "wanita": "Lengan dan ketiak dirapatkan ke badan.",
+   "kamera": {
+    "az": 18,
+    "el": 8
+   },
+   "nombor": 3,
+   "rujukan": {
+    "sumber": "Klinik Solat YADIM (2024)",
+    "muka": "20 hingga 22"
+   },
+   "semakan": {
+    "status": "dalam_semakan",
+    "disahkan_oleh": null,
+    "tarikh": null,
+    "perkara": [
+     "Kedudukan tangan: bawah dada dan atas pusat."
+    ]
+   },
+   "selepas": [
+    "takbiratul_ihram"
+   ]
+  },
+  {
+   "id": "rukuk",
+   "nama": "Rukuk",
+   "nama2": "",
+   "klip": "rukuk",
+   "hukum": "Rukun",
+   "ringkas": "Angkat tangan bertakbir, kemudian bongkok sehingga belakang rata.",
+   "langkah": [
+    "Bertakbir sambil mengangkat tangan separas telinga.",
+    "Pegang lutut dengan jari direnggangkan. Lutut lurus.",
+    "Belakang dan kepala selari: tidak terlalu menunduk, tidak mendongak.",
+    "Berhenti seketika (tomakninah). Ini wajib."
+   ],
+   "kamera": {
+    "az": -82,
+    "el": 5
+   },
+   "nombor": 4,
+   "rujukan": {
+    "sumber": "Klinik Solat YADIM (2024)",
+    "muka": "25 hingga 27"
+   },
+   "semakan": {
+    "status": "dalam_semakan",
+    "disahkan_oleh": null,
+    "tarikh": null,
+    "perkara": [
+     "Tangan separas lutut tetapi belum rapat memegang lutut: ada ruang lebih kurang 4 hingga 5 cm pada kedua-dua avatar.",
+     "Kerataan belakang dan kedudukan kepala."
+    ]
+   },
+   "selepas": [
+    "bersedekap"
+   ]
+  },
+  {
+   "id": "iktidal",
+   "nama": "Iktidal",
+   "nama2": "",
+   "klip": "iktidal",
+   "hukum": "Rukun",
+   "ringkas": "Bangun daripada rukuk sambil mengangkat tangan, lalu berdiri tegak.",
+   "langkah": [
+    "Bangun sambil mengangkat tangan hingga paras telinga, seperti takbiratul ihram.",
+    "Berdiri tegak, tangan dilepaskan ke sisi.",
+    "Pandangan kekal ke tempat sujud.",
+    "Berhenti seketika (tomakninah). Ini wajib."
+   ],
+   "kamera": {
+    "az": -34,
+    "el": 4
+   },
+   "nombor": 5,
+   "rujukan": {
+    "sumber": "Klinik Solat YADIM (2024)",
+    "muka": "28, 29"
+   },
+   "semakan": {
+    "status": "dalam_semakan",
+    "disahkan_oleh": null,
+    "tarikh": null,
+    "perkara": [
+     "Tangan dilepaskan ke sisi selepas iktidal."
+    ]
+   },
+   "selepas": [
+    "rukuk"
+   ]
+  },
+  {
+   "id": "sujud",
+   "nama": "Sujud",
+   "nama2": "",
+   "klip": "sujud",
+   "hukum": "Rukun",
+   "ringkas": "Turun dengan lutut dahulu, kemudian tangan, kemudian dahi.",
+   "langkah": [
+    "Tujuh anggota menyentuh lantai: dahi, dua tapak tangan, dua lutut dan hujung jari kedua-dua kaki.",
+    "Muka berada di antara dua tapak tangan. Hidung turut diletakkan.",
+    "Hujung jari kaki dibengkokkan menghadap kiblat.",
+    "Berhenti seketika (tomakninah). Ini wajib."
+   ],
+   "lelaki": "Lengan direnggangkan dari badan, siku diangkat dari lantai.",
+   "wanita": "Lengan dan lutut dirapatkan ke badan.",
+   "kamera": {
+    "az": -58,
+    "el": 15
+   },
+   "nombor": 6,
+   "rujukan": {
+    "sumber": "Klinik Solat YADIM (2024)",
+    "muka": "23, 29 hingga 35"
+   },
+   "semakan": {
+    "status": "dalam_semakan",
+    "disahkan_oleh": null,
+    "tarikh": null,
+    "perkara": [
+     "Dahi terbuka dan menyentuh lantai.",
+     "Jari kaki dibengkokkan (terlindung oleh kain)."
+    ]
+   },
+   "selepas": [
+    "iktidal"
+   ]
+  },
+  {
+   "id": "duduk_antara_dua_sujud",
+   "nama": "Duduk Antara Dua Sujud",
+   "nama2": "Iftirasy",
+   "klip": "duduk_antara_dua_sujud",
+   "hukum": "Rukun",
+   "ringkas": "Duduk di atas tapak kaki kiri, tapak kaki kanan ditegakkan.",
+   "langkah": [
+    "Duduk di atas tapak kaki kiri.",
+    "Tegakkan kaki kanan dengan hujung jari menghadap kiblat.",
+    "Letakkan tapak tangan di atas paha, hujung jari separas lutut.",
+    "Berhenti seketika (tomakninah). Ini wajib."
+   ],
+   "kamera": {
+    "az": -62,
+    "el": 9
+   },
+   "nombor": 7,
+   "rujukan": {
+    "sumber": "Klinik Solat YADIM (2024)",
+    "muka": "36"
+   },
+   "semakan": {
+    "status": "dalam_semakan",
+    "disahkan_oleh": null,
+    "tarikh": null,
+    "perkara": [
+     "Kedudukan kaki kiri dan kanan."
+    ]
+   },
+   "selepas": [
+    "sujud"
+   ]
+  },
+  {
+   "id": "tahiyat_awal",
+   "nama": "Tahiyat Awal",
+   "nama2": "Iftirasy",
+   "klip": "tahiyat_awal",
+   "hukum": "Sunat",
+   "ringkas": "Duduk iftirasy, angkat jari telunjuk kanan ketika menyebut “illallah”.",
+   "langkah": [
+    "Duduk seperti duduk antara dua sujud.",
+    "Tangan kiri di atas paha kiri. Tangan kanan di atas paha kanan dengan jari digenggam.",
+    "Angkat jari telunjuk ketika “illallah”.",
+    "Pandangan pada jari telunjuk."
+   ],
+   "kamera": {
+    "az": -58,
+    "el": 11
+   },
+   "nombor": 8,
+   "rujukan": {
+    "sumber": "Klinik Solat YADIM (2024)",
+    "muka": "40 hingga 42"
+   },
+   "semakan": {
+    "status": "dalam_semakan",
+    "disahkan_oleh": null,
+    "tarikh": null,
+    "perkara": [
+     "Masa telunjuk diangkat dan diturunkan semula."
+    ]
+   },
+   "selepas": [
+    "sujud"
+   ]
+  },
+  {
+   "id": "tahiyat_akhir",
+   "nama": "Tahiyat Akhir",
+   "nama2": "Tawarruk",
+   "klip": "tahiyat_akhir",
+   "hukum": "Rukun",
+   "ringkas": "Punggung di lantai, kaki kiri di bawah kaki kanan.",
+   "langkah": [
+    "Letakkan punggung di lantai.",
+    "Masukkan kaki kiri ke bawah kaki kanan. Kaki kanan ditegakkan.",
+    "Tangan dan jari sama seperti tahiyat awal.",
+    "Yang tidak mampu boleh duduk dengan cara yang lebih mudah."
+   ],
+   "kamera": {
+    "az": -56,
+    "el": 11
+   },
+   "nombor": 9,
+   "rujukan": {
+    "sumber": "Klinik Solat YADIM (2024)",
+    "muka": "42, 44 hingga 47"
+   },
+   "semakan": {
+    "status": "dalam_semakan",
+    "disahkan_oleh": null,
+    "tarikh": null,
+    "perkara": [
+     "Kaki kiri keluar di bawah kaki kanan."
+    ]
+   },
+   "selepas": [
+    "sujud"
+   ]
+  },
+  {
+   "id": "salam",
+   "nama": "Salam",
+   "nama2": "",
+   "klip": "salam",
+   "hukum": "Rukun (salam pertama)",
+   "ringkas": "Palingkan muka ke kanan, kemudian ke kiri.",
+   "langkah": [
+    "Mula menghadap kiblat, kemudian paling ke kanan sehingga pipi kanan nampak dari belakang.",
+    "Salam kedua: paling ke kiri. Hukumnya sunat."
+   ],
+   "kamera": {
+    "az": -8,
+    "el": 6
+   },
+   "nombor": 10,
+   "rujukan": {
+    "sumber": "Klinik Solat YADIM (2024)",
+    "muka": "47, 48"
+   },
+   "semakan": {
+    "status": "dalam_semakan",
+    "disahkan_oleh": null,
+    "tarikh": null,
+    "perkara": [
+     "Sudut pusingan kepala kanan dan kiri."
+    ]
+   },
+   "selepas": [
+    "tahiyat_akhir"
+   ]
+  }
+ ]
+}
