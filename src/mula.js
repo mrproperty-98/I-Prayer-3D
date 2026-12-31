@@ -2,6 +2,9 @@
 import { muatJSON } from './teras/muat.js';
 import { Pentas } from './teras/pentas.js';
 import { Masjid } from './teras/masjid.js';
+import { Haram } from './teras/haram.js';
+import { Jemaah } from './teras/jemaah.js';
+import { Tempat, ikutWaktu } from './teras/tempat.js';
 import { Avatar } from './teras/avatar.js';
 import { Pemain } from './teras/pemain.js';
 import { Kamera } from './teras/kamera.js';
@@ -9,6 +12,10 @@ import { Bahasa } from './bahasa/bahasa.js';
 import { Panel } from './antara_muka/panel.js';
 import { Solat } from './solat/solat.js';
 import { PanelSolat } from './antara_muka/solat.js';
+import { Lobi } from './lobi/lobi.js';
+import { Kemajuan } from './lobi/kemajuan.js';
+import { PanelLobi } from './antara_muka/lobi.js';
+import { IKON } from './antara_muka/ikon.js';
 
 const ingat = { // storan pelayar boleh disekat; jangan sampai app terhenti
   baca(k, l) { try { return localStorage.getItem('iprayer3d.' + k) ?? l; } catch { return l; } },
@@ -21,11 +28,14 @@ async function mula() {
   let pentas;
   try { pentas = new Pentas(document.getElementById('kanvas')); } catch { return gagal('Pelayar ini tidak menyokong paparan 3D (WebGL 2). Cuba Chrome versi terkini.'); }
   const [data, senaraiModel, dataSolat] = await Promise.all([muatJSON('data/posisi.json'), muatJSON('data/model.json'), muatJSON('data/solat.json')]);
-  const model = senaraiModel.model, masjid = new Masjid(pentas), avatar = new Avatar(pentas.babak, data.posisi.map(p => p.klip));
-  const pemain = new Pemain(avatar, data.posisi, data.urutan), kamera = new Kamera(pentas, avatar);
+  const model = senaraiModel.model, masjid = new Masjid(pentas), haram = new Haram(pentas), tempat = new Tempat({ haram, masjid }), avatar = new Avatar(pentas.babak, data.posisi.map(p => p.klip));
+  const pemain = new Pemain(avatar, data.posisi, data.urutan), kamera = new Kamera(pentas, avatar), jemaah = new Jemaah(pentas, haram), lobi = new Lobi({ pentas, avatar, pemain, kamera, jemaah }), kemajuan = new Kemajuan(ingat);
   const peta = new Map(model.map(m => [m.id, m]));
 
-  const suasana = mod => { masjid.suasana(mod); panel.suasanaKini(mod); ingat.tulis('suasana', mod); };
+  // suasana: 'auto' ikut jam telefon, atau pilihan tetap. Tetapan lama (siang/malam) masih difahami
+  let cahaya = ingat.baca('cahaya') ?? { siang: 'tengah', malam: 'malam' }[ingat.baca('suasana')] ?? 'auto';
+  const suasana = (mod, p) => { if (mod === 'siang') mod = 'tengah'; tempat.suasana(mod, p); panel.suasanaKini(tempat.siang ? 'siang' : 'malam'); panelLobi?.lukis(); };
+  const pilihCahaya = c => { cahaya = c; ingat.tulis('cahaya', c); suasana(c === 'auto' ? ikutWaktu() : c); };
   let giliran = 0;
   const tukarModel = async (id, info = peta.get(id)) => {
     const g = ++giliran; panel.sibuk(true);
@@ -34,40 +44,63 @@ async function mula() {
       // model tanpa klip dipandu oleh avatar kita yang sama jantina
       const sumber = m.lengkap ? null : await avatar.muat(peta.get(panel.kiniModel?.jantina === 'wanita' ? 'wanita' : 'lelaki') ?? model[0]);
       if (g !== giliran) return;
-      await avatar.pakai(m, sumber); pemain.sambungModel(); panel.modelKini(m);
+      await avatar.pakai(m, sumber); if (lobi.aktif) { pemain.aksi = null; lobi.pose(true); } else pemain.sambungModel(); panel.modelKini(m); panelLobi.lukis();
       if (!info.bait) ingat.tulis('model', id);
     } catch (e) { console.error(e); if (g === giliran) panel.maklum(e.message || 'Model tidak dapat dimuatkan. Semak sambungan internet dan cuba lagi.'); if (!avatar.kini) throw e; } finally { if (g === giliran) panel.sibuk(false); }
   };
   const ujiModel = async fail => tukarModel('uji', { id: 'uji-' + fail.name + fail.size, nama: fail.name, jantina: panel.kiniModel?.jantina, bait: await fail.arrayBuffer() });
-  const panel = new Panel({ data, model, pemain, kamera, tukarModel, tukarSuasana: () => suasana(masjid.mod === 'siang' ? 'malam' : 'siang'), ujiModel,
+  const panel = new Panel({ data, model, pemain, kamera, tukarModel, tukarSuasana: () => pilihCahaya(tempat.siang ? 'malam' : 'tengah'), ujiModel,
     tukarBahasa: b => Bahasa.pilih(b).then(() => ingat.tulis('bahasa', Bahasa.kini), () => panel.maklum('Aplikasi tidak dapat dimuatkan. Semak sambungan internet, kemudian muat semula halaman.')) });
 
   const solat = new Solat({ data: dataSolat, pemain, kamera }), panelSolat = new PanelSolat({ solat, pemain, data: dataSolat, ingat, panel });
 
-  // muat masjid dan avatar serentak
-  const maju = { a: 0, b: 0 }, lapor = () => panel.kemajuan(maju.a * 0.25 + maju.b * 0.7, maju.b > 0.5 ? 'Memuatkan avatar' : 'Memuatkan masjid');
-  const pilihan = peta.get(ingat.baca('model')) ?? model.find(m => m.lalai) ?? model[0];
-  const [m] = await Promise.all([avatar.muat(pilihan, n => { maju.b = n; lapor(); }), masjid.muat('aset/masjid/', n => { maju.a = n; lapor(); })]);
-  const lalai = (j => j >= 7 && j < 19 ? 'siang' : 'malam')(new Date().getHours());
-  // sediakan kedua-dua suasana sekarang supaya pertukaran nanti tidak tersangkut
-  const pilih = ingat.baca('suasana', lalai);
-  masjid.suasana(pilih === 'siang' ? 'malam' : 'siang'); suasana(pilih);
+  // ---------- lobi ----------
+  let panelLobi = null, pilihTempat = ingat.baca('tempat', 'haram') === 'dewan' ? 'dewan' : 'haram';
+  const tabir = document.getElementById('tabir'), rehat = ms => new Promise(y => setTimeout(y, ms));
+  const tukarTempat = async t => { // dewan solat dimuat hanya apabila dipilih
+    if (tempat.kini === t) return; tabir.className = ''; tabir.hidden = false; await rehat(300);
+    try { await tempat.pilih(t); suasana(tempat.mod, { segera: true }); } catch (e) { console.error(e); panel.maklum('Aplikasi tidak dapat dimuatkan. Semak sambungan internet, kemudian muat semula halaman.'); } finally { tabir.classList.add('buka'); setTimeout(() => { tabir.hidden = true; }, 500); }
+  };
+  const mulaBelajar = async () => {
+    if (!lobi.aktif || lobi.gerak) return; panelLobi.papar(false); if (!await lobi.keluar(data.posisi[0].kamera)) return;
+    if (pilihTempat !== 'haram') await tukarTempat(pilihTempat);
+    pemain.pergi(data.urutan[0]); panel.ruang(); panel.keadaan(); document.body.classList.remove('diLobi');
+  };
+  const keLobi = async () => {
+    if (lobi.aktif || lobi.gerak) return; if (solat.keadaan !== 'sedia') solat.tamat(); panelSolat.mod('posisi'); panel.tutup(); panel.penerangan(false); pemain.berturut = pemain.ulang = false;
+    if (tempat.kini !== 'haram') { await tukarTempat('haram'); lobi.masuk({ segera: true }); } else lobi.masuk(); panelLobi.papar(true);
+  };
+  const kembali = document.getElementById('kembali'); kembali.innerHTML = IKON.undur + '<span>iPrayer<b>3D</b></span>'; kembali.onclick = keLobi;
+  panelLobi = new PanelLobi({ lobi, kemajuan, solat, dataSolat, ingat, model, keadaan: () => ({ mod: tempat.mod, cahaya, tempat: pilihTempat, model: panel.kiniModel?.id, jantina: panel.kiniModel?.jantina === 'wanita' ? 'wanita' : 'lelaki', mutu: ingat.baca('ringan') ? 'ringan' : 'auto' }),
+    aksi: { mula: mulaBelajar, tukarModel, cahaya: pilihCahaya, bahasa: panel.tukarBahasa, tempat: t => { pilihTempat = t; ingat.tulis('tempat', t); }, mutu: v => { ingat.tulis('ringan', v === 'ringan' ? '1' : ''); ingat.tulis('mutu', v === 'ringan' ? 3 : 0); pentas.mutu = v === 'ringan' ? 3 : pentas.mutuAsal; pentas.pasangMutu(); } } });
+  // jejak belajar: hanya apa yang benar-benar dibuat di mod belajar
+  pemain.addEventListener('keadaan', () => { if (pemain.tamat && !pemain.modSolat && !lobi.aktif && pemain.kini) kemajuan.tontonPosisi(pemain.kini.id); });
+  for (const i of ['baca', 'tarik']) document.getElementById(i).addEventListener('click', () => { if (document.body.classList.contains('buka')) kemajuan.bacaPenerangan(); });
+  solat.addEventListener('keadaan', () => { if (solat.keadaan === 'tamat') kemajuan.siapSolat(solat.pilihan.waktu); });
+
+  // muat Masjidil Haram dan avatar serentak
+  const maju = { a: 0, b: 0 }, lapor = () => panel.kemajuan(maju.a * 0.25 + maju.b * 0.7, maju.b > 0.5 ? 'Memuatkan avatar' : 'Memuatkan Masjidil Haram');
+  const pilihan = peta.get(ingat.baca('model')) ?? model.find(m => m.lalai) ?? model[0], terus = location.hash === '#belajar'; // pautan terus ke mod belajar
+  const [m] = await Promise.all([avatar.muat(pilihan, n => { maju.b = n; lapor(); }), haram.muat('aset/haram/', n => { maju.a = n; lapor(); })]); haram.depan = terus ? 1 : 0;
+  tempat.mod = cahaya === 'auto' ? ikutWaktu() : cahaya; await tempat.pilih(terus ? pilihTempat : 'haram'); suasana(tempat.mod, { segera: true });
   await Bahasa.pilih(Bahasa.kini); // terapkan pada butang yang baru dibina
-  await avatar.pakai(m); pemain.pergi(data.urutan[0], { segera: true }); panel.modelKini(m); panel.ruang();
-  kamera.ke({ ...pemain.kini.kamera, segera: true });
+  await avatar.pakai(m);
+  if (terus) { pemain.pergi(data.urutan[0], { segera: true }); panel.modelKini(m); panel.ruang(); kamera.ke({ ...pemain.kini.kamera, segera: true }); } else { lobi.masuk({ segera: true }); panel.modelKini(m); panelLobi.papar(true); }
 
   // gelung lukisan
-  const mudah = +ingat.baca('mutu', pentas.mutu); if (mudah > pentas.mutu) { pentas.mutu = Math.min(3, mudah); pentas.pasangMutu(); }
+  pentas.mutuAsal = pentas.mutu; const mudah = +ingat.baca('mutu', pentas.mutu); if (mudah > pentas.mutu) { pentas.mutu = Math.min(3, mudah); pentas.pasangMutu(); }
   pentas.selepasMutu = q => ingat.tulis('mutu', q);
   const meter = new URLSearchParams(location.search).has('ukur') ? Object.assign(document.body.appendChild(document.createElement('output')), { id: 'meter' }) : null;
-  let lalu = performance.now(), masa = 0, berjalan = true, n = 0;
+  const jimat = matchMedia('(pointer:coarse)').matches; let sela = false, lalu = performance.now(), masa = 0, berjalan = true, n = 0;
   const bingkai = kini => {
     if (!berjalan || document.hidden || !pentas.giliran(kini)) return;
+    if (jimat && lobi.tenang && !haram.peralihan && (sela = !sela)) return; // lobi yang tenang: 30 bingkai/s pada telefon
     const dt = Math.min(0.1, Math.max(0, (kini - lalu) / 1000)); lalu = kini; masa += dt;
     const t0 = performance.now();
     solat.kemaskini(dt); avatar.kemaskini(pemain.kemaskini(dt), masa);
-    masjid.ikut(avatar.titik('Hips'));
-    kamera.kemaskini(dt);
+    haram.sasarDepan = lobi.aktif ? 0 : 1; tempat.kemaskini(dt, pentas.mutu); tempat.ikut(avatar.titik('Hips'));
+    if (!lobi.kemaskini(dt)) kamera.kemaskini(dt);
+    jemaah.kemaskini(dt, pentas.mutu);
     if (n++ % 6 === 0) panel.bingkai(); // panel tidak perlu dilukis semula setiap bingkai
     pentas.lukis();
     if (meter && n % 30 === 0) { const q = pentas.rentak; meter.textContent = `${q.fps} bingkai/s · skrin ${q.hz} Hz ÷${q.langkau} · lewat ${Math.round((q.nisbahLewat || 0) * 100)}% · CPU ${(performance.now() - t0).toFixed(1)} ms · mutu ${pentas.mutu} · ${Math.round(pentas.lebar * pentas.nisbah)}×${Math.round(pentas.tinggi * pentas.nisbah)}`; }
@@ -77,11 +110,16 @@ async function mula() {
   pentas.r.setAnimationLoop(bingkai);
   pentas.kanvas.addEventListener('webglcontextlost', e => { e.preventDefault(); panel.maklum('Paparan 3D terhenti seketika. Muat semula halaman jika tidak kembali.', 0); });
   panel.kemajuan(1); requestAnimationFrame(() => panel.siap());
+  // jemaah latar dimuat selepas lobi kelihatan, kemudian muncul perlahan-lahan
+  const muatJemaah = () => jemaah.muat().catch(e => console.warn('Jemaah latar tidak dimuat:', e.message));
+  if (terus) lobi.addEventListener('masuk', muatJemaah, { once: true }); else muatJemaah();
+  // suasana automatik disemak setiap minit
+  setInterval(() => { if (cahaya === 'auto' && !document.hidden && ikutWaktu() !== tempat.mod) suasana(ikutWaktu()); }, 60000);
   // ambil avatar satu lagi ke cache pelayar semasa lapang, supaya tukar avatar lebih cepat
   if (!navigator.connection?.saveData) setTimeout(() => { for (const x of model) if (x.id !== m.info.id) fetch(x.url, { priority: 'low' }).then(r => r.arrayBuffer()).catch(() => {}); }, 6000);
 
   // untuk ujian automatik dan pembangunan
-  window.iprayer3d = { Bahasa, pentas, masjid, avatar, pemain, kamera, panel, solat, panelSolat, suasana, tukarModel, bingkai, henti() { berjalan = false; }, siap: true };
+  window.iprayer3d = { Bahasa, pentas, masjid, haram, tempat, jemaah, lobi, kemajuan, panelLobi, mulaBelajar, keLobi, avatar, pemain, kamera, panel, solat, panelSolat, suasana, tukarModel, bingkai, henti() { berjalan = false; }, siap: true };
 }
 
 mula().catch(e => { console.error(e); gagal('Aplikasi tidak dapat dimuatkan. Semak sambungan internet, kemudian muat semula halaman.'); });

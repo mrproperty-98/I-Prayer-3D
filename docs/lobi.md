@@ -1,0 +1,28 @@
+# Lobi dan Masjidil Haram
+
+## Arah kiblat
+Avatar sentiasa di (0, 0, 0) menghadap +Z. Pusat Kaabah ialah `KIBLAT` = (0, 0, 40) dalam `src/teras/haram.js`. Jangan pusing avatar atau alih Kaabah berasingan; `ujian/uji_lobi.py` akan gagal jika badan tersasar.
+
+Tempat avatar ialah di hadapan penjuru Hajar Aswad dan muka pintu, jadi tawaf nampak bergerak dari kiri ke kanan di hadapannya dan Hijr Ismail di sebelah kanan.
+
+## Cahaya
+Setiap gambar bangunan ada dua fail: `nama.webp` (warna) dan `nama_c.webp` (R cahaya langit, G matahari, B lampu malam). Shader mencampurkannya mengikut `SUASANA_HARAM`, jadi tiada lampu tambahan dan pertukaran suasana sentiasa lancar.
+
+## Titik sambungan
+- `lobi.masuk({ segera })`, `lobi.keluar(sudut)`: masuk dan keluar lobi. `keluar` memudarkan jemaah, menurunkan tangan dengan klip `selepas_qunut`, menggerakkan kamera, kemudian menyiarkan `keluar`.
+- `mulaBelajar()` dan `keLobi()` dalam `src/mula.js` menyambungkannya dengan antara muka.
+- `#belajar` pada alamat membuka mod belajar terus.
+- Pose doa menggunakan hujung klip `qunut`. Nafas dan bukaan lengan ditambah di atas klip di lobi sahaja (`Avatar.bernafas`); klip solat tidak diubah.
+
+## Prestasi
+Tahap mutu 0 hingga 2: pantulan marmar dan semua jemaah. Tahap 3 ke atas: tiada pantulan, separuh jemaah. Lobi yang tenang dilukis 30 bingkai/s pada telefon. Tambah `?ukur=1` pada alamat untuk melihat kelajuan sebenar.
+
+## Bina semula aset
+```bash
+pip install bpy pyoidn pillow scipy playwright && npm i quran-json
+cd alat/haram
+python3 seni_kiswah.py node_modules/quran-json/dist/quran.json seni/   # kiswah dan sejadah (sejadah.png -> aset/haram/sejadah.webp)
+python3 bina_haram.py seni/ kad/ 32                                    # Blender Cycles, kira-kira 20 minit
+python3 kemas.py kad/ ../../aset/haram                                 # WebP dan cahaya lantai
+python3 jemaah.py                                                      # sprite jemaah daripada avatar sendiri
+```

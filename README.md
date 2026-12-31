@@ -1,6 +1,8 @@
 # iPrayer 3D
 
-Platform pembelajaran solat 3D untuk telefon Android dan desktop. Avatar lelaki dan wanita, 10 posisi solat dengan animasi berasingan, masjid 3D siang dan malam.
+Platform pembelajaran solat 3D untuk telefon Android dan desktop. Avatar lelaki dan wanita, 10 posisi solat dengan animasi berasingan, menghadap Kaabah di Masjidil Haram dari pagi hingga malam.
+
+Aplikasi dibuka di **lobi**: avatar berdoa menghadap Kaabah, jemaah 2D bertawaf, mengaji, solat dan berzikir di sekelilingnya. **Mula Belajar Solat** membawa kamera terus ke mod belajar.
 
 Belajar satu posisi demi satu posisi, atau ikut solat penuh lima waktu dari niat hingga salam dengan bacaan.
 
@@ -19,7 +21,11 @@ python3 -m http.server 8000     # kemudian buka http://localhost:8000
 | `index.html`, `gaya/` | Halaman dan rupa |
 | `src/mula.js` | Titik mula aplikasi |
 | `src/teras/pentas.js` | Renderer, bayang, penyesuaian prestasi |
-| `src/teras/masjid.js` | Masjid, langit, suasana siang dan malam |
+| `src/lobi/` | Lobi: pose doa, kamera, peralihan ke mod belajar, jejak kemajuan |
+| `src/teras/haram.js` | Masjidil Haram: Kaabah, mataf, serambi, langit dan empat suasana |
+| `src/teras/jemaah.js` | Jemaah latar 2D (satu panggilan lukis) |
+| `src/teras/tempat.js` | Tukar antara Masjidil Haram dan dewan solat |
+| `src/teras/masjid.js` | Dewan solat asal, siang dan malam (dimuat hanya apabila dipilih) |
 | `src/teras/avatar.js` | Muat dan papar model |
 | `src/teras/pemain.js` | Main, henti, ulang, kelajuan, urutan |
 | `src/teras/kamera.js` | Pusing 360°, zum, sudut dan fokus |
@@ -33,8 +39,8 @@ python3 -m http.server 8000     # kemudian buka http://localhost:8000
 | `data/model.json` | Senarai model avatar |
 | `aset/` | Model, peta cahaya masjid, gambar posisi |
 | `alat/` | Skrip Python/Blender yang membina aset |
-| `ujian/uji.py` | Ujian automatik |
-| `docs/` | [Tambah model GLB](docs/model-glb.md), [Semakan gerakan](docs/semakan.md), [Status projek](docs/status.md) |
+| `ujian/` | Ujian automatik: `uji.py` (mod belajar dan solat penuh), `uji_lobi.py` (lobi) |
+| `docs/` | [Lobi dan Masjidil Haram](docs/lobi.md), [Tambah model GLB](docs/model-glb.md), [Semakan gerakan](docs/semakan.md), [Status projek](docs/status.md) |
 
 ## Gerakan solat
 
@@ -45,5 +51,5 @@ Semua gerakan bermula dengan status `dalam_semakan` dan dipaparkan dalam kumpula
 ## Ujian
 
 ```bash
-pip install playwright && python3 ujian/uji.py
+pip install playwright && python3 ujian/uji.py && python3 ujian/uji_lobi.py
 ```

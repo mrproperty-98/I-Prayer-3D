@@ -1,5 +1,6 @@
 """Ujian automatik iPrayer 3D. Guna: python3 ujian/uji.py [url]   (perlu Playwright + Chrome)
-Setiap ujian memakai butang sebenar pada skrin, bukan fungsi dalaman."""
+Setiap ujian memakai butang sebenar pada skrin, bukan fungsi dalaman.
+Fail ini menguji mod belajar dan solat penuh di dewan solat asal. Lobi diuji oleh uji_lobi.py."""
 import json,os,subprocess,sys,time
 from playwright.sync_api import sync_playwright
 H=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));URL=sys.argv[1] if len(sys.argv)>1 else 'http://localhost:8896/';P=None
@@ -13,9 +14,9 @@ J="const i=iprayer3d;"
 try:
   with sync_playwright() as p:
     b=p.chromium.launch(executable_path=os.environ.get('CHROME','/usr/bin/google-chrome'),args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
-    c=b.new_context(viewport={'width':300,'height':620},has_touch=True,is_mobile=True);g=c.new_page();ralat=[];luar=[]
+    c=b.new_context(viewport={'width':300,'height':620},has_touch=True,is_mobile=True);g=c.new_page();g.add_init_script("localStorage.getItem('iprayer3d.tempat')||localStorage.setItem('iprayer3d.tempat','dewan')");ralat=[];luar=[]
     g.on('pageerror',lambda e:ralat.append(str(e)[:300]));g.on('console',lambda m:m.type=='error' and ralat.append(m.text[:300]));g.on('request',lambda r:None if r.url.startswith(URL) or r.url.startswith(('data:','blob:')) else luar.append(r.url));g.on('response',lambda r:r.status>=400 and ralat.append(f'{r.status} {r.url}'))
-    g.goto(URL);g.wait_for_function('window.iprayer3d?.siap',timeout=180000);g.wait_for_selector('#muat',state='detached',timeout=60000)
+    g.goto(URL+'#belajar');g.wait_for_function('window.iprayer3d?.siap',timeout=180000);g.wait_for_selector('#muat',state='detached',timeout=60000)
     e=lambda s:g.evaluate('()=>{'+J+s+'}')
     data=json.load(open(H+'/data/posisi.json'))
     semak('Aplikasi dimuat',True);semak('Tiada fail dari luar (boleh jalan sendiri)',not luar,str(luar[:3]))

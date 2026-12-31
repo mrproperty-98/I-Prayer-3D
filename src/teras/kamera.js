@@ -7,7 +7,7 @@ const lembut = t => t * t * (3 - 2 * t);
 
 export class Kamera {
   constructor(pentas, avatar) {
-    this.p = pentas; this.a = avatar; this.fokus = 'badan'; this.auto = null; this.ikutZum = true;
+    this.p = pentas; this.a = avatar; this.fokus = 'badan'; this.auto = null; this.ikutZum = true; this.fov = pentas.kamera.fov; this.lepas = false;
     const o = this.o = new OrbitControls(pentas.kamera, pentas.kanvas);
     Object.assign(o, { enableDamping: true, dampingFactor: 0.09, enablePan: false, minDistance: 0.32, maxDistance: 8.5, minPolarAngle: 4 * D, maxPolarAngle: 91 * D, rotateSpeed: 0.75, zoomSpeed: 0.9 });
     o.addEventListener('start', () => { this.auto = null; this.disentuh = true; this.selepasSentuh?.(); });
@@ -18,9 +18,10 @@ export class Kamera {
 
   // ruang yang dilindungi panel: gambar dianjakkan supaya avatar sentiasa di tengah kawasan yang nampak
   ruang(t) { Object.assign(this.tepi, t); this.anjak(); }
+  anjakan() { const t = this.tepi; return [(t.kanan - t.kiri) / 2, (t.bawah - t.atas) / 2]; }
   anjak() {
-    const { lebar: w, tinggi: h, kamera: c } = this.p, t = this.tepi; if (!w) return;
-    c.setViewOffset(w, h, (t.kanan - t.kiri) / 2, (t.bawah - t.atas) / 2, w, h);
+    const { lebar: w, tinggi: h, kamera: c } = this.p; if (!w || this.lepas) return; // lepas: lobi sedang memandu kamera
+    c.fov = this.fov; c.setViewOffset(w, h, ...this.anjakan(), w, h);
   }
 
   bingkai(fokus = this.fokus) {
@@ -30,7 +31,7 @@ export class Kamera {
     if (fokus === 'tangan') { const x = a.titik('LeftMiddleProximal'), y = a.titik('RightMiddleProximal'); sl = x.distanceTo(y) / 2 + 0.17; sh = Math.min(0.3, sl); c = x.add(y).multiplyScalar(0.5); }
     if (fokus === 'jari') { c = a.titik('RightIndexIntermediate'); sh = 0.13; sl = 0.14; }
     if (fokus === 'kaki') { const x = a.titik('LeftFoot'), y = a.titik('RightFoot'); sl = x.distanceTo(y) / 2 + 0.24; sh = 0.24; c = x.add(y).multiplyScalar(0.5); c.y = 0.12; }
-    const w = Math.max(80, this.p.lebar - this.tepi.kiri - this.tepi.kanan), h = Math.max(80, this.p.tinggi - this.tepi.atas - this.tepi.bawah), tan = Math.tan(this.p.kamera.fov * D / 2);
+    const w = Math.max(80, this.p.lebar - this.tepi.kiri - this.tepi.kanan), h = Math.max(80, this.p.tinggi - this.tepi.atas - this.tepi.bawah), tan = Math.tan(this.fov * D / 2);
     const seM = this.p.tinggi / 2 / tan; // piksel bagi setiap meter pada jarak 1 m
     const jarak = Math.max(sh * 2 * seM / h, sl * 2 * seM / w) * 1.06 + (fokus === 'badan' ? 0.2 : 0);
     return { c, jarak: THREE.MathUtils.clamp(jarak, this.o.minDistance, this.o.maxDistance) };
