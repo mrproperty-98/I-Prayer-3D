@@ -32,6 +32,9 @@ try:
         # ketepatan gerakan: tapak tangan pada lutut semasa rukuk; jarak kaki semasa berdiri
         r=e("i.pemain.pergi('rukuk',{t:1,main:false,segera:true});i.avatar.kemaskini(0,0);const T=n=>i.avatar.titik(n);return ['Left','Right'].map(s=>T(s+'Hand').lerp(T(s+'MiddleProximal'),.62).distanceTo(T(s+'LowerLeg'))*100)")
         semak(f'{m}: tapak tangan pada lutut semasa rukuk',max(r)<9.5,f'{max(r):.1f} cm dari pusat sendi lutut')
+        for q in('duduk_antara_dua_sujud','tahiyat_awal','tahiyat_akhir'):
+            h=e("i.pemain.pergi('"+q+"',{t:1,main:false,segera:true});i.avatar.kemaskini(0,0);const V=n=>i.avatar.titik(n);return ['Left','Right'].map(s=>{const k=V(s+'LowerLeg'),d=k.clone().sub(V(s+'UpperLeg'));d.y=0;d.normalize();return Math.max(...['Index','Middle','Ring','Little'].map(j=>V(s+j+'Distal').sub(k).dot(d)))*100+2.2})")
+            semak(f'{m}: {q}: tangan di penjuru lutut, jari tidak melebihi lutut',max(h)<6.6 and h[0]>1,f'hujung jari kiri {h[0]:.1f}, kanan {h[1]:.1f} cm dari sendi lutut')
         k=e("i.pemain.pergi('berdiri',{t:1,main:false,segera:true});i.avatar.kemaskini(0,0);return i.avatar.titik('LeftFoot').distanceTo(i.avatar.titik('RightFoot'))*100");semak(f'{m}: jarak buku lali semasa berdiri',k<11 if m=='wanita' else 17<k<26,f'{k:.1f} cm')
     g.locator('.posisi[data-id=rukuk]').evaluate('n=>n.click()');g.wait_for_timeout(500);t0=e('return i.pemain.aksi.time');g.wait_for_timeout(1500);t1=e('return i.pemain.aksi.time');semak('Animasi bermain',t1>t0,f'{t0:.2f} ke {t1:.2f}')
     g.locator('#main').tap();g.wait_for_timeout(300);t0=e('return i.pemain.aksi.time');g.wait_for_timeout(900);t1=e('return i.pemain.aksi.time');semak('Berhenti',abs(t1-t0)<.12,f'{t0:.2f} ke {t1:.2f}')
@@ -56,7 +59,8 @@ try:
     # suasana
     m0=e('return i.masjid.mod');g.locator('#suasana').tap();g.wait_for_timeout(300);m1=e('return i.masjid.mod');semak('Tukar siang dan malam',{m0,m1}=={'siang','malam'});g.locator('#suasana').tap() if m1=='siang' else None;g.wait_for_timeout(300);semak('Lampu masjid menyala waktu malam',e("return i.masjid.titikHalo.visible&&i.masjid.titikHalo.geometry.attributes.position.count")>40,str(e("return i.masjid.titikHalo.geometry.attributes.position.count"))+' lampu')
     # penerangan
-    g.locator('.posisi[data-id=sujud]').evaluate('n=>n.click()');g.locator('#baca').tap();g.wait_for_timeout(400);x=g.locator('#butiran').inner_text();semak('Penerangan, rujukan dan status semakan dipaparkan',all(s in x for s in('Tujuh anggota','YADIM','muka surat','Dalam semakan')) and 'undefined' not in x)
+    g.locator('.posisi[data-id=sujud]').evaluate('n=>n.click()');g.locator('#baca').tap();g.wait_for_timeout(400);x=g.locator('#butiran').inner_text();semak('Penerangan, rujukan dan status semakan dipaparkan',all(s in x for s in('Tujuh anggota','YADIM','muka surat','Disahkan')) and 'undefined' not in x)
+    n_sah=sum(p['semakan']['status']=='disahkan' for p in data['posisi']);semak('Posisi disahkan diasingkan daripada yang masih disemak',g.locator('.kumpulan[data-status=disahkan] .posisi').count()==n_sah and g.locator('.kumpulan[data-status=dalam_semakan] .posisi').count()==len(data['posisi'])-n_sah,f'{n_sah} disahkan')
     kotak=g.evaluate("()=>[document.documentElement.scrollWidth<=innerWidth,[...document.querySelectorAll('button')].filter(b=>b.offsetParent&&b.offsetHeight<36).map(b=>b.id||b.className)]");semak('Muat dalam telefon kecil, butang cukup besar',kotak[0] and set(kotak[1])<={'tarik'},str(kotak[1]))
     ing=e("return i.pentas.r.info.render");semak('Beban ringan',ing['triangles']<200000 and ing['calls']<80,f"{ing['triangles']} segi tiga, {ing['calls']} panggilan lukis")
     semak('Tiada ralat dalam konsol',not ralat,str(ralat[:4]))

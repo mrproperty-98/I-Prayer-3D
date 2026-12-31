@@ -6,7 +6,11 @@ from sumber import *;from klip import KLIP;import tekstur
 from embreex import rtcore_scene as rs;from embreex.mesh_construction import TriangleMesh
 fail,jan,keluar=sys.argv[1:4];p=jan=='p'
 from betul import betulkan
-m,o=baca(fail);C,A,mu,M=betulkan(m,o,p);T=m['tulang'];nF=m['fr'];S=m['sendi'];K=C.shape[1]
+m,o=baca(fail);C,A,mu,M=betulkan(m,o,p);T=m['tulang'];nF=m['fr'];S=m['sendi']
+# asas kain dikira semula hanya untuk bingkai yang dipakai: 56 komponen sudah cukup (ralat purata < 1.5 mm)
+pakai=sorted({i for _,b in KLIP for i in bingkai(m,b)});K=56
+_m=C[pakai].mean(0);_Q,_R=np.linalg.qr(A.T);_U,_s,_V=np.linalg.svd((C[pakai]-_m)@_R.T,full_matrices=False)
+mu=(mu+_m@A).astype(np.float32);C,A=((C-_m)@_R.T@_V[:K].T).astype(np.float32),(_V[:K]@_Q.T).astype(np.float32)
 kf=o['kf'].reshape(-1,3).astype(int);nk=m['nk'];nA=m['nAtas']
 kain=lambda i:(C[i]@A+mu).reshape(-1,3)
 # ---------- rangka ----------
@@ -47,6 +51,8 @@ bv=o['bv'].reshape(-1,3);bf=o['bf'].reshape(-1,3).astype(int);bi=o['bi'].reshape
 sorok={T.index(t) for t in('pel','sp1','sp2','ul.L','ul.R')};berat=np.zeros(len(bv))
 for k in range(4):berat+=bw[:,k]*np.isin(bi[:,k],list(sorok))
 bf=bf[(berat[bf]<.5).any(1)]
+# kulit badan yang sentiasa di bawah baju tidak perlu dilukis
+dalam=(bv[:,1]>s0['LeftLowerLeg'][1]+.02)&(bv[:,1]<s0['Neck'][1]-.07)&(np.abs(bv[:,0])<.21);bf=bf[~dalam[bf].any(1)]
 bahagian=[('badan',bv,bf,bi,bw,bk.astype(int))]
 kp=T.index('kepala');lain=[]
 for n in m['kep']:
@@ -74,6 +80,14 @@ if p:
             for k in range(14):
                 a0_=n0_+i*14+k;a1_=n0_+i*14+(k+1)%14;g+=[[a0_,a1_,a0_+14],[a1_,a1_+14,a0_+14]]
         V=np.r_[V,nv];F=np.r_[F,g];BI=np.r_[BI,ni];BW=np.r_[BW,nw];BK=np.r_[BK,np.full(len(nv),2)];kepala=np.r_[kepala,np.zeros(len(nv),bool)]
+# kepala terlalu padat untuk telefon: kurangkan, bentuk kekal
+import fast_simplification as fs
+hk=kepala.copy();hk[of[2] if len(of)>3 else len(hk):]=False;hk[of[-1]:]=False;ih=np.where(hk)[0];fh=hk[F].all(1);mp=np.zeros(len(V),int);mp[ih]=np.arange(len(ih))
+hv,hf=fs.simplify(V[ih].astype(np.float32),mp[F[fh]].astype(np.int32),target_reduction=.66)
+ks=~hk;mp2=np.cumsum(ks)-1;Fl=mp2[F[~fh]];n0_=ks.sum();r_=ih[0]
+V=np.r_[V[ks],hv];F=np.r_[Fl,hf+n0_];BI=np.r_[BI[ks],np.repeat(BI[r_:r_+1],len(hv),0)];BW=np.r_[BW[ks],np.repeat(BW[r_:r_+1],len(hv),0)];BK=np.r_[BK[ks],np.zeros(len(hv),int)];kepala=np.r_[kepala[ks],np.ones(len(hv),bool)]
+if p:  # leher dan belakang kepala wanita sentiasa di bawah telekung
+    lh=(V[:,1]>s0['Neck'][1]-.12)&(V[:,2]<s0['Head'][2]-.005);lh|=(~kepala)&(V[:,1]>s0['Neck'][1]-.12)&(np.abs(V[:,0])<.2);F=F[~lh[F].all(1)]
 Nb=normal(V,F)
 tgn=np.isin(BI[:,0],[i for i,t in enumerate(T) if t.startswith('tgn') or (t[0]=='j' and t[1].isdigit())])
 td=tempfile.mkdtemp();sk=np.where(tgn[F].all(1),2.6,np.where(kepala[F].all(1),.75,1.))
@@ -92,7 +106,7 @@ bawah=np.arange(len(kf))>=nA
 if p:uv0=uv0*np.array([1/.25,1/.36])
 kuv=np.concatenate([uv0,uvk],-1);ku,kUV,kF=kimpal(kf,kuv)
 # asas normal: penyelesaian kuasa dua terkecil dengan pekali yang sama
-pil=np.arange(0,nF,3);Cs=C.std(0);hid=Cs>1e-9
+pil=np.array(pakai[::2]);Cs=C.std(0);hid=Cs>1e-9
 def suai(Y):
     rata=Y.mean(0);Z=np.where(hid,C[pil]/np.where(hid,Cs,1),0);cm=Z.mean(0);Zc=Z-cm;G=Zc.T@Zc+np.eye(K)*2.;Bn=np.linalg.solve(G,Zc.T@(Y-rata));return (rata-cm@Bn).astype(np.float32),(Bn/np.where(hid,Cs,1)[:,None]*hid[:,None]).astype(np.float32),Zc@Bn+rata
 NN=np.stack([normal(kain(i),kf) for i in pil]);n0,nB,_=suai(NN.reshape(len(pil),-1))
@@ -120,7 +134,7 @@ gx,gz=np.meshgrid(np.linspace(-1,1,44),np.linspace(-.75,1.55,50));LP=np.c_[gx.ra
 AK=[];AL=[]
 for c,i in enumerate(pil):
     X=kain(i);Bp=pose(i);sc=rs.EmbreeScene();sv=np.concatenate([X,Bp]).astype(np.float32);TriangleMesh(sc,sv[np.concatenate([kf,F+nk])])
-    a=ao(sc,X,NN[c],.32,1);a=.3+.7*(.5*a+.5*(G@a));AK.append(a);AL.append(ao(sc,LP,LN,.55,0))
+    a=ao(sc,X,NN[c],.32,1);a=.46+.54*(.5*a+.5*(G@a));AK.append(a);AL.append(ao(sc,LP,LN,.55,0))
 a0,aB,ap=suai(np.array(AK));print('AO kain',np.array(AK).min().round(2),np.array(AK).mean().round(2),'ralat',np.abs(ap-AK).mean().round(3))
 l0,lB,lp=suai(np.array(AL));print('AO lantai',np.array(AL).min().round(2),'ralat',np.abs(lp-AL).mean().round(3))
 nr=np.linalg.norm(n0.reshape(-1,3),axis=1)
@@ -161,7 +175,7 @@ nt=dict(index=te,texCoord=1,scale=.55)
 mka=bahan('KainAtas',doubleSided=True,pbrMetallicRoughness=dict(baseColorTexture=dict(index=tex(tk[0],1)),metallicFactor=0,roughnessFactor=.88),normalTexture=nt)
 mkb=bahan('KainBawah',doubleSided=True,pbrMetallicRoughness=dict(**(dict(baseColorTexture=dict(index=len(TX)-1)) if p else dict(baseColorFactor=[.83,.825,.90,1])),metallicFactor=0,roughnessFactor=.88),normalTexture=nt)
 anjak=np.zeros(nk);anjak[np.unique(kf[:nA])]=.004;anjak*=np.clip((s0['Neck'][1]-.12-X0[:,1])/.1,0,1)
-wmax=np.abs(C).max(0);wmax[wmax<1e-9]=1
+wmax=np.abs(C[pakai]).max(0);wmax[wmax<1e-9]=1
 P0=mu.reshape(-1,3)+n0.reshape(-1,3)*anjak[:,None];AT=A.reshape(K,-1,3)+nB.reshape(K,-1,3)*anjak[None,:,None]
 dg=lambda a:np.repeat(a[:,None],3,1)
 warna0=np.c_[dg(np.clip(a0,0,None))]
@@ -170,7 +184,7 @@ kl0=dict(POSITION=ac(f4(P0[ku]),34962,1),NORMAL=ac(f4(n0.reshape(-1,3)[ku]),3496
 bul=lambda x,k,l:x if k<12 else np.round(x/l)*l
 sas=[dict(POSITION=ac(f4(bul(AT[k]*wmax[k],k,.0004)[ku]),34962,1),NORMAL=ac(f4(bul(nB[k].reshape(-1,3)*wmax[k],k,2/127)[ku]),34962),COLOR_0=ac(f4(dg(bul(aB[k]*wmax[k],k,4/255))[ku]),34962)) for k in range(K)]
 pr=[dict(attributes=kl0,targets=sas,material=mt,indices=ac(kF[g].astype(np.uint32).reshape(-1),34963)) for g,mt in((~bawah,mka),(bawah,mkb))]
-w0=(C[24]/wmax).astype(float).tolist();MS.append(dict(name='Pakaian',primitives=pr,weights=w0,extras=dict(targetNames=[f'kain_{k}' for k in range(K)])));ND.append(dict(name='Pakaian',mesh=len(MS)-1));ND[0]['children'].append(len(ND)-1);nKain=len(ND)-1
+w0=(C[24]/wmax).astype(float).tolist();MS.append(dict(name='Pakaian',primitives=pr,weights=w0,extras=dict(puncak=[round(float(np.linalg.norm(AT[k],axis=1).max()*wmax[k]),5) for k in range(K)])));ND.append(dict(name='Pakaian',mesh=len(MS)-1));ND[0]['children'].append(len(ND)-1);nKain=len(ND)-1
 # bayang sentuhan pada lantai
 q=np.arange(50*44).reshape(50,44);Lf=np.concatenate([np.stack([q[:-1,:-1],q[1:,:-1],q[:-1,1:]],-1).reshape(-1,3),np.stack([q[1:,:-1],q[1:,1:],q[:-1,1:]],-1).reshape(-1,3)])
 tepi=np.minimum(1,np.minimum((1-np.abs(gx))/.12,np.minimum((gz+.75)/.12,(1.55-gz)/.12))).ravel()
@@ -181,13 +195,15 @@ MS.append(dict(name='BayangLantai',weights=w0,primitives=[dict(attributes=dict(P
 ND.append(dict(name='BayangLantai',mesh=len(MS)-1));ND[0]['children'].append(len(ND)-1);nLt=len(ND)-1
 # klip
 for nama,bb in KLIP:
-    fr=bingkai(m,bb);t=ac(f4(np.arange(len(fr))/m['fps']),None,1);sm=[];ch=[]
+    fr=np.array(bingkai(m,bb));nn=len(fr);_h=np.arange(2*nn-1)/2;_i=np.minimum(_h.astype(int),nn-1);_t=(_h-_i)[:,None];cl=lambda k:np.clip(_i+k,0,nn-1)
+    def halus(x):x=x[fr].reshape(nn,-1);a,b,c,d=x[cl(-1)],x[_i],x[cl(1)],x[cl(2)];return .5*(2*b+(c-a)*_t+(2*a-5*b+4*c-d)*_t**2+(3*b-a-3*c+d)*_t**3)
+    t=ac(f4(_h/m['fps']),None,1);sm=[];ch=[]
     def tr(node,path,x):sm.append(dict(input=t,output=ac(x),interpolation='LINEAR'));ch.append(dict(sampler=len(sm)-1,target=dict(node=node,path=path)))
     for n in URUT[1:]:
-        R,L=LOK[n];tr(1+IX[n],'rotation',kuat(R[fr]));
-        if np.ptp(L[fr],0).max()>.0015:tr(1+IX[n],'translation',f4(L[fr]))
-        else:tr(1+IX[n],'translation',f4(L[fr].mean(0))[None].repeat(len(fr),0))
-    wt=ac(f4(C[fr]/wmax).reshape(-1));
+        R,L=LOK[n];q_=halus(kuat(R));tr(1+IX[n],'rotation',f4(q_/np.linalg.norm(q_,axis=1,keepdims=True)));
+        if np.ptp(L[fr],0).max()>.0015:tr(1+IX[n],'translation',f4(halus(L)))
+        else:tr(1+IX[n],'translation',f4(L[fr].mean(0))[None].repeat(len(_h),0))
+    wt=ac(f4(halus(C/wmax)).reshape(-1));
     for nd in(nKain,nLt):sm.append(dict(input=t,output=wt,interpolation='LINEAR'));ch.append(dict(sampler=len(sm)-1,target=dict(node=nd,path='weights')))
     AN.append(dict(name=nama,samplers=sm,channels=ch))
 js=dict(asset=dict(version='2.0',generator='iPrayer 3D / bina_glb.py'),extensionsUsed=['KHR_materials_unlit'],scene=0,scenes=[dict(nodes=[0])],nodes=ND,meshes=MS,materials=MT,textures=TX,images=IM,samplers=[dict(magFilter=9729,minFilter=9987,wrapS=10497,wrapT=10497),dict(magFilter=9729,minFilter=9987,wrapS=10497,wrapT=33071)],skins=SK,animations=AN,accessors=AC,bufferViews=BV)

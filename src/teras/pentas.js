@@ -1,12 +1,12 @@
 // Pentas: renderer, lampu utama, bayang, dan penyesuaian prestasi automatik untuk telefon.
 import * as THREE from 'three';
 
-const MUTU = [ // dari paling tajam ke paling ringan
-  { nisbah: 2, bayang: 2048 },
-  { nisbah: 1.6, bayang: 1024 },
-  { nisbah: 1.3, bayang: 1024 },
-  { nisbah: 1, bayang: 512 },
-  { nisbah: 0.8, bayang: 512 },
+const MUTU = [ // dari paling tajam ke paling ringan. selang: bayang dikemas kini setiap berapa bingkai
+  { nisbah: 2, bayang: 2048, selang: 1 },
+  { nisbah: 1.5, bayang: 1024, selang: 2 },
+  { nisbah: 1.25, bayang: 1024, selang: 2 },
+  { nisbah: 1, bayang: 512, selang: 3 },
+  { nisbah: 0.8, bayang: 512, selang: 4 },
 ];
 
 export class Pentas {
@@ -34,7 +34,9 @@ export class Pentas {
     this.babak.add(this.lantai);
 
     this.mutu = matchMedia('(pointer:coarse)').matches ? 1 : 0;
-    this.purata = 16; this.tukar = 0; this.kunciMutu = false;
+    this.r.shadowMap.autoUpdate = false;
+    this.kunciMutu = false; this.bil = 0;
+    this.rentak = { sampel: [], hz: 60, langkau: 1, kira: 0, lewat: 0, jumlah: 0, lukisLalu: 0, fps: 60 };
     this.pasangMutu();
     new ResizeObserver(() => this.saiz()).observe(kanvas.parentElement);
     this.saiz();
@@ -58,13 +60,35 @@ export class Pentas {
     this.selepasSaiz?.();
   }
 
-  // telefon perlahan: kurangkan ketajaman dahulu, bukan kelancaran
-  ukur(ms, kini) {
-    if (this.kunciMutu || ms > 200) return;
-    this.purata += (ms - this.purata) * 0.05;
-    if (kini - this.tukar < 2000) return;
-    if (this.purata > 25 && this.mutu < MUTU.length - 1) { this.mutu++; this.tukar = kini; this.purata = 17; this.pasangMutu(); }
+  // Skrin 90/120/144 Hz: lukis pada pecahan tetap supaya jarak antara bingkai sentiasa sama.
+  // 60 bingkai yang sekata nampak lebih licin daripada 144 yang tersekat-sekat.
+  giliran(kini) {
+    const q = this.rentak, d = kini - (this.kiniLalu ?? kini); this.kiniLalu = kini;
+    if (d > 2 && d < 40 && q.sampel.length < 60) {
+      q.sampel.push(d);
+      if (q.sampel.length === 60) { const s = [...q.sampel].sort((a, b) => a - b); q.hz = Math.round(1000 / s[12]); q.langkau = Math.max(1, Math.round(q.hz / 66)); }
+    }
+    q.kira++;
+    if (q.kira % q.langkau) return false;
+    this.nilai(kini);
+    return true;
   }
 
-  lukis() { this.r.render(this.babak, this.kamera); }
+  // telefon perlahan: kurangkan ketajaman dan bayang dahulu, bukan kelancaran
+  nilai(kini) {
+    const q = this.rentak, d = kini - q.lukisLalu; q.lukisLalu = kini;
+    if (d > 250 || q.sampel.length < 60) return;
+    const sasar = 1000 / q.hz * q.langkau;
+    q.jumlah++; q.masa = (q.masa || 0) + d; if (d > sasar + 500 / q.hz) q.lewat++;
+    if (q.jumlah < 50) return;
+    const lewat = q.lewat / q.jumlah; q.fps = Math.round(q.jumlah * 1000 / q.masa); q.nisbahLewat = lewat;
+    q.jumlah = q.lewat = q.masa = 0;
+    if (this.kunciMutu || lewat < 0.14) return;
+    if (this.mutu < MUTU.length - 1) { this.mutu++; this.pasangMutu(); this.selepasMutu?.(this.mutu); } else if (q.hz / q.langkau > 45) q.langkau *= 2; // 30 bingkai sekata lebih baik daripada tersekat
+  }
+
+  lukis() {
+    if (this.bil++ % MUTU[this.mutu].selang === 0) this.r.shadowMap.needsUpdate = true;
+    this.r.render(this.babak, this.kamera);
+  }
 }

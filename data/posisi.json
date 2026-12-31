@@ -47,12 +47,10 @@
     "muka": "14, 22"
    },
    "semakan": {
-    "status": "dalam_semakan",
-    "disahkan_oleh": null,
-    "tarikh": null,
-    "perkara": [
-     "Kaki avatar wanita dirapatkan (dibetulkan 31 Dis 2026)."
-    ]
+    "status": "disahkan",
+    "disahkan_oleh": "Pemilik projek",
+    "tarikh": "2026-12-31",
+    "perkara": []
    },
    "selepas": []
   },
@@ -80,12 +78,10 @@
     "muka": "18, 19, 22"
    },
    "semakan": {
-    "status": "dalam_semakan",
-    "disahkan_oleh": null,
-    "tarikh": null,
-    "perkara": [
-     "Renggang jari lelaki dan rapat jari wanita semasa takbir."
-    ]
+    "status": "disahkan",
+    "disahkan_oleh": "Pemilik projek",
+    "tarikh": "2026-12-31",
+    "perkara": []
    },
    "selepas": [
     "berdiri"
@@ -114,12 +110,10 @@
     "muka": "20 hingga 22"
    },
    "semakan": {
-    "status": "dalam_semakan",
-    "disahkan_oleh": null,
-    "tarikh": null,
-    "perkara": [
-     "Kedudukan tangan: bawah dada dan atas pusat."
-    ]
+    "status": "disahkan",
+    "disahkan_oleh": "Pemilik projek",
+    "tarikh": "2026-12-31",
+    "perkara": []
    },
    "selepas": [
     "takbiratul_ihram"
@@ -148,13 +142,10 @@
     "muka": "25 hingga 27"
    },
    "semakan": {
-    "status": "dalam_semakan",
-    "disahkan_oleh": null,
-    "tarikh": null,
-    "perkara": [
-     "Tapak tangan melekap di lutut, jari sedikit renggang (dibetulkan 31 Dis 2026).",
-     "Kerataan belakang dan kedudukan kepala."
-    ]
+    "status": "disahkan",
+    "disahkan_oleh": "Pemilik projek",
+    "tarikh": "2026-12-31",
+    "perkara": []
    },
    "selepas": [
     "bersedekap"
@@ -183,12 +174,10 @@
     "muka": "28, 29"
    },
    "semakan": {
-    "status": "dalam_semakan",
-    "disahkan_oleh": null,
-    "tarikh": null,
-    "perkara": [
-     "Tangan dilepaskan ke sisi selepas iktidal."
-    ]
+    "status": "disahkan",
+    "disahkan_oleh": "Pemilik projek",
+    "tarikh": "2026-12-31",
+    "perkara": []
    },
    "selepas": [
     "rukuk"
@@ -219,13 +208,10 @@
     "muka": "23, 29 hingga 35"
    },
    "semakan": {
-    "status": "dalam_semakan",
-    "disahkan_oleh": null,
-    "tarikh": null,
-    "perkara": [
-     "Dahi terbuka dan menyentuh lantai.",
-     "Jari kaki dibengkokkan (terlindung oleh kain)."
-    ]
+    "status": "disahkan",
+    "disahkan_oleh": "Pemilik projek",
+    "tarikh": "2026-12-31",
+    "perkara": []
    },
    "selepas": [
     "iktidal"
@@ -241,7 +227,7 @@
    "langkah": [
     "Duduk di atas tapak kaki kiri.",
     "Tegakkan kaki kanan dengan hujung jari menghadap kiblat.",
-    "Letakkan tapak tangan di atas paha, hujung jari separas lutut.",
+    "Letakkan tapak tangan di penjuru lutut. Hujung jari tidak melebihi lutut.",
     "Berhenti seketika (tomakninah). Ini wajib."
    ],
    "kamera": {
@@ -258,7 +244,7 @@
     "disahkan_oleh": null,
     "tarikh": null,
     "perkara": [
-     "Kedudukan kaki kiri dan kanan."
+     "Tapak tangan ke depan di penjuru lutut, hujung jari tidak melebihi lutut (dibetulkan 31 Dis 2026)."
     ]
    },
    "selepas": [
@@ -292,7 +278,7 @@
     "disahkan_oleh": null,
     "tarikh": null,
     "perkara": [
-     "Masa telunjuk diangkat dan diturunkan semula."
+     "Tapak tangan ke depan di penjuru lutut, hujung jari tidak melebihi lutut (dibetulkan 31 Dis 2026)."
     ]
    },
    "selepas": [
@@ -326,7 +312,7 @@
     "disahkan_oleh": null,
     "tarikh": null,
     "perkara": [
-     "Kaki kiri keluar di bawah kaki kanan."
+     "Tapak tangan ke depan di penjuru lutut, hujung jari tidak melebihi lutut (dibetulkan 31 Dis 2026)."
     ]
    },
    "selepas": [
@@ -358,7 +344,7 @@
     "disahkan_oleh": null,
     "tarikh": null,
     "perkara": [
-     "Sudut pusingan kepala kanan dan kiri."
+     "Tapak tangan ke depan di penjuru lutut, hujung jari tidak melebihi lutut (dibetulkan 31 Dis 2026)."
     ]
    },
    "selepas": [

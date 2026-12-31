@@ -92,7 +92,7 @@ export class Panel {
       p.wanita && jantina !== 'lelaki' && buat('p', { class: 'beza' }, buat('b', { teks: 'Wanita. ' }), document.createTextNode(p.wanita)),
       buat('p', { class: 'rujukan' }, document.createTextNode('Rujukan: '), buat('a', { href: this.data.sumber[0].url, target: '_blank', rel: 'noopener', teks: p.rujukan.sumber }), document.createTextNode(`, muka surat ${p.rujukan.muka}.`))].filter(Boolean));
     for (const g of document.querySelectorAll('.gambar')) g.style.backgroundImage = `url(aset/posisi/${jantina === 'wanita' ? 'wanita' : 'lelaki'}/${g.parentNode.dataset.id}.webp)`;
-    for (const b of document.querySelectorAll('.posisi')) { const kini = b.dataset.id === p.id; if (kini) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); if (kini) { const w = b.closest('.baris'); if (w.scrollWidth > w.clientWidth) w.scrollTo({ left: b.offsetLeft - w.clientWidth / 2 + b.offsetWidth / 2, behavior: 'smooth' }); else b.scrollIntoView({ block: 'nearest' }); } }
+    for (const b of document.querySelectorAll('.posisi')) { const kini = b.dataset.id === p.id; if (kini) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); if (kini) { const w = $('senarai'); if (w.scrollWidth > w.clientWidth) w.scrollTo({ left: b.getBoundingClientRect().left - w.getBoundingClientRect().left + w.scrollLeft - w.clientWidth / 2 + b.offsetWidth / 2, behavior: 'smooth' }); else b.scrollIntoView({ block: 'nearest' }); } }
     this.kamera.ke({ ...p.kamera, fokus: 'badan' });
   }
 

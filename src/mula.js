@@ -1,5 +1,4 @@
 // iPrayer 3D: titik mula aplikasi.
-import { Timer } from 'three';
 import { muatJSON } from './teras/muat.js';
 import { Pentas } from './teras/pentas.js';
 import { Masjid } from './teras/masjid.js';
@@ -43,25 +42,35 @@ async function mula() {
   const pilihan = peta.get(ingat.baca('model')) ?? model.find(m => m.lalai) ?? model[0];
   const [m] = await Promise.all([avatar.muat(pilihan, n => { maju.b = n; lapor(); }), masjid.muat('aset/masjid/', n => { maju.a = n; lapor(); })]);
   const lalai = (j => j >= 7 && j < 19 ? 'siang' : 'malam')(new Date().getHours());
-  suasana(ingat.baca('suasana', lalai));
+  // sediakan kedua-dua suasana sekarang supaya pertukaran nanti tidak tersangkut
+  const pilih = ingat.baca('suasana', lalai);
+  masjid.suasana(pilih === 'siang' ? 'malam' : 'siang'); suasana(pilih);
   await avatar.pakai(m); pemain.pergi(data.urutan[0], { segera: true }); panel.modelKini(m); panel.ruang();
   kamera.ke({ ...pemain.kini.kamera, segera: true });
 
   // gelung lukisan
-  const jam = new Timer(); jam.connect(document);
-  let lalu = performance.now(), berjalan = true;
+  const mudah = +ingat.baca('mutu', pentas.mutu); if (mudah > pentas.mutu) { pentas.mutu = Math.min(3, mudah); pentas.pasangMutu(); }
+  pentas.selepasMutu = q => ingat.tulis('mutu', q);
+  const meter = new URLSearchParams(location.search).has('ukur') ? Object.assign(document.body.appendChild(document.createElement('output')), { id: 'meter' }) : null;
+  let lalu = performance.now(), masa = 0, berjalan = true, n = 0;
   const bingkai = kini => {
-    if (!berjalan) return;
-    const ms = kini - lalu; lalu = kini; jam.update(kini);
-    const dt = Math.min(0.1, jam.getDelta()), masa = jam.getElapsed();
+    if (!berjalan || document.hidden || !pentas.giliran(kini)) return;
+    const dt = Math.min(0.1, Math.max(0, (kini - lalu) / 1000)); lalu = kini; masa += dt;
+    const t0 = performance.now();
     avatar.kemaskini(pemain.kemaskini(dt), masa);
     masjid.ikut(avatar.titik('Hips'));
-    kamera.kemaskini(dt); panel.bingkai();
-    pentas.lukis(); pentas.ukur(ms, kini);
+    kamera.kemaskini(dt);
+    if (n++ % 6 === 0) panel.bingkai(); // panel tidak perlu dilukis semula setiap bingkai
+    pentas.lukis();
+    if (meter && n % 30 === 0) { const q = pentas.rentak; meter.textContent = `${q.fps} bingkai/s · skrin ${q.hz} Hz ÷${q.langkau} · lewat ${Math.round((q.nisbahLewat || 0) * 100)}% · CPU ${(performance.now() - t0).toFixed(1)} ms · mutu ${pentas.mutu} · ${Math.round(pentas.lebar * pentas.nisbah)}×${Math.round(pentas.tinggi * pentas.nisbah)}`; }
   };
+  await pentas.r.compileAsync(pentas.babak, pentas.kamera).catch(() => {});
+  pentas.lukis();
   pentas.r.setAnimationLoop(bingkai);
   pentas.kanvas.addEventListener('webglcontextlost', e => { e.preventDefault(); panel.maklum('Paparan 3D terhenti seketika. Muat semula halaman jika tidak kembali.', 0); });
   panel.kemajuan(1); requestAnimationFrame(() => panel.siap());
+  // ambil avatar satu lagi ke cache pelayar semasa lapang, supaya tukar avatar lebih cepat
+  if (!navigator.connection?.saveData) setTimeout(() => { for (const x of model) if (x.id !== m.info.id) fetch(x.url, { priority: 'low' }).then(r => r.arrayBuffer()).catch(() => {}); }, 6000);
 
   // untuk ujian automatik dan pembangunan
   window.iprayer3d = { pentas, masjid, avatar, pemain, kamera, panel, suasana, tukarModel, bingkai, henti() { berjalan = false; }, siap: true };

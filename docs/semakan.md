@@ -12,20 +12,12 @@ Dalam `data/posisi.json`, tukar bahagian `semakan` posisi itu:
 
 Aplikasi akan memindahkannya sendiri daripada kumpulan **Dalam semakan** ke kumpulan **Disahkan**.
 
-## Senarai semak
+## Keadaan semasa (31 Dis 2026)
 
-| Posisi | Perkara untuk disemak | YADIM (m/s) |
-|---|---|---|
-| Berdiri | Kaki avatar wanita dirapatkan (dibetulkan 31 Dis 2026) | 14, 22 |
-| Takbiratul Ihram | Renggang jari lelaki, rapat jari wanita | 18, 19, 22 |
-| Bersedekap | Tangan di bawah dada dan atas pusat | 20 hingga 22 |
-| Rukuk | Tapak tangan melekap di lutut, jari sedikit renggang (dibetulkan 31 Dis 2026). Kerataan belakang, kedudukan kepala | 25 hingga 27 |
-| Iktidal | Tangan dilepaskan ke sisi | 28, 29 |
-| Sujud | Dahi terbuka dan menyentuh lantai, jari kaki dibengkokkan | 23, 29 hingga 35 |
-| Duduk Antara Dua Sujud | Kedudukan kaki kiri dan kanan | 36 |
-| Tahiyat Awal | Masa telunjuk diangkat dan diturunkan | 40 hingga 42 |
-| Tahiyat Akhir | Kaki kiri keluar di bawah kaki kanan | 42, 44 hingga 47 |
-| Salam | Sudut pusingan kepala | 47, 48 |
+| Posisi | Status |
+|---|---|
+| Berdiri, Takbiratul Ihram, Bersedekap, Rukuk, Iktidal, Sujud | Disahkan oleh pemilik projek |
+| Duduk Antara Dua Sujud, Tahiyat Awal, Tahiyat Akhir, Salam | Tangan dibetulkan ke penjuru lutut, menunggu semakan semula |
 
 ## Pembetulan gerakan
 

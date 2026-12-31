@@ -28,6 +28,11 @@ export class Avatar {
       for (const b of [].concat(o.material)) this.kemasBahan(b, o, m);
       if (o.material.name === 'BayangLantai') { o.renderOrder = 2; o.castShadow = o.receiveShadow = false; } else { o.castShadow = true; o.receiveShadow = true; }
     });
+    // kain: bentuk campuran yang kesannya bawah 1.6 mm dilangkau supaya GPU telefon tidak dibebani
+    m.kain = [];
+    let puncak = null;
+    m.akar.traverse(o => { if (o.isMesh || o.isGroup) puncak ||= o.userData.puncak; });
+    m.akar.traverse(o => { if (o.isMesh && o.morphTargetInfluences && puncak) m.kain.push({ o, asal: Float32Array.from(o.morphTargetInfluences), had: puncak.map(p => 0.0016 / Math.max(p, 1e-6)) }); });
     m.lengkap = this.klipPerlu.every(k => m.klip.has(k)); // ada semua klip solat sendiri?
     m.adun = new THREE.AnimationMixer(m.akar);
     return m;
@@ -69,7 +74,13 @@ export class Avatar {
   }
 
   kemaskini(dt, masa) {
+    const kain = this.pemacu.kain;
+    for (const k of kain) for (let i = 0; i < k.asal.length; i++) k.o.morphTargetInfluences[i] = k.asal[i];
     this.pemacu.adun.update(dt);
+    for (const k of kain) {
+      const w = k.o.morphTargetInfluences;
+      for (let i = 0; i < w.length; i++) { const x = k.asal[i] = w[i], h = k.had[i]; w[i] = x > h ? x - h : x < -h ? x + h : 0; } // ambang lembut: tiada lompatan
+    }
     // ayunan badan yang sangat halus supaya tidak nampak seperti patung
     const h = Math.min(1, Math.max(0, (this.titik('Head').y - 0.7) / 0.6)) * 0.7 + 0.3;
     this.akar.rotation.set((Math.sin(masa * .61) * .5 + Math.sin(masa * 1.07 + 1) * .3) * .005 * h, 0, (Math.sin(masa * .43 + 2) * .6 + Math.sin(masa * .89) * .3) * .005 * h);

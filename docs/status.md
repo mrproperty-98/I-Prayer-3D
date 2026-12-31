@@ -9,10 +9,10 @@
 - Main, henti, ulang, kelajuan 1×/0.5×/0.25×, seret garis masa, ikut urutan.
 - Penerangan setiap posisi dengan rujukan YADIM dan status semakan.
 - Sistem model GLB profesional, dengan butang uji dalam aplikasi.
-- Prestasi menyesuaikan diri pada telefon yang perlahan.
+- Prestasi menyesuaikan diri: rentak bingkai sekata pada skrin 90, 120 dan 144 Hz. Tambah `?ukur=1` pada alamat untuk melihat kelajuan sebenar.
 
 ## Belum siap
-- Semua gerakan belum disahkan (`docs/semakan.md`).
+- Empat posisi duduk menunggu semakan semula (`docs/semakan.md`).
 - Belum diuji pada telefon Android sebenar; ujian setakat ini dalam Chrome dengan paparan telefon.
 - Rupa avatar separa realistik. Untuk tahap permainan video moden, perlukan model profesional (`docs/model-glb.md`).
 - Rakaat penuh yang bersambung, bacaan dan suara.
