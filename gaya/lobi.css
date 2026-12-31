@@ -129,3 +129,15 @@
   #lBawah{height:84px;padding:0 420px 0 24px}[dir=rtl] #lBawah{padding:0 24px 0 420px}#lBawah .nama{font-size:14px}#lBawah svg{width:27px;height:27px}#lMula{width:364px;right:28px;bottom:9px}[dir=rtl] #lMula{left:28px}#mulaBelajar{height:66px}#mulaBelajar span{font-size:18px}
   .plak:hover{transform:translateY(-3px)}#lBawah button:hover{color:var(--sage)}.malam #lBawah button:hover{color:#e3c98f}
 }
+
+/* melintang yang sangat rendah (contohnya pelayar dalam aplikasi lain): butang sisi jadi sebaris, ikon di sebelah nama */
+@media (orientation:landscape) and (max-height:349px){
+  #lAtas{height:44px}#lCahaya{width:44px;height:44px}.lRel{top:calc(52px + var(--at));gap:5px}
+  .plak{width:122px;height:44px;grid-template:1fr/40px 1fr;align-items:center;justify-items:start;border-radius:13px;background:var(--plat);box-shadow:inset 0 0 0 3px var(--plat),inset 0 0 0 4px var(--garis);filter:none}
+  #lobi .lRel .plakat{display:none}.plak .rupa svg:not(.plakat){width:22px;height:22px;margin:0;align-self:center;justify-self:end;grid-area:1/1}
+  .plak .nama{grid-area:1/2;align-self:center;text-align:start;padding:0 6px 0 7px;font-size:12px}
+  .plak[data-titik]::after{top:-5px}
+  #lBawah{height:calc(54px + var(--ab))}#mulaBelajar{height:48px}#lBawah svg{width:21px;height:21px}#lBawah .nama{font-size:11.5px}
+  /* mod belajar: cubit untuk zum, jadi butang zum tidak perlu di sini */
+  #alat .tiang{display:none}.butang .ikon:not(.utama){width:38px}.butang .teks{padding:0 10px;font-size:12px}.kumpulan h3{display:none}#tajuk{padding-top:6px}.butang .utama{width:42px;height:42px}
+}
