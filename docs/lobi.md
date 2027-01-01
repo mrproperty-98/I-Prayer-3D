@@ -19,7 +19,11 @@ Semua susunan ada di bahagian atas `src/teras/jemaah.js`. Dari Kaabah: tawaf (le
 - `SOLAT`: urutan helaian dua rakaat. Setiap orang bermula pada saat dan kelajuan yang berlainan.
 - Kanak-kanak ialah watak ringkas tanpa wajah, dibina dalam `alat/haram/jemaah.html` kerana kain avatar dibuat untuk gerakan solat sahaja.
 
+Sprite dibina daripada avatar clayman yang sama (`alat/haram/jemaah.py`), jadi rupa latar dan avatar utama sepadan. Kira-kira 110 orang bertawaf; bilangan dan jarak dikurangkan pada Fasa 1A supaya lobi tenang dan tiada sesiapa rapat di kepala avatar.
+
 ## Cahaya
+Bulan diletakkan oleh `Lobi.susun()` di ruang langit yang kosong bagi setiap saiz skrin, jadi ia tidak terselindung di belakang Kaabah atau plat.
+
 Setiap gambar bangunan ada dua fail: `nama.webp` (warna) dan `nama_c.webp` (R cahaya langit, G matahari, B lampu malam). Shader mencampurkannya mengikut `SUASANA_HARAM`, jadi tiada lampu tambahan dan pertukaran suasana sentiasa lancar.
 
 ## Titik sambungan

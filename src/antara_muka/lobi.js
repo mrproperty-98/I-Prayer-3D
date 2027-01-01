@@ -54,7 +54,7 @@ export class PanelLobi {
   ruang() {
     if ($('lobi').hidden) return; const m = $('lMula').getBoundingClientRect(), b = $('lBawah').getBoundingClientRect(), a = $('lAtas').getBoundingClientRect(), k = $('lKiri').getBoundingClientRect(), n = $('lKanan').getBoundingClientRect(), tegak = innerHeight > innerWidth;
 const q = $('lPusat').getBoundingClientRect();
-    this.lobi.ruang = { kiri: k.right, kanan: innerWidth - n.left, pusat: q.left, pusatBawah: q.bottom, relBawah: k.bottom, ...(tegak ? { atas: a.bottom, bawah: innerHeight - m.top + 6 } : { atas: Math.min(a.bottom, 30), bawah: innerHeight - Math.min(b.top, innerWidth < 900 ? b.top : m.top) + 6 }) };
+    this.lobi.ruang = { kiri: k.right, kanan: innerWidth - n.left, pusat: q.left, pusatBawah: q.bottom, relBawah: k.bottom, logo: document.querySelector('#lAtas .jenama').getBoundingClientRect().left + document.querySelector('#lAtas .jenama span').offsetWidth + 40, ...(tegak ? { atas: a.bottom, bawah: innerHeight - m.top + 6 } : { atas: Math.min(a.bottom, 30), bawah: innerHeight - Math.min(b.top, innerWidth < 900 ? b.top : m.top) + 6 }) };
   }
 
   lukis() {

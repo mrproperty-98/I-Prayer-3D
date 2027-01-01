@@ -15,8 +15,8 @@ const arah = (el, x, z) => { const e = el * Math.PI / 180, l = Math.hypot(x, z);
 export const SUASANA_HARAM = {
   pagi: { langit: [.53, .56, .62], mata: [1.02, .84, .62], malam: [.05, .035, .02], arah: arah(28, .62, -.78), bayang: [1, 0, 0], atas: [.20, .38, .66], tepi: [.86, .78, .66], suria: [1, .78, .5], silau: .55, awan: [1.0, .93, .84], litup: .55, bintang: 0, kabus: .0010, dedah: 1.0, utama: [1, .88, .72, 1.75], isi: [.90, .90, 1, .35], gelap: .36, sekeliling: .74 },
   tengah: { langit: [.55, .59, .65], mata: [1.02, .95, .83], malam: [0, 0, 0], arah: arah(60, .72, -.69), bayang: [0, 1, 0], atas: [.10, .30, .66], tepi: [.62, .78, .92], suria: [1, .97, .88], silau: .25, awan: [1.05, 1.05, 1.05], litup: .5, bintang: 0, kabus: .0007, dedah: 1.0, utama: [1, .97, .90, 1.95], isi: [.92, .94, 1, .3], gelap: .46, sekeliling: .78 },
-  petang: { langit: [.36, .315, .32], mata: [1.18, .68, .30], malam: [.34, .25, .14], arah: arah(13, -.5, .866), bayang: [0, 0, 1], atas: [.13, .19, .38], tepi: [1.0, .56, .25], suria: [1.5, .72, .28], silau: 1.0, awan: [1.0, .48, .30], litup: .72, bintang: .12, kabus: .0015, dedah: 1.02, utama: [1, .66, .38, 2.7], isi: [.62, .58, .80, .75], gelap: .40, sekeliling: 1.15 },
-  malam: { langit: [.030, .040, .075], mata: [0, 0, 0], malam: [.74, .61, .43], arah: arah(48, .55, -.5), bayang: [0, 0, 0], atas: [.006, .012, .038], tepi: [.045, .060, .115], suria: [0, 0, 0], silau: 0, awan: [.05, .06, .10], litup: .35, bintang: 1, kabus: .0008, dedah: 1.08, utama: [1, .86, .66, 2.3], isi: [.60, .70, 1, .5], gelap: .42, sekeliling: 1.35 },
+  petang: { langit: [.36, .315, .32], mata: [1.18, .68, .30], malam: [.34, .25, .14], arah: arah(13, -.5, .866), bayang: [0, 0, 1], atas: [.13, .19, .38], tepi: [1.0, .56, .25], suria: [1.5, .72, .28], silau: 1.0, awan: [1.0, .48, .30], litup: .72, bintang: .12, kabus: .0015, dedah: 1.02, utama: [1, .66, .38, 2.7], isi: [1.0, .76, .58, .85], gelap: .40, sekeliling: 1.15 },
+  malam: { langit: [.030, .040, .075], mata: [0, 0, 0], malam: [.74, .61, .43], arah: arah(48, .55, -.5), bayang: [0, 0, 0], atas: [.006, .012, .038], tepi: [.045, .060, .115], suria: [0, 0, 0], silau: 0, awan: [.05, .06, .10], litup: .35, bintang: 1, kabus: .0008, dedah: 1.08, utama: [1, .86, .66, 1.95], isi: [.62, .74, 1, .75], gelap: .42, sekeliling: 1.35 },
 };
 const salin = s => Object.fromEntries(Object.entries(s).map(([k, v]) => [k, Array.isArray(v) ? [...v] : v]));
 const campur = (a, b, t) => Object.fromEntries(Object.keys(a).map(k => [k, Array.isArray(a[k]) ? a[k].map((x, i) => x + (b[k][i] - x) * t) : a[k] + (b[k] - a[k]) * t]));
@@ -30,7 +30,7 @@ export class Haram {
   constructor(pentas) {
     this.p = pentas; this.kumpulan = new THREE.Group(); this.kumpulan.visible = false; this.mod = null; this.persekitaran = {}; this.depan = 0; this.sasarDepan = 0;
     this.u = { uLangit: { value: new THREE.Vector3() }, uMata: { value: new THREE.Vector3() }, uMalam: { value: new THREE.Vector3() }, uArah: { value: new THREE.Vector3(0, 1, 0) }, uTepi: { value: new THREE.Vector3() }, uKabus: { value: 0 },
-      uAtas: { value: new THREE.Vector3() }, uSuria: { value: new THREE.Vector3() }, uSilau: { value: 0 }, uAwan: { value: new THREE.Vector3() }, uLitup: { value: 0 }, uBintang: { value: 0 }, uBayang: { value: new THREE.Vector3() }, uKilat: { value: 1 }, uMasa: { value: 0 } };
+      uAtas: { value: new THREE.Vector3() }, uSuria: { value: new THREE.Vector3() }, uSilau: { value: 0 }, uAwan: { value: new THREE.Vector3() }, uLitup: { value: 0 }, uBintang: { value: 0 }, uBayang: { value: new THREE.Vector3() }, uKilat: { value: 1 }, uBulan: { value: new THREE.Vector3(.085, .345, .93).normalize() }, uMasa: { value: 0 } };
   }
 
   async muat(asas, lapor) {
@@ -140,7 +140,8 @@ export class Haram {
   }
 
   buatSejadah() { // lengkung mihrab pada sejadah menghala ke Kaabah (+Z)
-    const g = new THREE.BoxGeometry(1.04, .013, 1.76), s = new THREE.MeshStandardMaterial({ map: this.t.sejadah, roughness: 1, metalness: 0 }), t = new THREE.MeshStandardMaterial({ color: 0x23262f, roughness: 1 });
+    const g = new THREE.BoxGeometry(1.04, .013, 1.76), s = new THREE.MeshStandardMaterial({ map: this.t.sejadah, roughness: 1, metalness: 0 }), t = new THREE.MeshStandardMaterial({ color: 0x2a2a2c, roughness: 1 });
+    s.onBeforeCompile = q => { q.fragmentShader = q.fragmentShader.replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.indirectDiffuse=mix(vec3(dot(reflectedLight.indirectDiffuse,vec3(.34,.5,.16))),reflectedLight.indirectDiffuse,.1);'); }; // grafit kekal grafit di bawah langit biru
     const o = new THREE.Mesh(g, [t, t, s, t, t, t]); // muka atas BoxGeometry: u ke +X, v ke -Z
     o.rotation.y = Math.PI; o.position.set(0, -.0065, .5); return o;
   }
@@ -153,7 +154,7 @@ export class Haram {
     const h = new THREE.DataTexture(d, n, n); h.wrapS = h.wrapT = THREE.RepeatWrapping; h.magFilter = THREE.LinearFilter; h.minFilter = THREE.LinearMipmapLinearFilter; h.generateMipmaps = true; h.needsUpdate = true;
     const m = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: { ...this.u, tH: { value: h } },
       vertexShader: 'varying vec3 a;void main(){a=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-      fragmentShader: `uniform sampler2D tH;uniform vec3 uAtas,uTepi,uSuria,uArah,uAwan;uniform float uSilau,uLitup,uBintang,uMasa;varying vec3 a;
+      fragmentShader: `uniform sampler2D tH;uniform vec3 uAtas,uTepi,uSuria,uArah,uAwan;uniform float uSilau,uLitup,uBintang,uMasa;uniform vec3 uBulan;varying vec3 a;
         float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
         void main(){vec3 d=normalize(a);d.y=abs(d.y);float y=d.y;
           vec3 c=mix(uTepi,uAtas,1.-pow(1.-clamp(y*1.55,0.,1.),2.6));
@@ -161,7 +162,7 @@ export class Haram {
           vec2 p=d.xz/(y+.16);float w=texture2D(tH,p*.085+vec2(uMasa*.0009,0.)).r*.68+texture2D(tH,p*.23+vec2(uMasa*.0014,.3)).r*.32;
           float t=smoothstep(.50,.74,w)*uLitup*smoothstep(.015,.16,y);c=mix(c,uAwan*(.80+.5*smoothstep(.5,.9,w))+uSuria*uSilau*pow(s,5.)*.5,t);
           if(uBintang>.01){vec2 g=vec2(atan(d.x,d.z)*58.,asin(y)*58.);float b=h(floor(g));vec2 q=fract(g)-.5;c+=uBintang*(1.-t)*step(.955,b)*smoothstep(.13,.0,length(q))*vec3(.92,.95,1.)*(b-.94)*22.*smoothstep(.03,.25,y);
-            vec3 bl=normalize(vec3(.085,.345,.93));float r=distance(d,bl),e=distance(d,normalize(bl+vec3(-.011,.009,0.)));c+=uBintang*uBintang*(smoothstep(.0245,.0228,r)*smoothstep(.0205,.0230,e)*vec3(1.9,1.8,1.5)+vec3(.10,.12,.17)*exp(-r*16.));}
+            vec3 bl=uBulan;float r=distance(d,bl),e=distance(d,normalize(bl+vec3(-.011,.009,0.)));c+=uBintang*uBintang*(smoothstep(.0245,.0228,r)*smoothstep(.0205,.0230,e)*vec3(1.9,1.8,1.5)+vec3(.10,.12,.17)*exp(-r*16.));}
           gl_FragColor=vec4(c,1.);${TAMAT}}` });
     const o = new THREE.Mesh(new THREE.SphereGeometry(115, 40, 24), m); o.renderOrder = -3; o.frustumCulled = false; this.langit = o; return o;
   }

@@ -41,6 +41,10 @@ python3 alat/gambar_posisi.py
 
 Sumber: `media/avatar/lelaki-7.json` dan `perempuan-8.json` dalam repo I Prayer (private). Tukar nombor pada nama fail model setiap kali isinya berubah, supaya telefon tidak guna salinan lama.
 
+## Muka arca
+
+Model semasa ialah versi `-3`: GLB di atas dengan kepala arca. Langkahnya dalam `alat/avatar/muka/BACA.md`.
+
 ## Bina semula masjid
 
 ```bash

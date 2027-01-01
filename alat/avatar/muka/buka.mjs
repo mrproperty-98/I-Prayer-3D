@@ -1,0 +1,7 @@
+import {NodeIO} from '@gltf-transform/core';import {ALL_EXTENSIONS} from '@gltf-transform/extensions';import {MeshoptDecoder} from 'meshoptimizer';import {dequantize} from '@gltf-transform/functions';import fs from 'fs';
+await MeshoptDecoder.ready;const io=new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({'meshopt.decoder':MeshoptDecoder});
+const d=await io.read(process.argv[2]);const o={};
+for(const n of d.getRoot().listNodes()){const m=n.getMesh();if(!m)continue;m.listPrimitives().forEach((p,i)=>{const k=n.getName()+i,a={};for(const s of p.listSemantics()){const c=p.getAttribute(s);const el=c.getElementSize(),N=c.getCount(),f=new Float32Array(N*el),t=[];for(let j=0;j<N;j++){c.getElement(j,t);for(let q=0;q<el;q++)f[j*el+q]=t[q]}a[s]=[el,N,Buffer.from(f.buffer).toString('base64')]}
+a.idx=[1,p.getIndices().getCount(),Buffer.from(Float32Array.from(p.getIndices().getArray()).buffer).toString('base64')];{const S=n.getSkin();if(S){const ib=S.getInverseBindMatrices(),q=[];for(let i=0;i<ib.getCount();i++){const t=[];ib.getElement(i,t);q.push(t)}a.ibm=q}}a.t=n.getTranslation();a.s=n.getScale();a.r=n.getRotation();o[k]=a})}
+o.joints=d.getRoot().listSkins()[0].listJoints().map(j=>[j.getName(),j.getWorldTranslation()]);const ib=d.getRoot().listSkins()[0].getInverseBindMatrices();o.ibm=[];for(let i=0;i<ib.getCount();i++){const t=[];ib.getElement(i,t);o.ibm.push(t)}
+fs.writeFileSync(process.argv[3],JSON.stringify(o));console.log(Object.keys(o))

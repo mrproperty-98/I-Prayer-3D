@@ -9,7 +9,7 @@ const rawak = (s => () => (s = (s * 16807) % 2147483647) / 2147483647)(20270101)
 // Lelaki dan wanita di sisi berasingan, tidak bercampur. Sisi avatar sendiri sentiasa sama jantina dengannya (lihat cermin). Tiada sesiapa melintas di hadapan orang yang sedang solat.
 const SEMPADAN = { l: [-12.5, -.7], w: [1.6, 12.5] }; // julat x bagi lelaki dan wanita, ruang kosong di tengah. Di skrin, x negatif di kanan
 // solat sunat sendiri-sendiri: [jejari dari Kaabah, jarak antara orang, anjakan, penting]. Setiap orang pada rukun yang berlainan
-const SOLAT_SENDIRI = [[24.3, 1.75, .2, 1], [25.7, 1.9, 1.1, 2], [27.1, 1.8, .5, 1]];
+const SOLAT_SENDIRI = [[24.3, 2.7, .5, 1], [25.9, 3.0, 1.7, 2], [27.3, 2.8, .9, 1]];
 // satu rakaat: [helaian gerak, saat]. 11 = berdiri lurus. Rakaat kedua berakhir dengan duduk yang lebih lama.
 const NAIK_SUJUD = [[7, .22], [6, .22], [5, .24], [4, .24]], TURUN_SUJUD = [[4, .24], [5, .24], [6, .24], [7, .22]];
 const RAKAAT = [[0, 11], [1, .7], [2, .28], [3, 5], [2, .3], [11, 3], ...TURUN_SUJUD, [8, 5], [7, .3], [9, .3], [10, 3.4], [9, .3], [7, .3], [8, 5]];
@@ -17,14 +17,14 @@ const SOLAT = [...RAKAAT, ...NAIK_SUJUD, ...RAKAAT, [7, .3], [9, .3], [10, 12], 
 const gerakSolat = t => { t = (t % MASA_SOLAT + MASA_SOLAT) % MASA_SOLAT; for (const [g, s] of SOLAT) { if (t < s) return g; t -= s; } return 0; };
 // orang yang duduk: [x, z, nama pose, pilihan ke-, arah]. Arah null = menghadap Kaabah. Semua yang berdoa duduk.
 const DIAM = [
-  [-1.3, 10.3, 'doa', 0, null], [-2.9, 9.9, 'quran', 2, 34], [-4.2, 10.4, 'doa', 2, null], [-5.8, 9.7, 'quran', 0, -38], [-7.2, 10.5, 'zikir', 0, null], [-8.9, 10.0, 'doa', 4, null], [-10.6, 10.8, 'tahiyat', 0, null], [-12.2, 10.2, 'quran', 0, 16],
-  [2.2, 10.3, 'doa', 1, null], [3.7, 9.9, 'quran', 1, -32], [5.0, 10.4, 'doa', 3, null], [6.5, 9.7, 'quran', 3, 36], [7.9, 10.5, 'zikir', 1, null], [9.5, 10.0, 'doa', 1, null], [11.2, 10.8, 'tahiyat', 1, null], [12.7, 10.2, 'quran', 3, -14],
-  [-7.2, -13.5, 'quran', 0, 200], [-4.4, -15.2, 'doa', 4, null], [-9.8, -11.6, 'doa', 2, null], [5.4, -14.6, 'quran', 1, 150], [9.4, -11.8, 'doa', 1, null], [12.4, -8.2, 'doa', 3, null],
+  [-3.3, 10.2, 'doa', 0, null], [-5.3, 9.8, 'quran', 0, -38], [-7.5, 10.6, 'zikir', 0, null], [-9.7, 10.1, 'doa', 2, null], [-11.9, 10.7, 'quran', 2, 34], [-14.0, 10.2, 'tahiyat', 0, null],
+  [3.0, 10.3, 'doa', 1, null], [5.1, 9.9, 'quran', 1, -32], [7.3, 10.6, 'zikir', 1, null], [9.5, 10.1, 'doa', 3, null], [11.7, 10.7, 'quran', 3, -14], [13.9, 10.2, 'tahiyat', 1, null],
+  [-7.2, -13.5, 'quran', 0, 200], [-9.8, -11.6, 'doa', 2, null], [5.4, -14.6, 'quran', 1, 150], [9.4, -11.8, 'doa', 1, null],
 ];
-const JALUR = [[14.7, 22, 'l'], [15.8, 24, 'l'], [18.8, 29, 'l'], [19.9, 31, 'l'], [21.5, 33, 'w'], [22.6, 35, 'w']]; // jejari tawaf, bilangan orang. Wanita di laluan luar
+const JALUR = [[14.7, 14, 'l'], [15.9, 15, 'l'], [18.7, 18, 'l'], [19.9, 19, 'l'], [21.5, 21, 'w'], [22.7, 22, 'w']]; // jejari tawaf, bilangan orang. Wanita di laluan luar
 const KAUM = { l: [0, 2, 4, 5], w: [1, 3] }; // nombor watak berjalan: m1, m2, m3, m4 dan w1, w2
 // kanak-kanak berlari: [gelung, mula 0-1, laju m/s, watak]. Gelung = [x tengah, z tengah, separuh panjang, jejari selekoh, arah]
-const GELUNG = [[-4.9, 7.2, 3.4, .75, 1], [6.3, 7.2, 3.4, .75, -1]], LARI = [[0, .05, 2.5, 0], [0, .17, 2.5, 1], [0, .6, 2.5, 0], [1, .02, 2.3, 2], [1, .14, 2.3, 3], [1, .55, 2.3, 3]]; // budak lelaki di sisi lelaki, budak perempuan di sisi wanita
+const GELUNG = [[-7.6, 7.4, 2.9, .75, 1], [7.8, 7.4, 2.9, .75, -1]], LARI = [[0, .05, 2.1, 0], [0, .2, 2.1, 1], [1, .02, 2.0, 2], [1, .17, 2.0, 3]]; // budak lelaki di sisi lelaki, budak perempuan di sisi wanita
 function gelung([cx, cz, L, r, arah], s) { // kedudukan dan arah pada laluan berbentuk stadium
   const P = 4 * L + 2 * Math.PI * r; let d = ((arah > 0 ? s : 1 - s) % 1 + 1) % 1 * P, x, z, h; const B = Math.PI * r;
   if (d < 2 * L) { x = -L + d; z = -r; h = Math.PI / 2; } else if ((d -= 2 * L) < B) { const a = d / r; x = L + Math.sin(a) * r; z = -Math.cos(a) * r; h = Math.PI / 2 - a; } else if ((d -= B) < 2 * L) { x = L - d; z = r; h = -Math.PI / 2; } else { const a = (d - 2 * L) / r; x = -L - Math.sin(a) * r; z = Math.cos(a) * r; h = -Math.PI / 2 - a; }
@@ -37,7 +37,7 @@ export class Jemaah {
   }
 
   async muat() {
-    const [d, jalan, duduk] = await Promise.all([muatJSON('data/jemaah.json'), muatGambar('aset/haram/jemaah_jalan-3.webp'), muatGambar('aset/haram/jemaah_duduk-3.webp')]);
+    const [d, jalan, duduk] = await Promise.all([muatJSON('data/jemaah.json'), muatGambar('aset/haram/jemaah_jalan-4.webp'), muatGambar('aset/haram/jemaah_duduk-4.webp')]);
     for (const t of [jalan, duduk]) { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 2; this.p.r.initTexture(t); }
     this.d = d; this.orang = []; const dewasa = d.jalan.dewasa, sel = (nama, ke) => d.duduk.isi.map((q, j) => (q[0] === nama ? j : -1)).filter(j => j >= 0)[ke];
     for (const [r, n, kaum] of JALUR) { const W = KAUM[kaum]; const a0 = rawak() * 7, laju = .84 + rawak() * .18; for (let i = 0; i < n; i++) this.orang.push({ jenis: 'tawaf', r: r + (rawak() - .5) * .4, a: a0 + (i + (rawak() - .5) * .6) / n * Math.PI * 2, w: laju / r, laju, W, watak: W[Math.floor(rawak() * W.length)], fasa: rawak(), besar: .95 + rawak() * .1, penting: i % 5 < 3 ? 1 : 2 }); }
