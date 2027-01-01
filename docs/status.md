@@ -23,7 +23,14 @@
 ## Fasa 3: siap
 - Lima bahasa: Melayu, Inggeris, Mandarin, Tamil dan Arab (kanan ke kiri), dengan niat bersuara dalam bahasa pengguna. Tukar melalui ikon glob.
 - Sujud lelaki: tapak tangan sejajar bahu, jauh sedikit dari muka, siku mengepak.
-- Avatar dinaik taraf: songkok baldu, garis rambut semula jadi, bukaan telekung bujur dengan dahi terbuka, jahitan dan tenunan halus, cahaya kulit yang hangat, sarung menutup kaki semasa duduk. Badan dan gerakan kekal milik projek ini.
+- Avatar dinaik taraf: bukaan telekung bujur dengan dahi terbuka, jahitan dan tenunan halus, cahaya kulit yang hangat, sarung menutup kaki semasa duduk. Badan dan gerakan kekal milik projek ini.
+
+## Fasa 1A, Premium Silver dan Living Haram: siap
+- Tema perak, grafit dan obsidian menggantikan hijau sage di seluruh aplikasi. Lobi bergerbang perak dan emas ikut gambar rujukan pemilik (`docs/lobi.md`).
+- Avatar clayman: muka arca dengan dahi, pipi, rahang, dagu dan hidung; tiada mata, kening atau mulut. Kulit tanah liat, pakaian porselin mutiara dengan lipatan halus. Rangka dan semua 28 klip sama dengan model asal (beza bawah 0.1 mm, `ujian/uji_rangka.py`).
+- Had: lipatan pakaian halus ialah kesan cahaya pada permukaan, bukan simulasi kain baharu.
+- Serban (asal) atau songkok boleh dipilih dalam Pakaian.
+- Menu avatar: ketuk avatar di lobi untuk tukar jantina, buka Kompas Kiblat atau tasbih.
 
 ## Lobi utama: siap
 - Lobi dengan Kaabah di hadapan avatar (diuji: kurang 1 darjah dari pusat Kaabah, dalam lobi dan semua 10 posisi).

@@ -44,7 +44,7 @@ python3 -m http.server 8000     # kemudian buka http://localhost:8000
 | `data/model.json` | Senarai model avatar |
 | `aset/` | Model, peta cahaya masjid, gambar posisi |
 | `alat/` | Skrip Python/Blender yang membina aset |
-| `ujian/` | Ujian automatik: `uji.py` (mod belajar dan solat penuh), `uji_lobi.py` (lobi), `uji_wirid.py` (wirid dan doa), `uji_quran.py` (mushaf), `uji_waktu.py` (waktu solat, jejak, qada dan azan), `uji_poket.py` (Pocket Qibla), `uji_alat.py` (tasbih, notifikasi), `uji_kompas.mjs` (enjin kompas) |
+| `ujian/` | Ujian automatik: `uji.py` (mod belajar dan solat penuh), `uji_lobi.py` (lobi), `uji_wirid.py` (wirid dan doa), `uji_quran.py` (mushaf), `uji_waktu.py` (waktu solat, jejak, qada dan azan), `uji_poket.py` (Pocket Qibla), `uji_alat.py` (tasbih, notifikasi), `uji_kompas.mjs` (enjin kompas), `uji_rangka.py` (rangka dan klip avatar), `uji_menu.py` (menu avatar) |
 | `docs/` | [Lobi dan Masjidil Haram](docs/lobi.md), [Waktu solat dan azan](docs/waktu.md), [Pocket Qibla](docs/poket-kiblat.md), [Tambah model GLB](docs/model-glb.md), [Semakan gerakan](docs/semakan.md), [Status projek](docs/status.md) |
 
 ## Gerakan solat
@@ -56,5 +56,5 @@ Semua gerakan bermula dengan status `dalam_semakan` dan dipaparkan dalam kumpula
 ## Ujian
 
 ```bash
-pip install playwright && python3 ujian/uji.py && python3 ujian/uji_lobi.py && python3 ujian/uji_wirid.py && python3 ujian/uji_quran.py && python3 ujian/uji_waktu.py && python3 ujian/uji_alat.py && python3 ujian/uji_poket.py && node ujian/uji_kompas.mjs
+pip install playwright && python3 ujian/uji.py && python3 ujian/uji_lobi.py && python3 ujian/uji_wirid.py && python3 ujian/uji_quran.py && python3 ujian/uji_waktu.py && python3 ujian/uji_alat.py && python3 ujian/uji_poket.py && python3 ujian/uji_rangka.py && python3 ujian/uji_menu.py && node ujian/uji_kompas.mjs
 ```

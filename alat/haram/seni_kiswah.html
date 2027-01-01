@@ -53,21 +53,21 @@ function lukis(nama,q){
 // sejadah: lengkung mihrab di hujung atas gambar = arah Kaabah. Hiasan geometri dan bunga sahaja, tiada tulisan.
 function sejadah(){
   const w=1.04,h=1.76,P=640/w,c=document.createElement('canvas');c.width=640;c.height=Math.round(h*P);const x=c.getContext('2d');x.setTransform(P,0,0,-P,0,c.height);
-  const hijau='#41584b',tua='#2f4238',emas='#b69a64',gading='#e6dcc6',bata='#6f5b45';
-  x.fillStyle=gading;x.fillRect(0,0,w,h);x.strokeStyle='#cbbd9f';x.lineWidth=.004;for(let a=.006;a<w;a+=.012)for(const[b0,b1]of[[0,.05],[h-.05,h]]){x.beginPath();x.moveTo(a,b0);x.lineTo(a+(Math.sin(a*900)*.002),b1);x.stroke()}
-  const kotak=(m,f)=>{x.fillStyle=f;x.fillRect(m,.05+m,w-2*m,h-.1-2*m)};kotak(0,tua);kotak(.018,emas);kotak(.026,tua);
+  const hijau='#2f2f33',tua='#1c1c1f',emas='#b69a64',gading='#c9ccd3',bata='#858a95';
+  x.fillStyle=gading;x.fillRect(0,0,w,h);x.strokeStyle='#a5a9b3';x.lineWidth=.004;for(let a=.006;a<w;a+=.012)for(const[b0,b1]of[[0,.05],[h-.05,h]]){x.beginPath();x.moveTo(a,b0);x.lineTo(a+(Math.sin(a*900)*.002),b1);x.stroke()}
+  const kotak=(m,f)=>{x.fillStyle=f;x.fillRect(m,.05+m,w-2*m,h-.1-2*m)};kotak(0,tua);kotak(.014,emas);kotak(.020,tua);kotak(.030,'#a88c5c');
   // jalur tepi berbunga
-  x.fillStyle=emas;x.strokeStyle=emas;x.lineWidth=.0035;const m=.078,nx=10,ny=17;for(let i=0;i<=nx;i++)for(const b of[.05+m,h-.05-m]){const a=m+i*(w-2*m)/nx;i%2?(bintang(x,a,b,.026),x.fill()):sulur(x,a,b,.036,8)}for(let i=1;i<ny;i++)for(const a of[m,w-m]){const b=.05+m+i*(h-.1-2*m)/ny;i%2?(bintang(x,a,b,.026),x.fill()):sulur(x,a,b,.036,8)}
-  kotak(.13,emas);kotak(.137,gading);kotak(.150,emas);kotak(.157,hijau);
+  x.fillStyle=x.strokeStyle='#26241f';x.lineWidth=.0035;const m=.078,nx=10,ny=17;for(let i=0;i<=nx;i++)for(const b of[.05+m,h-.05-m]){const a=m+i*(w-2*m)/nx;i%2?(bintang(x,a,b,.026),x.fill()):sulur(x,a,b,.036,8)}for(let i=1;i<ny;i++)for(const a of[m,w-m]){const b=.05+m+i*(h-.1-2*m)/ny;i%2?(bintang(x,a,b,.026),x.fill()):sulur(x,a,b,.036,8)}
+  kotak(.126,tua);kotak(.137,gading);kotak(.150,emas);kotak(.157,hijau);
   // medan mihrab
   const L=.215,R=w-L,B=.29,S=1.13,T=1.44,jalan=(o,isi)=>{x.beginPath();x.moveTo(L-o,B-o);x.lineTo(L-o,S);x.bezierCurveTo(L-o,S+.16+o*.4,w/2-.13,S+.21+o*.6,w/2,T+o*1.5);x.bezierCurveTo(w/2+.13,S+.21+o*.6,R+o,S+.16+o*.4,R+o,S);x.lineTo(R+o,B-o);x.closePath();x.fillStyle=isi;x.fill()};
   // sudut atas: sulur emas
   x.save();x.fillStyle=emas;x.strokeStyle=emas;x.lineWidth=.004;for(const s of[-1,1]){sulur(x,w/2+s*.26,1.45,.062,8);sulur(x,w/2+s*.155,1.515,.034,6);sulur(x,w/2+s*.325,1.335,.034,6);bintang(x,w/2+s*.33,1.53,.02);x.fill()}x.restore();
-  jalan(.024,emas);jalan(.017,tua);jalan(.010,gading);const g=x.createLinearGradient(0,B,0,T);g.addColorStop(0,'#5b7565');g.addColorStop(.6,'#4c6556');g.addColorStop(1,'#3a4f43');jalan(0,g);
+  jalan(.024,emas);jalan(.017,tua);jalan(.010,gading);const g=x.createLinearGradient(0,B,0,T);g.addColorStop(0,'#424247');g.addColorStop(.6,'#36363b');g.addColorStop(1,'#27272b');jalan(0,g);
   x.save();x.clip();x.globalAlpha=.32;x.strokeStyle=emas;x.lineWidth=.0028;for(let j=0;j<16;j++)for(let i=0;i<10;i++){bintang(x,L+(i+(j%2?.5:0))*.075,B+j*.075,.017);x.stroke()}x.globalAlpha=1;x.restore();
   // pelita gantung di puncak mihrab dan medalion tengah
   x.strokeStyle=emas;x.fillStyle=emas;x.lineWidth=.003;x.beginPath();x.moveTo(w/2,T);x.lineTo(w/2,1.31);x.stroke();x.save();x.translate(w/2,1.235);x.scale(.13,.13);x.lineWidth=.03;x.restore();qandil(x,w/2,1.225,.135);
-  x.fillStyle='#4c6556';x.beginPath();x.arc(w/2,.71,.135,0,7);x.fill();x.fillStyle=emas;x.lineWidth=.004;sulur(x,w/2,.71,.12,8);x.beginPath();x.arc(w/2,.71,.135,0,7);x.stroke();bintang(x,w/2,.71,.158,16,.9);x.stroke();
+  x.fillStyle='#36363b';x.beginPath();x.arc(w/2,.71,.135,0,7);x.fill();x.fillStyle=emas;x.lineWidth=.004;sulur(x,w/2,.71,.12,8);x.beginPath();x.arc(w/2,.71,.135,0,7);x.stroke();bintang(x,w/2,.71,.158,16,.9);x.stroke();
   // tenunan: urat halus dan bintik
   const d=x.getImageData(0,0,c.width,c.height),q=d.data;let r=7;for(let j=0;j<c.height;j++)for(let i=0;i<c.width;i++){r=r*16807%2147483647;const k=1+(r/2147483647-.5)*.13+((i^j)&1?.018:-.018)+(j%4<1?-.045:0),o=(j*c.width+i)*4;q[o]*=k;q[o+1]*=k;q[o+2]*=k}x.putImageData(d,0,0);
   return c.toDataURL('image/png')}

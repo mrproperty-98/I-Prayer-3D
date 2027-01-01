@@ -1,0 +1,49 @@
+/* Menu aksi avatar. Emas champagne hanya untuk pilihan semasa */
+#aTirai{position:absolute;inset:0;background:rgba(13,14,18,.36);opacity:0;transition:opacity .22s}.adaMenu #aTirai{opacity:1}
+#lAlat,.lRel,#lMula{transition:opacity .18s,visibility .18s}.adaMenu :is(#lAlat,.lRel,#lMula){opacity:0;visibility:hidden}
+/* butang untuk papan kekunci dan pembaca skrin sahaja; sentuhan dikendalikan oleh kanvas */
+#lAvatar{position:absolute;left:50%;top:62%;width:48px;height:48px;margin:-24px;border-radius:50%;pointer-events:none!important;opacity:0}#lAvatar:focus-visible{opacity:1;box-shadow:0 0 0 5px rgba(23,25,30,.55)}
+#aMenu{position:absolute;z-index:2;left:max(26px,calc(50% - 190px));right:max(26px,calc(50% - 190px));bottom:calc(96px + var(--ab));display:grid;gap:9px;padding:14px 12px 12px;border:1.6px solid transparent;border-radius:24px;background:linear-gradient(180deg,#2E323E,#252832 40%,#1B1D24) padding-box,var(--rim) border-box;box-shadow:0 14px 34px rgba(10,11,15,.5);outline:none!important;
+  opacity:0;transform:scale(.9) translateY(10px);transform-origin:50% 0;transition:opacity .2s,transform .24s cubic-bezier(.2,.9,.3,1.1);pointer-events:none!important}
+.adaMenu #aMenu{opacity:1;transform:none;pointer-events:auto!important}
+#aTajuk{font-size:15px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;text-align:center;color:var(--mutiara);line-height:1.3}:lang(ar) #aTajuk,:lang(ta) #aTajuk{letter-spacing:0}
+#aIsi{display:grid;gap:7px}
+.aPilih{display:flex;align-items:center;gap:13px;min-height:62px;padding:7px 12px 7px 9px;border-radius:16px;text-align:start;background:rgba(196,199,206,.07);box-shadow:inset 0 0 0 1px var(--tepi2);transition:background .12s,transform .12s}
+.aPilih:active,.aJantina button:active{background:rgba(196,199,206,.24);transform:scale(.98)}
+.aIkon{width:46px;height:46px;flex:none;display:grid;place-items:center;border-radius:50%;background:var(--obsidian);box-shadow:inset 0 0 0 1px var(--tepi2)}.aIkon svg{width:27px;height:27px}
+.aTeks{flex:1;min-width:0;display:grid;gap:1px}.aTeks b{font-size:15px;font-weight:800;letter-spacing:.03em;line-height:1.25;text-transform:uppercase}:is(:lang(ar),:lang(ta)) .aTeks b{letter-spacing:0}.aTeks small{font-size:13px;line-height:1.3;font-weight:500;color:var(--halus)}
+.aAnak svg{width:18px;height:18px;color:var(--halus)}[dir=rtl] .aAnak svg{transform:scaleX(-1)}
+#aBawah{display:flex;gap:8px}#aBawah button{flex:1;min-height:46px;padding:4px 10px;border-radius:14px;font-size:14.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;display:flex;align-items:center;justify-content:center;gap:8px;transition:background .12s}:is(:lang(ar),:lang(ta)) #aBawah button{letter-spacing:0}
+.aTutup{box-shadow:inset 0 0 0 1px var(--tepi2)}.aTutup:active{background:rgba(196,199,206,.2)}.aTutup svg{width:17px;height:17px}
+#aBawah .aSah{flex:1.5;background:var(--perak);color:var(--obsidian)!important}.aSah:active{background:#E6E3DC!important}#aBawah button:disabled{opacity:.6}
+.aJantina{display:grid;grid-template-columns:1fr 1fr;gap:9px}.aJantina button{position:relative;display:grid;justify-items:center;padding:6px 6px 10px;border-radius:16px;background:rgba(196,199,206,.07);box-shadow:inset 0 0 0 1px var(--tepi2);transition:background .12s,transform .12s}
+.aJantina img{width:100%;height:clamp(116px,19vh,170px);object-fit:contain;object-position:50% 100%;pointer-events:none}.aJantina b{font-size:15px;font-weight:800;margin-top:7px}
+.aJantina [aria-checked=true]{background:rgba(182,154,100,.14);box-shadow:inset 0 0 0 2.5px var(--emas)}.aJantina [aria-checked=true] b{color:#DDC48F}
+@media (hover:hover){.aPilih:hover,.aJantina button:hover{background:rgba(196,199,206,.15)}.aTutup:hover{background:rgba(196,199,206,.1)}}
+
+@media (orientation:portrait) and (max-height:760px){
+  #aMenu{bottom:calc(78px + var(--ab));gap:7px;padding:10px 10px 10px;border-radius:20px;left:max(20px,calc(50% - 180px));right:max(20px,calc(50% - 180px))}.aPilih{min-height:52px;padding-block:4px}.aIkon{width:40px;height:40px}.aIkon svg{width:24px;height:24px}.aTeks small{font-size:12.3px}#aIsi{gap:5px}
+  /* ruang sempit: butang tutup naik sebaris dengan tajuk */
+  #aMenu[data-pandangan=aksi] #aBawah{position:absolute;top:0;inset-inline-end:2px}#aMenu[data-pandangan=aksi] #aBawah button{width:46px;min-height:44px;padding:0;box-shadow:none}#aMenu[data-pandangan=aksi] .aTutup span:last-child{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#aMenu[data-pandangan=aksi] #aTajuk{padding:2px 44px 4px}
+  .aJantina img{height:104px}#aBawah button{min-height:44px}
+}
+@media (orientation:portrait) and (min-width:600px){#aMenu{bottom:126px;left:calc(50% - 250px);right:calc(50% - 250px);padding:20px 18px 18px;gap:13px}#aTajuk{font-size:19px}.aPilih{min-height:80px;gap:18px;padding-inline:14px 18px}.aIkon{width:58px;height:58px}.aIkon svg{width:34px;height:34px}.aTeks b{font-size:18.5px}.aTeks small{font-size:15.5px}#aBawah button{min-height:54px;font-size:16.5px}}
+/* melintang: di sisi, avatar dan Kaabah beralih ke ruang sebelah */
+@media (orientation:landscape){
+  #lobi{--lebarMenu:min(336px,40vw)}
+  /* plat waktu solat ikut beralih ke tengah ruang yang tinggal */
+  #lPusat{transition:left .3s,right .3s,width .3s}.adaMenu #lPusat{left:calc((100vw - var(--lebarMenu) - 20px)/2);width:min(330px,calc(100vw - var(--lebarMenu) - 90px))}[dir=rtl].adaMenu #lPusat{left:calc((100vw + var(--lebarMenu) + 20px)/2)}
+  #aMenu{left:auto;right:calc(26px + var(--ar));width:var(--lebarMenu);top:calc(54px + var(--at));bottom:auto;transform-origin:0 50%;gap:7px;padding:10px 10px 10px;border-radius:20px}[dir=rtl]#lobi #aMenu{right:auto;left:calc(26px + var(--al));transform-origin:100% 50%}
+  .aPilih{min-height:54px;padding-block:4px;gap:11px}.aIkon{width:40px;height:40px}.aIkon svg{width:24px;height:24px}.aTeks b{font-size:14px}.aTeks small{font-size:12.3px}#aIsi{gap:5px}#aBawah button{min-height:44px;font-size:13.5px}#aTajuk{font-size:14px}.aJantina img{height:clamp(70px,32vh,150px)}.aJantina button{padding-bottom:7px}.aJantina b{margin-top:4px}
+}
+@media (orientation:landscape) and (max-height:380px){
+  #aMenu{top:calc(48px + var(--at));padding:6px 8px 8px;gap:4px}.aPilih{min-height:46px}.aIkon{width:36px;height:36px}.aIkon svg{width:22px;height:22px}#aIsi{gap:4px}
+  #aMenu[data-pandangan=aksi] #aBawah{position:absolute;top:-2px;inset-inline-end:0}#aMenu[data-pandangan=aksi] #aBawah button{width:46px;padding:0;box-shadow:none}#aMenu[data-pandangan=aksi] .aTutup span:last-child{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#aTajuk{padding:6px 44px 5px;line-height:1.25}
+  .aJantina img{height:max(44px,calc(100vh - 262px))}
+}
+@media (orientation:landscape) and (max-width:700px){#lobi{--lebarMenu:min(290px,45vw)}#aMenu{right:calc(20px + var(--ar))}.aAnak{display:none}}
+@media (orientation:landscape) and (min-width:900px) and (min-height:600px){
+  #lobi{--lebarMenu:430px}.adaMenu #lPusat{width:470px;left:calc((100vw - 490px)/2)}[dir=rtl].adaMenu #lPusat{left:calc((100vw + 490px)/2)}#aMenu{right:60px;top:calc(50% - 20px);translate:0 -50%;padding:22px 20px 20px;gap:14px;border-radius:28px}[dir=rtl]#lobi #aMenu{left:60px}#aTajuk{font-size:18px}#aIsi{gap:10px}.aPilih{min-height:82px;gap:16px;padding-inline:14px 16px;border-radius:20px}.aIkon{width:58px;height:58px}.aIkon svg{width:34px;height:34px}.aTeks b{font-size:17px}.aTeks small{font-size:14.5px}.aAnak svg{width:22px;height:22px}#aBawah button{min-height:52px;font-size:15.5px}.aJantina img{height:clamp(150px,26vh,230px)}.aJantina b{font-size:17px}
+}
+@media (orientation:landscape) and (max-height:349px){.aTeks small{display:none}.aPilih{min-height:44px}}
+@media (orientation:landscape){#lAvatar{top:46%}}

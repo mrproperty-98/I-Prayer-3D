@@ -6,6 +6,42 @@ import { tambahKlipDuduk } from './duduk.js';
 
 const _v = new THREE.Vector3(), _q = new THREE.Quaternion(), _p = new THREE.Quaternion(), _e = new THREE.Euler();
 
+// Rupa clayman: tanah liat halus dan porselin. Warna seragam, kilauan lembut, alun tangan yang sangat halus pada permukaan.
+// Tekstur asal kulit hanya dipakai untuk garis buku jari, kuku dan tapak tangan. Tiada kos tekstur tambahan.
+const LIAT = { Kulit: [.66, .475, .36, .46], Muka: [.66, .475, .36, .44], Songkok: [.022, .024, .032, .62], Serban: [.80, .775, .73, .62], Rambut: [.040, .034, .032, .66] }; // merah, hijau, biru (linear), kekasaran
+function tanahLiat(b, o) {
+  const [r, g, c, k] = LIAT[b.name], ada = !!b.map, kulit = b.name === 'Kulit' || b.name === 'Muka'; b.color.setRGB(r, g, c); b.roughness = k; b.roughnessMap = null; b.metalnessMap = null; b.sheen = 0; if (b.normalMap) b.normalScale.setScalar(.7);
+  const skala = o.skeleton?.boneInverses[0]?.elements[0] || 1;
+  b.onBeforeCompile = s => {
+    s.uniforms.uSkala = { value: skala };
+    s.vertexShader = s.vertexShader.replace('void main() {', 'uniform float uSkala;varying vec3 vRehat;\nvoid main() {\nvRehat=position*uSkala;');
+    s.fragmentShader = s.fragmentShader.replace('void main() {', `varying vec3 vRehat;float uKain=0.;
+      vec3 alun(vec3 p){return vec3(sin(p.y*1.7+sin(p.z*1.3)*1.6),sin(p.z*1.9+sin(p.x*1.1)*1.7),sin(p.x*1.6+sin(p.y*1.4)*1.5));}
+      void main() {`)
+      .replace('#include <map_fragment>', ada ? `{vec3 t=texture2D(map,vMapUv).rgb;float l=dot(t,vec3(.4,.45,.15));diffuseColor.rgb*=clamp(mix(1.,l/.36,.62),.55,1.22);
+        // manset (lengan dalam wanita) dilukis putih dalam tekstur yang sama: mesti kekal pakaian, bukan kulit
+        uKain=(1.-smoothstep(.03,.09,t.r-t.b))*smoothstep(.45,.62,l);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.82,.795,.75),uKain);}` : '')
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        {vec3 h=alun(vRehat*210.)*.022+alun(vRehat.zxy*560.)*.014;normal=normalize(normal+h);}`)
+      .replace('#include <color_fragment>', `#ifdef USE_COLOR_ALPHA
+        {float a=vColor.r;diffuseColor.rgb*=mix(vec3(.50,.36,.31),vec3(1.),smoothstep(.20,.97,a));}
+        #elif defined(USE_COLOR)
+        {float a=vColor.r;diffuseColor.rgb*=mix(vec3(.50,.36,.31),vec3(1.),smoothstep(.20,.97,a));}
+        #endif`)
+      .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+        reflectedLight.indirectDiffuse=mix(vec3(dot(reflectedLight.indirectDiffuse,vec3(.3,.55,.15)))${kulit ? '*mix(vec3(1.16,.96,.82),vec3(1.),uKain)' : ''},reflectedLight.indirectDiffuse,${kulit ? .5 : .15})*.76;reflectedLight.directDiffuse*=1.14;
+        #if defined(USE_COLOR_ALPHA) || defined(USE_COLOR)
+        {float a=smoothstep(.45,.98,vColor.r);reflectedLight.directSpecular*=a;reflectedLight.indirectSpecular*=a;} // tiada kilat di dalam lubang hidung dan telinga
+        #endif
+        ${kulit ? '' : 'reflectedLight.indirectSpecular=vec3(dot(reflectedLight.indirectSpecular,vec3(.3,.5,.2)));'}
+        ${kulit ? `#if NUM_DIR_LIGHTS > 0
+        {float n=dot(normal,directionalLights[0].direction),w=smoothstep(-.45,.4,n)*(1.-smoothstep(.0,.8,n)); // cahaya meresap di sempadan bayang
+        reflectedLight.directDiffuse+=diffuseColor.rgb*directionalLights[0].color*vec3(.085,.040,.024)*w*(1.-uKain);}
+        #endif` : ''}`);
+  };
+  b.customProgramCacheKey = () => 'Liat' + b.name;
+}
+
 export class Avatar {
   constructor(babak, klipPerlu = []) { this.babak = babak; this.klipPerlu = klipPerlu; this.simpanan = new Map(); this.kini = null; this.akar = new THREE.Group(); babak.add(this.akar); }
 
@@ -30,6 +66,7 @@ export class Avatar {
       if (o.material.name === 'BayangLantai') { o.renderOrder = 2; o.castShadow = o.receiveShadow = false; } else { o.castShadow = true; o.receiveShadow = true; }
     });
     // kain: bentuk campuran yang kesannya bawah 1.6 mm dilangkau supaya GPU telefon tidak dibebani
+    if (m.akar.getObjectByName('Serban')) m.akar.getObjectByName('Serban').visible = false; // asal: songkok. Lihat tutupKepala
     m.kain = [];
     let puncak = null;
     m.akar.traverse(o => { if (o.isMesh || o.isGroup) puncak ||= o.userData.puncak; });
@@ -43,35 +80,30 @@ export class Avatar {
   kemasBahan(b, o, m) {
     for (const t of [b.map, b.normalMap]) if (t) t.anisotropy = 4;
     if (b.name === 'BayangLantai') { b.depthWrite = false; b.transparent = true; b.toneMapped = false; return; }
-    if (b.name === 'Kulit') {
-      // cahaya meresap di bawah kulit: sempadan bayang jadi hangat, tidak kelabu
-      b.onBeforeCompile = s => {
-        s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
-          #if NUM_DIR_LIGHTS > 0
-          {float n=dot(normal,directionalLights[0].direction),w=smoothstep(-.35,.45,n)*(1.-smoothstep(.05,.75,n));
-          reflectedLight.directDiffuse+=diffuseColor.rgb*directionalLights[0].color*vec3(.075,.021,.010)*w*smoothstep(.10,.26,diffuseColor.r-diffuseColor.b);}
-          #endif`);
-      };
-      b.customProgramCacheKey = () => 'Kulit';
-    }
+    if (b.name === 'Kulit' || b.name === 'Muka' || b.name === 'Songkok' || b.name === 'Serban' || b.name === 'Rambut') return tanahLiat(b, o);
     if (b.name === 'KainAtas' || b.name === 'KainBawah') {
-      b.normalScale.setScalar(0.42);
+      b.normalScale.setScalar(0.2); b.roughness = .6; b.envMapIntensity = 1.05;
       const bawah = b.name === 'KainBawah';
       m.lubang ||= { uLut: { value: 0 }, uKakiA: { value: new THREE.Vector3() }, uKakiB: { value: new THREE.Vector3() } };
       b.onBeforeCompile = s => {
         Object.assign(s.uniforms, m.lubang);
-        s.vertexShader = s.vertexShader.replace('void main() {', 'varying vec3 vDunia;\nvoid main() {')
+        s.vertexShader = s.vertexShader.replace('void main() {', 'varying vec3 vDunia,vRehat;\nvoid main() {\nvRehat=(mat3(modelMatrix)*position);')
           .replace('#include <project_vertex>', `#include <project_vertex>
             vDunia=(modelMatrix*vec4(transformed,1.)).xyz;
             ${bawah ? `// kain bawah diutamakan 2.4 cm dekat lantai supaya kaki tidak tembus
             {float d=.024*smoothstep(.22,.14,vDunia.y);vec4 q=projectionMatrix*vec4(mvPosition.xyz*(1.-d/max(length(mvPosition.xyz),.1)),1.);gl_Position.z=q.z/q.w*gl_Position.w;}` : ''}`);
-        s.fragmentShader = s.fragmentShader.replace('void main() {', `uniform float uLut;uniform vec3 uKakiA,uKakiB;varying vec3 vDunia;
+        s.fragmentShader = s.fragmentShader.replace('void main() {', `uniform float uLut;uniform vec3 uKakiA,uKakiB;varying vec3 vDunia,vRehat;
+          // lipatan kain halus yang diarca: alur panjang mengikut jatuhan kain, mengecil dan hilang secara semula jadi
+          float lipat(vec3 p){float y=p.y,q=p.x*58.+p.z*44.+sin(y*9.+p.x*6.)*1.5+sin(y*19.-p.z*8.)*.5,k=smoothstep(.05,.9,.5+.5*sin(y*7.+p.x*11.+p.z*9.+2.)),m=smoothstep(.1,.95,.5+.5*sin(y*10.5-p.x*14.+.6));return sin(q)*abs(sin(q*.5+.7))*k+sin(q*1.9+y*13.)*.55*m;}
           float lubang(vec3 f){vec3 a=normalize(cameraPosition-f),p=vDunia-f;float k=dot(p,a);return max(length(p-a*k),step(k,-.03));}
           void main() {`)
           .replace('#include <color_fragment>', `#include <color_fragment>
-          diffuseColor.rgb*=mix(vec3(.80,.79,.87),vec3(1.),smoothstep(.45,.98,vColor.r)); // lipatan lebih dalam, sedikit sejuk`)
+          {float l=dot(diffuseColor.rgb,vec3(.25,.6,.15));diffuseColor.rgb=mix(vec3(l)*vec3(1.015,.985,.93),diffuseColor.rgb,.15)*.99;} // porselin mutiara, tidak kebiruan
+          diffuseColor.rgb*=mix(vec3(.66,.63,.62),vec3(1.),smoothstep(.40,.98,vColor.r)); // lipatan dalam dan hangat seperti arca`)
           .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
-          {float r=1.-saturate(dot(normal,normalize(vViewPosition)));reflectedLight.indirectDiffuse+=diffuseColor.rgb*r*r*r*.07;} // bulu halus kapas`)
+          {float r=1.-saturate(dot(normal,normalize(vViewPosition)));reflectedLight.indirectDiffuse=mix(vec3(dot(reflectedLight.indirectDiffuse,vec3(.3,.55,.15))),reflectedLight.indirectDiffuse,.28)*.80+diffuseColor.rgb*r*r*r*.06;reflectedLight.directDiffuse*=1.10;} // cahaya langit tidak membirukan porselin`)
+          .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+          {vec3 u=(viewMatrix*vec4(0.,1.,0.,0.)).xyz,s=cross(u,normal);normal=normalize(normal+s*lipat(vRehat)*.19);}`)
           .replace('#include <map_fragment>', `#include <map_fragment>
           if(uLut>.001){float l=mix(1.,.16+.84*smoothstep(.10,.16,min(lubang(uKakiA),lubang(uKakiB))),uLut);
             float g=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));if(l<g)discard;}`);
@@ -84,7 +116,7 @@ export class Avatar {
   async pakai(m, sumber) {
     if (this.kini) this.akar.remove(this.kini.akar);
     this.pandu?.lepas(); this.pandu = null;
-    this.kini = m; this.simpanNafas?.clear();
+    this.kini = m; this.simpanNafas?.clear(); this.tutupKepala();
     if (!m.lengkap && sumber) { this.pandu = new Sasaran(sumber, m); this.akar.add(sumber.akar); this.pemacu = sumber; } else this.pemacu = m;
     this.akar.add(m.akar);
     this.akar.updateMatrixWorld(true);
@@ -125,6 +157,9 @@ export class Avatar {
     }
     if (n < .002) { for (const [t, s] of S) if (t.quaternion.equals(s.tulis)) t.quaternion.copy(s.asal); S.clear(); }
   }
+
+  // serban atau songkok: dua mesh pada tulang kepala yang sama, satu sahaja dilukis
+  tutupKepala(k = this.kepala) { this.kepala = k || 'songkok'; for (const m of [this.kini, this.pemacu]) { const s = m?.akar.getObjectByName('Serban'), g = m?.akar.getObjectByName('Songkok'); if (s) { s.visible = this.kepala === 'serban'; if (g) g.visible = !s.visible; const r = m.akar.getObjectByName('Rambut'); if (r) r.visible = !s.visible; } } }
 
   titik(nama, sasar = new THREE.Vector3()) { const t = this.pemacu?.tulang[nama]; return t ? sasar.setFromMatrixPosition(t.matrixWorld) : sasar.set(0, 1, 0); }
 
