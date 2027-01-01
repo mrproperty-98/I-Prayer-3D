@@ -4,13 +4,22 @@ import { muatGLB, bacaGLB } from './muat.js';
 import { Sasaran } from './sasaran.js';
 import { tambahKlipDuduk } from './duduk.js';
 
-const _v = new THREE.Vector3(), _q = new THREE.Quaternion(), _p = new THREE.Quaternion(), _e = new THREE.Euler();
+const TUMIT = { value: 0 }, _v = new THREE.Vector3(), _q = new THREE.Quaternion(), _p = new THREE.Quaternion(), _e = new THREE.Euler();
 
 // Rupa clayman: tanah liat halus dan porselin. Warna seragam, kilauan lembut, alun tangan yang sangat halus pada permukaan.
 // Tekstur asal kulit hanya dipakai untuk garis buku jari, kuku dan tapak tangan. Tiada kos tekstur tambahan.
 const LIAT = { Kulit: [.66, .475, .36, .46], Muka: [.66, .475, .36, .44], Songkok: [.022, .024, .032, .62], Serban: [.80, .775, .73, .62], Rambut: [.040, .034, .032, .66] }; // merah, hijau, biru (linear), kekasaran
-function tanahLiat(b, o) {
+// Rambut lelaki: garis rambut dikira pada permukaan kepala (meter dari tulang kepala), jadi tepinya licin dan ia kelihatan di bawah serban dan songkok.
+// Nilai positif di dalam rambut: garis dahi dan pelipis, jambang, lengkung keliling telinga dan tengkuk
+const GARIS_RAMBUT = `float garisRambut(vec3 p){
+  float depan=mix(.019,.120,smoothstep(.062,.112,p.y))-p.z;
+  float bawah=p.y-(p.z>-.020?.012:mix(.012,-.030,smoothstep(-.020,-.070,p.z)))-.005*smoothstep(.03,.0,abs(p.x));
+  float telinga=(length(vec2((p.z+.016)/.0235,(p.y-.018)/.0375))-1.)*.0235;
+  return min(min(depan,bawah),telinga);}`;
+function tanahLiat(b, o, rambut) {
   const [r, g, c, k] = LIAT[b.name], ada = !!b.map, kulit = b.name === 'Kulit' || b.name === 'Muka'; b.color.setRGB(r, g, c); b.roughness = k; b.roughnessMap = null; b.metalnessMap = null; b.sheen = 0; if (b.normalMap) b.normalScale.setScalar(.7);
+  const kepala = rambut && o.skeleton?.boneInverses[o.skeleton.bones.findIndex(t => t.name === 'Head')]; // kedudukan asal setiap titik dari tulang kepala
+  const tumit = b.name === 'Kulit' && o.skeleton?.boneInverses[o.skeleton.bones.findIndex(t => t.name === 'RightFoot')];
   const skala = o.skeleton?.boneInverses[0]?.elements[0] || 1;
   b.onBeforeCompile = s => {
     s.uniforms.uSkala = { value: skala };
@@ -20,7 +29,7 @@ function tanahLiat(b, o) {
       void main() {`)
       .replace('#include <map_fragment>', ada ? `{vec3 t=texture2D(map,vMapUv).rgb;float l=dot(t,vec3(.4,.45,.15));diffuseColor.rgb*=clamp(mix(1.,l/.36,.62),.55,1.22);
         // manset (lengan dalam wanita) dilukis putih dalam tekstur yang sama: mesti kekal pakaian, bukan kulit
-        uKain=(1.-smoothstep(.03,.09,t.r-t.b))*smoothstep(.45,.62,l);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.82,.795,.75),uKain);}` : '')
+        uKain=(1.-smoothstep(.03,.09,t.r-t.b))*smoothstep(.45,.62,l);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.82,.795,.75),uKain);}` : '#include <map_fragment>')
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         {vec3 h=alun(vRehat*210.)*.022+alun(vRehat.zxy*560.)*.014;normal=normalize(normal+h);}`)
       .replace('#include <color_fragment>', `#ifdef USE_COLOR_ALPHA
@@ -38,8 +47,26 @@ function tanahLiat(b, o) {
         {float n=dot(normal,directionalLights[0].direction),w=smoothstep(-.45,.4,n)*(1.-smoothstep(.0,.8,n)); // cahaya meresap di sempadan bayang
         reflectedLight.directDiffuse+=diffuseColor.rgb*directionalLights[0].color*vec3(.085,.040,.024)*w*(1.-uKain);}
         #endif` : ''}`);
+    if (kepala) tambahRambut(s, kepala);
+    if (tumit) {
+      Object.assign(s.uniforms, { uKaki: { value: tumit }, uTumit: TUMIT }); s.vertexShader = s.vertexShader.replace('void main() {', 'uniform mat4 uKaki;varying vec3 vKaki;\nvoid main() {\nvKaki=(uKaki*vec4(position,1.)).xyz;');
+      s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform float uTumit;varying vec3 vKaki;\nvoid main() {\nif(uTumit>.5&&abs(vKaki.x)<.08&&abs(vKaki.y)<.10&&vKaki.z<-.004)discard;');
+    }
   };
-  b.customProgramCacheKey = () => 'Liat' + b.name;
+  b.customProgramCacheKey = () => 'Liat' + b.name + (kepala ? 'Rambut' : '');
+}
+function tambahRambut(s, kepala) {
+  s.uniforms.uKepala = { value: kepala };
+  s.vertexShader = s.vertexShader.replace('void main() {', `uniform mat4 uKepala;varying vec3 vKepala;\n${GARIS_RAMBUT}\nvoid main() {\nvKepala=(uKepala*vec4(position,1.)).xyz;`)
+    .replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed+=objectNormal*.0042*smoothstep(-.001,.013,garisRambut(vKepala))/uSkala;'); // rambut pendek yang berisi, bukan cat
+  s.fragmentShader = s.fragmentShader.replace('varying vec3 vRehat;', `varying vec3 vRehat,vKepala;float uRambut=0.;\n${GARIS_RAMBUT}\n`)
+    .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.58,uRambut);')
+    .replace('#include <map_fragment>', `{vec3 p=vKepala;float h=sin(atan(p.x,p.z+.012)*120.+sin(p.y*95.)*1.6),d=garisRambut(p)+h*.0006;
+      uRambut=smoothstep(-.0008,mix(.0022,.011,smoothstep(.004,-.024,p.y)),d); // tengkuk memudar, pelipis lebih jelas
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.038,.031,.028)*(1.+h*.10),uRambut);}`)
+    .replace('normal=normalize(normal+h);', `normal=normalize(normal+h*(1.-uRambut));
+        float q=atan(vKepala.x,vKepala.z+.012)*64.+sin(vKepala.y*85.)*1.5;vec3 sisi=normalize(cross((viewMatrix*vec4(0.,1.,0.,0.)).xyz,normal)+1e-4);
+        normal=normalize(normal+sisi*(cos(q)*.13+cos(q*2.3+1.)*.07)*uRambut);`);
 }
 
 export class Avatar {
@@ -80,7 +107,7 @@ export class Avatar {
   kemasBahan(b, o, m) {
     for (const t of [b.map, b.normalMap]) if (t) t.anisotropy = 4;
     if (b.name === 'BayangLantai') { b.depthWrite = false; b.transparent = true; b.toneMapped = false; return; }
-    if (b.name === 'Kulit' || b.name === 'Muka' || b.name === 'Songkok' || b.name === 'Serban' || b.name === 'Rambut') return tanahLiat(b, o);
+    if (b.name === 'Kulit' || b.name === 'Muka' || b.name === 'Songkok' || b.name === 'Serban' || b.name === 'Rambut') return tanahLiat(b, o, b.name === 'Muka' && !!m.akar.getObjectByName('Rambut'));
     if (b.name === 'KainAtas' || b.name === 'KainBawah') {
       b.normalScale.setScalar(0.2); b.roughness = .6; b.envMapIntensity = 1.05;
       const bawah = b.name === 'KainBawah';
@@ -140,6 +167,13 @@ export class Avatar {
     this.pandu?.kemaskini();
     const l = this.pemacu.lubang;
     if (l) { l.uKakiA.value.copy(this.titik('LeftFoot')); l.uKakiB.value.copy(this.titik('RightFoot')); l.uLut.value += ((this.lutsinar ? 1 : 0) - l.uLut.value) * Math.min(1, dt * 5); }
+    this.sorokTumit();
+  }
+
+  // lelaki duduk dengan kaki kanan ditegakkan: hujung tumit berada di atas kain seluar, jadi ia tidak dilukis dan kain nampak bersambung
+  sorokTumit() {
+    const k = this.pemacu.tulang.RightFoot; if (!k) return; const had = (a, b, x) => Math.min(1, Math.max(0, (x - a) / (b - a)));
+    TUMIT.value = this.pemacu.info.jantina === 'wanita' || this.lutsinar ? 0 : had(.45, .33, this.titik('Hips', _v).y) * had(.10, .14, k.localToWorld(_v.set(0, -.04, -.04)).y);
   }
 
   // nafas dan gerak lengan halus di lobi sahaja. Ditambah di atas klip, jadi gerakan solat tidak berubah
@@ -159,7 +193,7 @@ export class Avatar {
   }
 
   // serban atau songkok: dua mesh pada tulang kepala yang sama, satu sahaja dilukis
-  tutupKepala(k = this.kepala) { this.kepala = k || 'songkok'; for (const m of [this.kini, this.pemacu]) { const s = m?.akar.getObjectByName('Serban'), g = m?.akar.getObjectByName('Songkok'); if (s) { s.visible = this.kepala === 'serban'; if (g) g.visible = !s.visible; const r = m.akar.getObjectByName('Rambut'); if (r) r.visible = !s.visible; } } }
+  tutupKepala(k = this.kepala) { this.kepala = k || 'songkok'; for (const m of [this.kini, this.pemacu]) { const s = m?.akar.getObjectByName('Serban'), g = m?.akar.getObjectByName('Songkok'); if (s) { s.visible = this.kepala === 'serban'; if (g) g.visible = !s.visible; const r = m.akar.getObjectByName('Rambut'); if (r) r.visible = false; } /* rambut kini sebahagian daripada kepala: lihat tambahRambut */ } }
 
   titik(nama, sasar = new THREE.Vector3()) { const t = this.pemacu?.tulang[nama]; return t ? sasar.setFromMatrixPosition(t.matrixWorld) : sasar.set(0, 1, 0); }
 

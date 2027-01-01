@@ -9,3 +9,5 @@ Bina semula, dalam satu folder kerja:
 4. `node buka.mjs lelaki-asal.glb lelaki.json` (dan wanita), `python3 tukar.py`, kemudian `node pasang.mjs lelaki-asal.glb lelaki-muka.json lelaki-3.glb` dan `gzip -9`.
 
 Warna dan kilauan tanah liat ditetapkan dalam `tanahLiat` di `src/teras/avatar.js`, jadi boleh diubah tanpa membina semula model.
+
+Rambut lelaki juga dilukis dalam `tambahRambut` pada permukaan kepala (bukan mesh `Rambut` lama, yang kini disorok), jadi ia kelihatan di bawah serban dan songkok. Ubah `GARIS_RAMBUT` untuk garis dahi, jambang dan tengkuk.

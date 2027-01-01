@@ -10,7 +10,7 @@ try:
     with sync_playwright() as p:
         b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']);g=b.new_page(viewport={'width':1300,'height':800})
         g.goto('http://localhost:8897/#belajar');g.wait_for_function('window.iprayer3d?.siap',timeout=120000)
-        g.evaluate("""async()=>{const i=iprayer3d,T=await import('three');i.henti();i.pentas.r.setAnimationLoop(null);i.pentas.kunciMutu=true;i.suasana('siang');
+        g.evaluate("""async()=>{const i=iprayer3d,T=await import('three');i.henti();i.pentas.r.setAnimationLoop(null);i.pentas.kunciMutu=true;i.tempat.suasana('tengah',{segera:true});
           i.haram.kumpulan.visible=i.masjid.kumpulan.visible=false;i.haram.depan=1;i.pentas.lantai.visible=false;const r=i.pentas.r,k=new T.PerspectiveCamera(16,60/56,.1,40);r.setPixelRatio(1);
           window.ambil=(id,az)=>{i.pemain.pergi(id,{t:id==='salam'?.33:1,main:false,segera:true});i.avatar.kemaskini(0,0);i.haram.ikut(i.avatar.titik('Hips'));i.avatar.akar.traverse(o=>{if(o.name==='BayangLantai')o.visible=false});
             const b=i.avatar.kotak(),c=b.getCenter(new T.Vector3()),s=b.getSize(new T.Vector3()),berdiri=s.y>1.2;let h=Math.max(s.y,Math.max(s.x,s.z)/1.07)*.5+.06;if(berdiri&&id!=='rukuk'&&id!=='iktidal'){c.y=s.y-.42;h=.47;if(id==='berdiri'){c.y=s.y/2;h=s.y/2+.05}}if(id==='salam'){const q=i.avatar.titik('Head');c.copy(q);c.y-=.1;h=.3}
