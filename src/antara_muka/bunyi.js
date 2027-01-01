@@ -1,6 +1,7 @@
 // Helaian bunyi dalam Tetapan, dan suis bunyi di lobi.
 import { el } from './lobi.js';
 import { IKONL } from './ikon.js';
+import { LAGU } from '../lobi/bunyi.js';
 import { Bahasa } from '../bahasa/bahasa.js';
 
 const t = Bahasa.t, $ = id => document.getElementById(id);
@@ -20,7 +21,8 @@ export class PanelBunyi {
     };
     const s = o.senyap;
     return ['Bunyi', [el('section', { class: 'nBaris' }, togol('senyap', 'Senyapkan semua', null, s, () => B.ubah({ senyap: !s })), aras('utama', 'Kelantangan Utama', s)),
-      el('section', { class: 'nBaris' }, togol('muzik', 'Muzik Latar', 'Muzik instrumental yang tenang', o.mainMuzik, () => B.ubah({ mainMuzik: !o.mainMuzik })), aras('muzik', 'Kelantangan muzik', s || !o.mainMuzik)),
+      el('section', { class: 'nBaris' }, togol('muzik', 'Muzik Latar', 'Muzik instrumental yang tenang', o.mainMuzik, () => B.ubah({ mainMuzik: !o.mainMuzik })),
+        el('div', { class: 'lSeg', role: 'radiogroup', 'aria-label': t('Pilihan lagu') }, ...LAGU.map(([k, n]) => el('button', { role: 'radio', 'data-f': 'l-' + k, 'aria-checked': String(o.lagu === k), disabled: s || !o.mainMuzik, teks: t(n), klik: () => { B.ubah({ lagu: k }); lukis(); } }))), aras('muzik', 'Kelantangan muzik', s || !o.mainMuzik)),
       el('section', { class: 'nBaris' }, togol('alam', 'Bunyi Persekitaran', 'Suasana di dataran masjid', o.mainAlam, () => B.ubah({ mainAlam: !o.mainAlam })), aras('alam', 'Kelantangan persekitaran', s || !o.mainAlam), ...LAPIS.map(([k, n]) => aras(k, n, s || !o.mainAlam))),
       el('p', { class: 'lNota', teks: t('Bunyi suasana diperlahankan semasa Belajar Solat, dan berhenti semasa bacaan, al-Quran atau azan dimainkan.') }),
       el('button', { class: 'wPaut wKiri', 'data-f': 'asal', teks: t('Kembali ke tetapan asal'), klik: () => { B.asal(); lukis(); } })]];

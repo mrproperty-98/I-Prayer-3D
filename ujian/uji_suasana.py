@@ -25,7 +25,7 @@ try:
     # ---------- burung ----------
     semak('Burung muncul sejak lobi dibuka',tunggu('B.mesh.visible&&B.geo.instanceCount>0'),str(e('return B.geo.instanceCount'))+' ekor')
     q=e("const T=()=>[...B.aT.slice(0,4)],A=()=>[...B.aR.slice(0,2)];return new Promise(y=>{const l=B.laluan[0],a=l.t,s=l.burung[0].sudut;setTimeout(()=>y([l.t-a,l.burung[0].sudut-s]),900)})");semak('Burung bergerak merentas langit dan mengepak',q[0]>0 and q[1]>1,f'maju {q[0]*100:.1f}% laluan, kepak {q[1]/6.283:.1f} kitaran dalam 0.9 s')
-    n=e("const r=i.pentas.r,k=()=>{i.pentas.lukis();return r.info.render.calls};r.shadowMap.autoUpdate=false;B.mesh.visible=false;const a=k();B.mesh.visible=true;const b=k();return [b-a,B.geo.attributes.position.count/3]");semak('Semua burung satu panggilan lukis, tanpa rangka 3D',n[0]<=1 and n[1]<40,f'{n[0]} panggilan, {n[1]:.0f} segi tiga seekor')
+    n=e("const r=i.pentas.r,k=()=>{i.pentas.bil=1;r.shadowMap.needsUpdate=false;i.pentas.lukis();return r.info.render.calls};r.shadowMap.autoUpdate=false;B.mesh.visible=false;const a=k();B.mesh.visible=true;const b=k();return [b-a,B.geo.attributes.position.count/3]");semak('Semua burung satu panggilan lukis, tanpa rangka 3D',n[0]<=1 and n[1]<40,f'{n[0]} panggilan, {n[1]:.0f} segi tiga seekor')
     # simulasi lima minit bagi setiap suasana: bilangan burung, dan kedudukannya terhadap Kaabah dan avatar
     SIM="""async([w,h])=>{const i=iprayer3d,B=i.burung,V=i.avatar.titik('Hips').constructor,cam=i.pentas.kamera,out={};i.henti();await new Promise(y=>setTimeout(y,500));
       for(const m of ['tengah','petang','malam']){B.laluan.length=0;B.mod=null;let jum=0,n=0,maks=0,tutup=0,av=0,nampak=0,jenis={};const pr=(x,y,z)=>{const v=new V(x,y,z).project(cam);return[(v.x+1)/2*w,(1-v.y)/2*h,v.z]};i.lobi.kemaskini(.02);cam.updateMatrixWorld(true);
@@ -45,9 +45,8 @@ try:
     g.set_viewport_size({'width':393,'height':852});g.wait_for_timeout(500)
     # ---------- bunyi ----------
     fail.clear();buka();g.wait_for_timeout(1500);semak('Tiada bunyi dimuat sebelum sentuhan',not any('aset/suasana' in x for x in fail) and e('return !S.ac'))
-    g.locator('#lGear').tap();semak('Muzik tertutup secara asal: hanya suasana masjid dimuat dan berbunyi',tunggu("S.ac?.state==='running'&&S.sumber.jemaah&&S.sumber.angin&&S.fail.burung?.b",30000) and not any('muzik.mp3' in x for x in fail) and e('return S.sasaran().muzik===0&&!S.sumber.muzik'))
-    e('S.ubah({mainMuzik:true});return 0');semak('Muzik dihidupkan: semua lapisan dimuat',tunggu("S.ac?.state==='running'&&"+'&&'.join(f'S.fail.{k}?.b' for k in LAPIS),30000),f"{e('return S.ac.sampleRate')} Hz")
-    semak('Setiap fail dimuat sekali sahaja',sorted(x.split('/')[-1] for x in fail if 'aset/suasana' in x)==sorted(f'{k}.mp3' for k in (*LAPIS,'jauh')));g.locator('#lTutup').tap();g.evaluate(ALAT)
+    g.locator('#lGear').tap();semak('Selepas satu sentuhan: muzik dan semua lapisan dimuat',tunggu("S.ac?.state==='running'&&S.fail.jauh?.b&&"+'&&'.join(f'S.fail.{k}?.b' for k in LAPIS),30000),f"{e('return S.ac.sampleRate')} Hz")
+    semak('Setiap fail dimuat sekali sahaja',sorted(x.split('/')[-1] for x in fail if 'aset/suasana' in x)==sorted(f'{k}.mp3' for k in ('tenang','jauh',*LAPIS[1:])),'lagu utama: Quiet Resolution');g.locator('#lTutup').tap();g.evaluate(ALAT)
     g.wait_for_timeout(5000);g.evaluate("()=>{const S=iprayer3d.bunyi;S.burung();S.langkah();S.budak()}");q=g.evaluate("()=>Promise.all(['muzik','burung','langkah','budak','angin','jemaah','utama'].map(k=>__puncak(k,3500)))")
     for k,n,v in zip((*LAPIS[:1],'burung','langkah','budak','angin','jemaah'),('Muzik latar','Bunyi burung','Langkah kaki','Suasana kanak-kanak','Bunyi angin','Dengung jemaah'),q):semak(f'{n} benar-benar berbunyi',v>.0002,f'RMS {v:.4f}')
     semak('Muzik di hadapan; dengung jemaah dan angin di bawahnya, burung dan langkah kaki di latar',q[0]>max(q[4:6]) and min(q[4:6])>max(q[1:3])*1.5,f'muzik {q[0]:.4f}, jemaah {q[5]:.4f}, angin {q[4]:.4f}, burung {q[1]:.4f}, langkah {q[2]:.4f}')
@@ -56,6 +55,11 @@ try:
     for k in('#lGear','[data-buka=misi]','[data-buka=pakaian]','[data-buka=tasbih]','#lLoceng'):g.locator(k).first.tap();g.wait_for_timeout(350);g.locator('#lTutup').tap();g.wait_for_timeout(250)
     semak('Buka dan tutup menu: muzik dan angin tidak dimulakan semula',e('return S.__n')==0 and e('return !!S.sumber.muzik&&!!S.sumber.angin'))
     semak('Burung yang melintas disahut dari arahnya, tidak bertalu-talu',e("S.sahut=-99;return [S.burungLalu({pan:.6,ramai:4}),S.burungLalu({pan:-.6,ramai:4})]")==[True,False])
+    # pilihan lagu
+    fail.clear();g.locator('#lGear').tap();g.locator('[data-f=bunyi]').tap();a=g.locator('[data-f=l-tenang]').get_attribute('aria-checked');g.locator('[data-f=l-muzik]').tap();k=tunggu("S.o.lagu==='muzik'&&!S.beralih&&S.sumber.muzik&&Math.abs(S.sumber.muzik.s.buffer.duration-90.5)<1",15000);g.wait_for_timeout(5000);v=g.evaluate("()=>__puncak('muzik',1500)")
+    semak('Lagu kedua boleh dipilih dan benar-benar berbunyi',a=='true' and k and v>.002 and [x.split('/')[-1] for x in fail if 'aset/suasana' in x]==['muzik.mp3'],f'RMS {v:.4f}')
+    for x in('tenang','muzik','tenang'):g.locator(f'[data-f=l-{x}]').tap();g.wait_for_timeout(150)
+    k=tunggu("S.o.lagu==='tenang'&&!S.beralih&&S.sumber.muzik&&Math.abs(S.sumber.muzik.s.buffer.duration-74.8)<1",15000);g.wait_for_timeout(3500);v=g.evaluate("()=>__puncak('muzik',1500)");semak('Tukar lagu bertalu-talu: satu lagu sahaja, dan pilihan terakhir dimainkan',k and v>.002,f'RMS {v:.4f}');g.locator('#lTutup').tap();g.wait_for_timeout(300)
     # mod aplikasi
     g.locator('[data-buka=tasbih]').tap();g.wait_for_timeout(500);a=e('return S.sasaran()');semak('Tasbih: minimum dan tenang',a['budak']==a['langkah']==0 and abs(a['muzik']-.136)<.001);g.locator('#lTutup').tap()
     e('i.bukaPoket();return 0');g.wait_for_timeout(600);a=e('return [S.sasaran(),B.nampak]');semak('Kompas: hanya bunyi halus',a[0]['budak']==a[0]['langkah']==0 and 0<a[0]['muzik']<.25);tunggu("i.poket.fasa==='guna'",60000);semak('Burung berhenti semasa kompas dibuka',tunggu('!B.mesh.visible'));e('i.tutupPoket();return 0');tunggu('i.lobi.aktif&&!i.poket.aktif',60000);g.wait_for_timeout(600)
@@ -74,7 +78,7 @@ try:
     g.locator('[data-f=s-muzik]').tap();a=e('return S.sasaran()');semak('Muzik boleh dimatikan sendiri',a['muzik']==0 and a['angin']>0);g.locator('[data-f=s-muzik]').tap();g.locator('[data-f=s-alam]').tap();a=e('return S.sasaran()');semak('Bunyi persekitaran boleh dimatikan sendiri',a['alam']==0 and a['muzik']>0);g.locator('#lTutup').tap()
     buka();semak('Tetapan kekal selepas muat semula',e("const o=S.o;return [o.utama,o.muzik,o.alam,o.burung,o.langkah,o.budak,o.angin,o.mainMuzik,o.mainAlam]")==[50,40,60,70,5,0,35,True,False])
     fail.clear();g.locator('#lBunyi').tap();g.wait_for_timeout(1500);semak('Suis di lobi menyenyapkan semua, dan tiada fail dimuat semasa senyap',e('return S.o.senyap&&!S.hidup') and g.locator('#lBunyi').get_attribute('aria-pressed')=='false' and not any('aset/suasana' in x for x in fail));buka();g.locator('#lGear').tap();g.locator('#lTutup').tap();g.wait_for_timeout(800);semak('Kekal senyap selepas muat semula',e('return S.o.senyap&&!S.ac'))
-    g.locator('#lBunyi').tap();semak('Suis di lobi menghidupkan semula',tunggu("S.ac?.state==='running'&&!S.o.senyap",8000));g.locator('#lGear').tap();g.locator('[data-f=bunyi]').tap();g.locator('[data-f=asal]').tap();semak('Kembali ke tetapan asal',e('return [S.o.utama,S.o.muzik,S.o.mainMuzik,S.o.mainAlam]')==[100,34,False,True]);g.locator('#lTutup').tap()
+    g.locator('#lBunyi').tap();semak('Suis di lobi menghidupkan semula',tunggu("S.ac?.state==='running'&&!S.o.senyap",8000));g.locator('#lGear').tap();g.locator('[data-f=bunyi]').tap();g.locator('[data-f=asal]').tap();semak('Kembali ke tetapan asal',e('return [S.o.utama,S.o.muzik,S.o.mainMuzik,S.o.mainAlam,S.o.lagu]')==[100,34,True,True,'tenang']);g.locator('#lTutup').tap()
     e("i.suasana('malam',{segera:true});return 0");g.wait_for_timeout(500);a=e('return S.sasaran()');semak('Malam: tiada kicauan, kanak-kanak lebih perlahan',a['burung']==0 and a['budak']<.1)
     semak('Tiada ralat',not ralat,str(ralat[:3]));b.close()
 finally:

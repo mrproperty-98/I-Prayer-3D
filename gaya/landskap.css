@@ -32,3 +32,4 @@
 .bAras input::-webkit-slider-runnable-track{height:6px;border-radius:9px;background:linear-gradient(90deg,var(--perak) var(--k,0%),var(--isi) var(--k,0%));box-shadow:0 0 0 1px var(--garis)}[dir=rtl] .bAras input::-webkit-slider-runnable-track{background:linear-gradient(270deg,var(--perak) var(--k,0%),var(--isi) var(--k,0%))}
 .bAras input::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-9px;border-radius:50%;background:linear-gradient(#FAFAFB,#A4A9B4);border:2px solid var(--grafit);box-shadow:0 0 0 1.4px var(--emas),0 2px 6px rgba(0,0,0,.45)}
 .bAras input::-moz-range-track{height:6px;border-radius:9px;background:var(--isi)}.bAras input::-moz-range-progress{height:6px;border-radius:9px;background:var(--perak)}.bAras input::-moz-range-thumb{width:22px;height:22px;border:2px solid var(--grafit);border-radius:50%;background:var(--perak);box-shadow:0 0 0 1.4px var(--emas)}
+.lSeg button:disabled{opacity:.42}
