@@ -2,7 +2,7 @@
 // Tiada apa-apa dimuat sebelum sentuhan pertama pengguna (pelayar memang menyekat bunyi sebelum itu), atau semasa disenyapkan.
 import { muatJSON } from '../teras/muat.js';
 
-export const LALAI = { utama: 100, muzik: 34, alam: 100, jemaah: 26, burung: 14, langkah: 20, budak: 5, angin: 22, mainMuzik: true, mainAlam: true, senyap: false };
+export const LALAI = { utama: 100, muzik: 34, alam: 100, jemaah: 26, burung: 14, langkah: 20, budak: 5, angin: 22, mainMuzik: false, mainAlam: true, senyap: false }; // muzik tertutup secara asal: suasana masjid sahaja
 const ALAM = ['jemaah', 'burung', 'langkah', 'budak', 'angin'], SEMUA = ['muzik', ...ALAM], GELUNG = ['jemaah', 'angin'], antara = (a, b) => a + Math.random() * (b - a), pilih = s => s[Math.floor(Math.random() * s.length)];
 // pengganda bagi setiap mod aplikasi. Tetapan pengguna tidak disentuh, jadi kembali ke lobi memulangkan aras asal
 export const MOD = {
