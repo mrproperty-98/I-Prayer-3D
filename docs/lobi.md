@@ -74,6 +74,6 @@ Surah pilihan dan masa rakaman setiap imam dijana oleh `python3 alat/solat/surah
 
 Siang paling ramai 15 ekor, senja 8, malam 1. Mutu Ringan mengurangkan bilangan. Di luar lobi dan semasa kompas dibuka, tiada pengiraan dibuat. Burung dimatikan jika telefon ditetapkan kepada gerakan minimum.
 
-**Bunyi** (`src/lobi/bunyi.js`): satu AudioContext 32 kHz, lima lapisan. Tiada fail dimuat sebelum sentuhan pertama atau semasa senyap. `MOD` menetapkan pengganda bagi lobi, kompas, tasbih, belajar dan senyap (bacaan solat, al-Quran, doa atau azan). Tetapan pengguna disimpan dalam `iprayer3d.bunyi`. Sumber rakaman: `alat/bunyi/BACA.md`.
+**Bunyi** (`src/lobi/bunyi.js`): satu AudioContext 32 kHz, enam lapisan (muzik, dengung jemaah, burung, langkah, kanak-kanak, angin). `jauh.mp3` ialah sekawan burung di kejauhan dan dimainkan melalui lapisan burung. Tiada fail dimuat sebelum sentuhan pertama atau semasa senyap. `MOD` menetapkan pengganda bagi lobi, kompas, tasbih, belajar dan senyap (bacaan solat, al-Quran, doa atau azan). Tetapan pengguna disimpan dalam `iprayer3d.bunyi`. Sumber rakaman: `alat/bunyi/BACA.md`.
 
 **Telefon melintang** (`gaya/landskap.css`, tinggi bawah 600px): kepala satu baris, navigasi dan butang utama sebaris di bawah, kamera lebih rapat.
