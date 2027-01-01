@@ -21,7 +21,7 @@ export class Jemaah {
   constructor(pentas, haram) { this.p = pentas; this.haram = haram; this.nampak = 0; this.sasar = 0; this.masa = 0; this.bil = 0; this.berhenti = true; }
 
   async muat() {
-    const [d, jalan, duduk] = await Promise.all([muatJSON('data/jemaah.json'), muatGambar('aset/haram/jemaah_jalan.webp'), muatGambar('aset/haram/jemaah_duduk.webp')]);
+    const [d, jalan, duduk] = await Promise.all([muatJSON('data/jemaah.json'), muatGambar('aset/haram/jemaah_jalan-2.webp'), muatGambar('aset/haram/jemaah_duduk-2.webp')]);
     for (const t of [jalan, duduk]) { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 2; this.p.r.initTexture(t); }
     this.d = d; this.orang = [];
     for (const [r, n] of JALUR) { const a0 = rawak() * 7, laju = .84 + rawak() * .18; for (let i = 0; i < n; i++) this.orang.push({ jenis: 'tawaf', r: r + (rawak() - .5) * .4, a: a0 + (i + (rawak() - .5) * .6) / n * Math.PI * 2, w: laju / r, laju, watak: Math.floor(rawak() * d.jalan.isi.length), fasa: rawak(), besar: .95 + rawak() * .1, penting: i % 5 < 3 ? 1 : 2 }); }
