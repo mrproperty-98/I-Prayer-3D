@@ -1,30 +1,30 @@
 /* pembaca mushaf */
-#mushaf{--kertas:#FBF8EF;--dakwatQ:#242B29;--halusQ:#5f665f;--garisQ:rgba(182,154,100,.6);position:fixed;inset:0;z-index:20;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:var(--kertas);color:var(--dakwatQ);animation:timbul .2s;touch-action:pan-y}
-#mushaf.gelap{--kertas:#1b201e;--dakwatQ:#F1EBDD;--halusQ:#b9b3a4;--garisQ:rgba(216,189,130,.35)}
-#mushaf button{color:inherit}#mushaf svg{display:block;width:23px;height:23px}#mushaf :focus-visible{outline:2.5px solid var(--champagne);outline-offset:2px}
+#mushaf{--kertas:#FBF8EF;--dakwatQ:#17191E;--halusQ:#5b5f6a;--garisQ:rgba(182,154,100,.6);position:fixed;inset:0;z-index:20;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:var(--kertas);color:var(--dakwatQ);animation:timbul .2s;touch-action:pan-y}
+#mushaf.gelap{--kertas:#17191E;--dakwatQ:#F1EBDD;--halusQ:#b9b3a4;--garisQ:rgba(216,189,130,.35)}
+#mushaf button{color:inherit}#mushaf svg{display:block;width:23px;height:23px}#mushaf :focus-visible{outline:2.5px solid var(--emas);outline-offset:2px}
 #qAtas{display:grid;grid-template-columns:46px minmax(0,1fr) 46px 46px;align-items:center;padding:calc(6px + var(--at)) max(6px,var(--ar)) 6px max(6px,var(--al));border-bottom:1px solid var(--garisQ)}
 #qAtas button{width:46px;height:46px;display:grid;place-items:center;border-radius:50%}#qAtas h2{font-size:17px;font-weight:800;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#qInfo{font-size:13px;font-weight:600;line-height:1.3;color:var(--halusQ)}
-#qTanda[aria-pressed=true] svg{fill:var(--champagne);color:var(--champagne)}
+#qTanda[aria-pressed=true] svg{fill:var(--emas);color:var(--emas)}
 #qLuar{position:relative;overflow:hidden}#qTrek{position:absolute;inset:0}
 .qLembar{position:absolute;inset:0;overflow:hidden auto;overscroll-behavior:contain;display:flex;justify-content:center;align-items:safe center;background:var(--kertas);visibility:hidden;padding:7px 0;touch-action:pan-y;scrollbar-width:none}
 .qLembar canvas{display:block;flex:none}.qTeks{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #qBawah{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:6px max(10px,var(--ar)) calc(8px + var(--ab)) max(10px,var(--al));border-top:1px solid var(--garisQ)}
 #qBawah>button:not(#qMain){width:54px;height:46px;display:grid;place-items:center}#qLepas{justify-self:end}#qBawah button:disabled{opacity:.28}
-#qMain{min-width:172px;min-height:46px;padding:0 20px;border-radius:23px;background:var(--sage);color:#F7F5EF!important;display:flex;align-items:center;justify-content:center;gap:9px;direction:ltr;font-size:15px;font-weight:700}
-#qTetap{position:absolute;top:calc(60px + var(--at));right:max(8px,var(--ar));width:min(330px,calc(100vw - 16px));max-height:calc(100dvh - 150px);overflow-y:auto;padding:16px;border-radius:18px;background:var(--putih);color:var(--arang);display:grid;gap:16px;box-shadow:0 16px 44px rgba(20,26,24,.34);border:1px solid var(--garisQ)}
-.gelap #qTetap{background:#272e2b;color:#F1EBDD}[dir=rtl]#qTetap{right:auto;left:max(8px,var(--al))}
-#qTetap h3{font-size:14px;font-weight:700}.gelap .lSeg button{box-shadow:inset 0 0 0 1.5px rgba(216,189,130,.35)}.lSeg button[aria-checked=true]{color:var(--putih)!important}
-#qTetap select{width:100%;height:46px;border-radius:12px;border:1.5px solid var(--pasir);background:transparent;color:inherit;padding:0 12px;font:inherit;font-size:16px}#qTetap option{color:#242B29;background:#fff}
+#qMain{min-width:172px;min-height:46px;padding:0 20px;border-radius:23px;background:var(--perak);color:var(--obsidian)!important;display:flex;align-items:center;justify-content:center;gap:9px;direction:ltr;font-size:15px;font-weight:700}
+#qTetap{position:absolute;top:calc(60px + var(--at));right:max(8px,var(--ar));width:min(330px,calc(100vw - 16px));max-height:calc(100dvh - 150px);overflow-y:auto;padding:16px;border-radius:18px;background:var(--grafit);color:var(--mutiara);display:grid;gap:16px;box-shadow:0 16px 44px rgba(10,11,15,.34);border:1px solid var(--garisQ)}
+.gelap #qTetap{background:var(--grafit);color:#F1EBDD}[dir=rtl]#qTetap{right:auto;left:max(8px,var(--al))}
+#qTetap h3{font-size:14px;font-weight:700}.gelap .lSeg button{box-shadow:inset 0 0 0 1.5px rgba(216,189,130,.35)}.lSeg button[aria-checked=true]{color:var(--obsidian)!important}
+#qTetap select{width:100%;height:46px;border-radius:12px;border:1.5px solid var(--tepi2);background:transparent;color:inherit;padding:0 12px;font:inherit;font-size:16px}#qTetap option{color:#17191E;background:#fff}
 .qPetunjuk,.lMushaf{list-style:none;margin:0;padding:0}.qPetunjuk{display:grid;grid-template-columns:1fr 1fr;gap:7px 12px;font-size:13px;font-weight:600;line-height:1.3}.qPetunjuk li{display:flex;gap:8px;align-items:center}.qPetunjuk i{width:13px;height:13px;border-radius:50%;flex:none}
-#qKata{position:absolute;left:50%;bottom:calc(76px + var(--ab));transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);padding:10px 16px;border-radius:14px;background:#242B29;color:#F7F5EF;font-size:14px;font-weight:600;text-align:center;box-shadow:0 8px 24px rgba(20,26,24,.3)}
+#qKata{position:absolute;left:50%;bottom:calc(76px + var(--ab));transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);padding:10px 16px;border-radius:14px;background:#17191E;color:#F7F5EF;font-size:14px;font-weight:600;text-align:center;box-shadow:0 8px 24px rgba(10,11,15,.3)}
 /* skrin pendek: satu bar sahaja di atas, tulisan lebih besar dan boleh ditatal */
 @media (orientation:landscape) and (max-height:560px){
   #mushaf{grid-template-rows:auto minmax(0,1fr)}#qAtas{grid-template-columns:44px minmax(0,1fr) 44px 44px;padding-block:2px;padding-right:calc(300px + var(--ar))}#qAtas button{width:44px;height:44px}#qAtas h2{font-size:15.5px}
   #qBawah{position:absolute;top:0;right:var(--ar);width:296px;padding:2px 8px;border:0;grid-template-columns:48px 1fr 48px}#qBawah>button:not(#qMain){width:48px;height:44px}#qMain{min-width:0;min-height:40px;padding:0 12px}#qTetap{top:52px;max-height:calc(100dvh - 64px)}#qKata{bottom:16px}
 }
 /* senarai surah */
-#sambungQuran{width:100%;min-height:64px;padding:10px 18px;border-radius:16px;background:var(--sage);color:var(--putih)!important;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:start;box-shadow:inset 0 0 0 3px var(--sage),inset 0 0 0 4px #d8bd82}
-#sambungQuran span:first-child{display:grid;gap:1px}#sambungQuran b{font-size:16.5px}#sambungQuran small{color:#e9e3d3}#sambungQuran svg{width:28px;height:28px}
-.lMushaf{display:grid}.lMushaf li{border-top:1px solid var(--gading)}.lMushaf li:first-child{border-top:0}
-.lSurah{width:100%;min-height:61px;display:flex;align-items:center;gap:14px;text-align:start}.lSurah i{min-width:36px;height:36px;padding:0 4px;border-radius:11px;flex:none;display:grid;place-items:center;font-style:normal;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;background:var(--gading);color:#435648}
-.lSurah span{flex:1;min-width:0;display:grid}.lSurah b{font-size:15.5px;line-height:1.3}.lSurah bdi{font:400 22px/1.5 "Amiri Quran","Noto Naskh Arabic",serif;color:#435648}
+#sambungQuran{width:100%;min-height:64px;padding:10px 18px;border-radius:16px;background:var(--perak);color:var(--obsidian)!important;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:start;box-shadow:inset 0 0 0 3px var(--perak),inset 0 0 0 4px var(--emas)}
+#sambungQuran span:first-child{display:grid;gap:1px}#sambungQuran b{font-size:16.5px}#sambungQuran small{color:#454956}#sambungQuran svg{width:28px;height:28px}
+.lMushaf{display:grid}.lMushaf li{border-top:1px solid var(--garis)}.lMushaf li:first-child{border-top:0}
+.lSurah{width:100%;min-height:61px;display:flex;align-items:center;gap:14px;text-align:start}.lSurah i{min-width:36px;height:36px;padding:0 4px;border-radius:11px;flex:none;display:grid;place-items:center;font-style:normal;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;background:var(--isi);color:var(--perak)}
+.lSurah span{flex:1;min-width:0;display:grid}.lSurah b{font-size:15.5px;line-height:1.3}.lSurah bdi{font:400 22px/1.5 "Amiri Quran","Noto Naskh Arabic",serif;color:var(--perak)}

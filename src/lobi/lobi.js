@@ -1,13 +1,13 @@
 // Lobi: avatar berdoa menghadap Kaabah, dan peralihan lancar ke mod belajar solat.
 // Tidak mengubah gerakan solat: avatar duduk berdoa dengan klip asal "doa_duduk", dan bangun dengan klip "bangun_awal".
 import * as THREE from 'three';
-import { KIBLAT } from '../teras/haram.js';
+import { KIBLAT, PENJURU } from '../teras/haram.js';
 
-const MATA = 1.16, TINGGI = 0.98, FOV = 34, D = 180 / Math.PI, lembut = t => t * t * (3 - 2 * t), _v = new THREE.Vector3();
+const MATA = 1.16, TINGGI_KAABAH = 13.1, TINGGI = 0.98, FOV = 34, D = 180 / Math.PI, lembut = t => t * t * (3 - 2 * t), _v = new THREE.Vector3();
 
 export class Lobi extends EventTarget {
   constructor({ pentas, avatar, pemain, kamera, jemaah }) {
-    super(); Object.assign(this, { p: pentas, avatar, pemain, kamera, jemaah }); this.aktif = false; this.gerak = null; this.masa = 0; this.seret = 0; this.ruang = { atas: 70, bawah: 190, kiri: 0, kanan: 0 };
+    super(); Object.assign(this, { p: pentas, avatar, pemain, kamera, jemaah }); this.aktif = false; this.gerak = null; this.masa = 0; this.seret = 0; this.ruang = { atas: 70, bawah: 190, kiri: 0, kanan: 0, pusat: 0, pusatBawah: 0, relBawah: 0 };
     let x0 = null, s0 = 0; const k = pentas.kanvas;
     k.addEventListener('pointerdown', e => { if (this.aktif && !this.gerak && !this.cuti) { x0 = e.clientX; s0 = this.seret; } });
     addEventListener('pointermove', e => { if (x0 !== null) { this.seretKe = THREE.MathUtils.clamp(s0 + (e.clientX - x0) / pentas.lebar * 3.2, -1, 1); this.sentuh = true; } });
@@ -17,13 +17,24 @@ export class Lobi extends EventTarget {
 
   // ---------- kamera: aras mata dan tidak menunduk, supaya Kaabah dan menara tegak lurus ----------
   gubahan() {
-    const { lebar: w, tinggi: h } = this.p, r = this.ruang, W = w - r.kiri - r.kanan, H = h - r.atas - r.bawah, tegak = w < h;
+    const { lebar: w, tinggi: h } = this.p, r = this.ruang, kunci = [w, h, r.atas, r.bawah, r.kiri, r.kanan, r.pusat, r.pusatBawah, r.relBawah].join(); if (this.kunci === kunci) return this.q; this.kunci = kunci;
+    // kecilkan sedikit demi sedikit sehingga Kaabah bebas daripada plat waktu solat dan rel sisi
+    for (let s = 1; ; s -= .04) { const q = this.susun(s); if (q.bebas || s < .7) return (this.q = q); }
+  }
+  susun(s) {
+    const { lebar: w, tinggi: h } = this.p, r = this.ruang, tegak = w < h, kiri = tegak ? 0 : r.kiri, W = w - kiri - (tegak ? 0 : r.kanan), H = h - r.atas - r.bawah;
     // jarak dekat membuat Kaabah kecil sedikit berbanding avatar, jadi keseluruhan Kaabah muat dalam skrin
     const d = tegak ? 3.05 : 3.1, jarak = d + KIBLAT.z, muat = (h - r.bawah) * .965 / (MATA / d + 11.7 / (jarak - 7.4)) * TINGGI / d;
-    const A = tegak ? Math.min(H * .345, w * .50, 400) : Math.min(H * .60, muat, 430), f = A * d / TINGGI, beza = f * (1 / d - 1 / jarak);
+    const A = s * (tegak ? Math.min(H * .345, w * .50, 400) : Math.min(H * .60, muat, 430)), f = A * d / TINGGI, beza = f * (1 / d - 1 / jarak);
     // Kaabah di tengah ruang antara navigasi, avatar sedikit ke kanan supaya tidak melindunginya
-    const x = THREE.MathUtils.clamp((tegak ? w * .25 : Math.min(W * .30, A * .95)) / beza, .5, 1.75), xa = f * x / d, xk = f * x / jarak, tengah = r.kiri + W / 2 - (tegak ? xk + w * .045 : xk * .62 + xa * .38), y = h - r.bawah - A * .05 - f * MATA / d;
-    return { x, d, fov: 2 * Math.atan(h / 2 / f) * D, ox: w / 2 - tengah, oy: h / 2 - y, f };
+    const x = THREE.MathUtils.clamp((tegak ? w * .25 : Math.min(W * .30, A * .95)) / beza, .5, 1.75), xa = f * x / d, xk = f * x / jarak, tepi = PENJURU.map(([px, pz]) => f * (x - px) / (pz + d)), k0 = Math.min(...tepi), k1 = Math.max(...tepi), y = h - r.bawah - A * .05 - f * MATA / d;
+    let tengah = kiri + W / 2 - (tegak ? xk + w * .045 : xk * .62 + xa * .38), bebas = true;
+    if (tegak) {
+      const atas = y - f * (TINGGI_KAABAH - MATA) / (Math.min(...PENJURU.map(p => p[1])) + d); // puncak penjuru terdekat
+      if (atas < r.relBawah + 4) { tengah = THREE.MathUtils.clamp(tengah, Math.min(r.kiri + 4 - k0, w - r.kanan - 4 - k1), Math.max(r.kiri + 4 - k0, w - r.kanan - 4 - k1)); bebas = k1 - k0 <= w - r.kiri - r.kanan - 7; }
+      bebas &&= atas > r.pusatBawah + 6;
+    } else if (r.pusat) { tengah -= Math.max(0, Math.min(tengah + k1 + 12 - r.pusat, tengah + k0 - r.kiri - 10)); bebas = tengah + k1 < r.pusat - 3; } // melintang: Kaabah di sebelah kiri plat
+    return { x, d, fov: 2 * Math.atan(h / 2 / f) * D, ox: w / 2 - tengah, oy: h / 2 - y, f, bebas };
   }
   get mata() { return MATA; }
   pasang(fov, ox, oy) { const c = this.p.kamera; c.fov = fov; c.setViewOffset(this.p.lebar, this.p.tinggi, ox, oy, this.p.lebar, this.p.tinggi); }

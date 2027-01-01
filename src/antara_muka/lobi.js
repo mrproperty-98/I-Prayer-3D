@@ -7,8 +7,11 @@ const t = Bahasa.t, $ = id => document.getElementById(id);
 export const el = (tag, s = {}, ...a) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(s)) { if (v === undefined || v === false) continue; if (k === 'teks') e.textContent = v; else if (k === 'html') e.innerHTML = v; else if (k === 'klik') e.onclick = v; else e.setAttribute(k, v === true ? '' : v); } e.append(...a.filter(Boolean)); return e; };
 // plak berbentuk lengkung mihrab
 const PLAK = '<svg class="plakat" viewBox="0 0 68 78" preserveAspectRatio="none" aria-hidden="true"><path class="isi" d="M1 73V31C1 17 18 12 34 1C50 12 67 17 67 31V73Q67 77 63 77H5Q1 77 1 73Z"/><path class="garis" d="M5 72V32C5 20 20 16 34 6C48 16 63 20 63 32V72Q63 73 62 73H6Q5 73 5 72Z"/></svg>';
-const KIRI = [['misi', 'Misi Harian', 'misi'], ['ganjaran', 'Ganjaran', 'ganjaran'], ['pencapaian', 'Pencapaian', 'pencapaian'], ['kiblat', 'Kiblat', 'kompas']];
-const KANAN = [['pakaian', 'Pakaian', 'baju'], ['masjid', 'Masjid', 'masjid'], ['tetapan', 'Tetapan', 'gear'], ['tasbih', 'Tasbih', 'tasbih']];
+// rel sisi: satu panji dengan puncak lengkung mihrab
+const PANJI = '<svg class="panji" viewBox="0 0 72 228" preserveAspectRatio="none" aria-hidden="true"><path class="isi" d="M1 24C1 14 20 13 36 1C52 13 71 14 71 24V212C71 218 52 217 36 227C20 217 1 218 1 212Z"/><path class="rim" d="M1 24C1 14 20 13 36 1C52 13 71 14 71 24V212C71 218 52 217 36 227C20 217 1 218 1 212Z"/><path class="dalam" d="M5 26C5 18 22 17 36 6C50 17 67 18 67 26V210C67 214 50 213 36 222C22 213 5 214 5 210Z"/></svg>';
+const KIRI = [['misi', 'Misi Harian', 'misi'], ['ganjaran', 'Ganjaran', 'ganjaran'], ['pencapaian', 'Pencapaian', 'pencapaian']];
+const KANAN = [['pakaian', 'Pakaian', 'baju'], ['masjid', 'Masjid', 'masjid'], ['tetapan', 'Tetapan', 'gear']];
+const PUSAT = [['kiblat', 'Kiblat', 'kompas'], ['tasbih', 'Tasbih', 'tasbih']];
 const BAWAH = [['laman', 'Utama', 'rumah'], ['solat', 'Belajar Solat', 'sejadah'], ['quran', 'Al-Quran', 'quran'], ['doa', 'Doa', 'doa'], ['profil', 'Profil', 'profil']];
 const CAHAYA = [['auto', 'Ikut waktu', 'jam'], ['pagi', 'Pagi', 'terbit'], ['tengah', 'Tengah hari', 'matahari'], ['petang', 'Petang', 'terbenam'], ['malam', 'Malam', 'bulan']];
 const DOA = [['Doa iftitah', ['if1', 'if2', 'if3', 'if4', 'if5', 'if6']], ['Duduk antara dua sujud', ['d1', 'd2', 'd3']], ['Doa qunut', ['q1', 'q2', 'q3', 'q4', 'q5', 'q6', 'q7a', 'q7b', 'q8', 'q9a', 'q9b', 'q10']], ['Selawat', ['s1', 's2', 's3', 's4', 's5', 's6']]];
@@ -17,8 +20,10 @@ export class PanelLobi {
   constructor(o) { Object.assign(this, o); this.bina(); this.dengar(); } // { lobi, kemajuan, solat, dataSolat, ingat, model, aksi: { mula, tukarModel, cahaya, tempat, bahasa, mutu } , keadaan() }
 
   bina() {
-    const plak = ([id, nama, i]) => el('button', { class: 'plak', 'data-buka': id }, el('span', { class: 'rupa', html: PLAK + IKON[i] }), el('span', { class: 'nama', teks: nama }));
-    $('lKiri').append(...KIRI.map(plak)); $('lKanan').append(...KANAN.map(plak));
+    const plak = ([id, nama, i]) => el('button', { class: 'plak', 'data-buka': id }, el('span', { class: 'rupa', html: IKON[i] }), el('span', { class: 'nama', teks: nama }));
+    for (const [id, isi] of [['lKiri', KIRI], ['lKanan', KANAN]]) { $(id).innerHTML = PANJI; $(id).append(...isi.map(plak)); }
+    $('lPusat').append(...PUSAT.map(([id, nama, i]) => el('button', { class: 'lAlat', 'data-buka': id }, el('span', { html: IKON[i], 'aria-hidden': 'true' }), el('span', { class: 'nama', teks: nama }))));
+    $('lGear').innerHTML = IKON.gear;
     $('lBawah').append(...BAWAH.map(([id, nama, i]) => el('button', { 'data-nav': id, 'aria-current': id === 'laman' ? 'page' : undefined }, el('span', { class: 'rupa', html: IKON[i] }), el('span', { class: 'nama', teks: nama }))));
     $('lCahayaPilih').append(...CAHAYA.map(([id, nama, i]) => el('button', { role: 'radio', 'data-cahaya': id }, el('span', { html: IKON[i], 'aria-hidden': 'true' }), el('span', { teks: nama }))));
     $('lTutup').innerHTML = IKON.tutup; for (const k of ['waktu', 'tasbih', 'notifikasi']) this[k].sambung(this);
@@ -29,7 +34,7 @@ export class PanelLobi {
       const b = e.target.closest('button'); if (!b) return; const { buka, nav } = b.dataset;
       if (buka === 'kiblat') this.aksi.kiblat(); else if (buka) this.buka(buka, b); if (nav === 'solat') this.aksi.mula(); else if (nav && nav !== 'laman') this.buka(nav, b); else if (nav) this.tutup();
     });
-    $('mulaBelajar').onclick = () => this.aksi.mula(); $('lProfil').onclick = e => this.buka('profil', e.currentTarget);
+    $('mulaBelajar').onclick = () => this.aksi.mula(); $('lProfil').onclick = e => this.buka('profil', e.currentTarget); $('lGear').onclick = e => this.buka('tetapan', e.currentTarget);
     $('lCahaya').onclick = () => this.cahaya($('lCahayaPilih').hidden);
     $('lCahayaPilih').onclick = e => { const c = e.target.closest('button')?.dataset.cahaya; if (c) { this.aksi.cahaya(c); this.cahaya(false); $('lCahaya').focus({ preventScroll: true }); } };
     $('lTutup').onclick = $('lTirai').onclick = () => this.tutup();
@@ -38,7 +43,7 @@ export class PanelLobi {
     this.pembaca.addEventListener('tutup', () => this.kini === 'quran' && this.isi());
     this.kemajuan.addEventListener('ubah', () => this.lukis()); Bahasa.apabila(() => this.lukis());
     let y0 = null; $('lHelai').addEventListener('touchstart', e => { y0 = e.target.closest('header') ? e.touches[0].clientY : null; }, { passive: true }); $('lHelai').addEventListener('touchend', e => { if (y0 !== null && e.changedTouches[0].clientY - y0 > 40) this.tutup(); y0 = null; }, { passive: true });
-    addEventListener('resize', () => this.ruang()); new ResizeObserver(() => this.ruang()).observe($('lobi'));
+    addEventListener('resize', () => this.ruang()); const saiz = new ResizeObserver(() => this.ruang()); saiz.observe($('lobi')); saiz.observe($('lPusat'));
   }
 
   papar(b) { $('lobi').hidden = !b; if (b) { document.body.classList.add('diLobi'); // dibuang oleh mula.js selepas kamera sampai ke avatar
@@ -48,7 +53,8 @@ export class PanelLobi {
   // kawasan babak yang tidak dilindungi UI, supaya avatar dan Kaabah sentiasa kelihatan
   ruang() {
     if ($('lobi').hidden) return; const m = $('lMula').getBoundingClientRect(), b = $('lBawah').getBoundingClientRect(), a = $('lAtas').getBoundingClientRect(), k = $('lKiri').getBoundingClientRect(), n = $('lKanan').getBoundingClientRect(), tegak = innerHeight > innerWidth;
-    this.lobi.ruang = tegak ? { atas: a.bottom, bawah: innerHeight - m.top + 6, kiri: 0, kanan: 0 } : { atas: Math.min(a.bottom, 30), bawah: innerHeight - Math.min(b.top, innerWidth < 900 ? b.top : m.top) + 6, kiri: k.right, kanan: innerWidth - n.left };
+const q = $('lPusat').getBoundingClientRect();
+    this.lobi.ruang = { kiri: k.right, kanan: innerWidth - n.left, pusat: q.left, pusatBawah: q.bottom, relBawah: k.bottom, ...(tegak ? { atas: a.bottom, bawah: innerHeight - m.top + 6 } : { atas: Math.min(a.bottom, 30), bawah: innerHeight - Math.min(b.top, innerWidth < 900 ? b.top : m.top) + 6 }) };
   }
 
   lukis() {

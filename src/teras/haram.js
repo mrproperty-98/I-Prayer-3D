@@ -7,6 +7,8 @@ import { muatGambar } from './muat.js';
 // mesti sama dengan alat/haram/tetap.py
 export const KIBLAT = new THREE.Vector3(0, 0, 40); // pusat Kaabah dilihat dari avatar di (0,0,0)
 const PUTAR = 28 * Math.PI / 180, GELANG = 61.12, TINGGI = 13.1;
+// empat penjuru Kaabah pada lantai dunia [x, z]
+export const PENJURU = [[5.84, -5.05], [-5.84, -5.05], [-6.02, 4.85], [6.02, 5.13]].map(([x, z]) => [KIBLAT.x + x * Math.cos(PUTAR) + z * Math.sin(PUTAR), KIBLAT.z - x * Math.sin(PUTAR) + z * Math.cos(PUTAR)]);
 const arah = (el, x, z) => { const e = el * Math.PI / 180, l = Math.hypot(x, z); return [x / l * Math.cos(e), Math.sin(e), z / l * Math.cos(e)]; };
 
 // warna dalam ruang linear. langit: cahaya sekeliling; mata: matahari; malam: lampu masjid
@@ -138,7 +140,7 @@ export class Haram {
   }
 
   buatSejadah() { // lengkung mihrab pada sejadah menghala ke Kaabah (+Z)
-    const g = new THREE.BoxGeometry(1.04, .013, 1.76), s = new THREE.MeshStandardMaterial({ map: this.t.sejadah, roughness: 1, metalness: 0 }), t = new THREE.MeshStandardMaterial({ color: 0x3a4d41, roughness: 1 });
+    const g = new THREE.BoxGeometry(1.04, .013, 1.76), s = new THREE.MeshStandardMaterial({ map: this.t.sejadah, roughness: 1, metalness: 0 }), t = new THREE.MeshStandardMaterial({ color: 0x23262f, roughness: 1 });
     const o = new THREE.Mesh(g, [t, t, s, t, t, t]); // muka atas BoxGeometry: u ke +X, v ke -Z
     o.rotation.y = Math.PI; o.position.set(0, -.0065, .5); return o;
   }

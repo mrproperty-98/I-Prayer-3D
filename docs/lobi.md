@@ -5,6 +5,14 @@ Avatar sentiasa di (0, 0, 0) menghadap +Z. Pusat Kaabah ialah `KIBLAT` = (0, 0, 
 
 Tempat avatar ialah di hadapan penjuru Hajar Aswad dan muka pintu, jadi tawaf nampak bergerak dari kiri ke kanan di hadapannya dan Hijr Ismail di sebelah kanan.
 
+## Tema: Premium Silver
+Warna rasmi ditetapkan sekali sahaja, di bahagian atas `gaya/lobi.css`: perak `#C4C7CE`, grafit `#252832`, obsidian `#17191E`, mutiara `#E6E3DC`, emas champagne `#B69A64`, kelabu `#858A95`. Permukaan gelap, tindakan dan pilihan aktif perak, emas untuk aksen kecil sahaja. Siang dan malam guna warna antara muka yang sama. Teks kecil guna `--halus`, kelabu yang lebih cerah supaya boleh dibaca. Kiswah Kaabah tidak diubah; sejadah ialah grafit, perak dan emas.
+
+## Susunan lobi
+- Atas: logo, profil dan tahap, tetapan, siang/malam. Di tengah: satu plat waktu solat, kiblat dan tasbih.
+- Kiri: Misi Harian, Ganjaran, Pencapaian. Kanan: Pakaian, Masjid, Tetapan. Setiap sisi ialah satu panji, bukan kad berasingan.
+- `Lobi.gubahan()` mengecilkan atau menganjak babak sehingga seluruh Kaabah bebas daripada plat dan panji. `ujian/uji_lobi.py` menyemaknya pada 11 saiz skrin.
+
 ## Jemaah
 Semua susunan ada di bahagian atas `src/teras/jemaah.js`. Dari Kaabah: tawaf (lelaki jejari hingga 19.9 m, wanita 21.5 m ke atas), orang solat sunat (24 hingga 27 m), orang duduk, kemudian kanak-kanak berlari paling belakang. Tiada sesiapa melintas di hadapan orang solat.
 - `SEMPADAN`: ruang lelaki dan wanita, dengan ruang kosong di tengah. Sisi bertukar apabila avatar wanita dipilih, supaya avatar sentiasa di sisi yang sama jantina.
