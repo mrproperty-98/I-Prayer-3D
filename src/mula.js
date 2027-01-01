@@ -16,6 +16,10 @@ import { PanelSolat } from './antara_muka/solat.js';
 import { Lobi } from './lobi/lobi.js';
 import { Kemajuan } from './lobi/kemajuan.js';
 import { PanelLobi } from './antara_muka/lobi.js';
+import { PanelWaktu } from './antara_muka/waktu.js';
+import { Waktu } from './ibadah/waktu.js';
+import { JejakSolat } from './ibadah/jejak.js';
+import { Azan } from './ibadah/azan.js';
 import { Pembaca } from './quran/pembaca.js';
 import { IKON } from './antara_muka/ikon.js';
 
@@ -33,12 +37,12 @@ async function mula() {
   Object.assign(dataSolat.bacaan, dataWirid.bacaan); dataSolat.kursi = dataWirid.kursi; const wirid = new Wirid(dataWirid, ingat, dataSolat.bacaan);
   const model = senaraiModel.model, masjid = new Masjid(pentas), haram = new Haram(pentas), tempat = new Tempat({ haram, masjid }), avatar = new Avatar(pentas.babak, data.posisi.map(p => p.klip));
   const pemain = new Pemain(avatar, data.posisi, data.urutan), kamera = new Kamera(pentas, avatar), jemaah = new Jemaah(pentas, haram), lobi = new Lobi({ pentas, avatar, pemain, kamera, jemaah }), kemajuan = new Kemajuan(ingat);
-  const peta = new Map(model.map(m => [m.id, m]));
+  const peta = new Map(model.map(m => [m.id, m])), waktu = new Waktu(ingat), jejakSolat = new JejakSolat(ingat), cahayaKini = () => ikutWaktu(new Date(), waktu.sehari()?.t);
 
   // suasana: 'auto' ikut jam telefon, atau pilihan tetap. Tetapan lama (siang/malam) masih difahami
   let cahaya = ingat.baca('cahaya') ?? { siang: 'tengah', malam: 'malam' }[ingat.baca('suasana')] ?? 'auto';
   const suasana = (mod, p) => { if (mod === 'siang') mod = 'tengah'; pentas.abai(2600); tempat.suasana(mod, p); panel.suasanaKini(tempat.siang ? 'siang' : 'malam'); panelLobi?.lukis(); };
-  const pilihCahaya = c => { cahaya = c; ingat.tulis('cahaya', c); suasana(c === 'auto' ? ikutWaktu() : c); };
+  const pilihCahaya = c => { cahaya = c; ingat.tulis('cahaya', c); suasana(c === 'auto' ? cahayaKini() : c); };
   let giliran = 0;
   const tukarModel = async (id, info = peta.get(id)) => {
     const g = ++giliran; panel.sibuk(true); pentas.abai(6000);
@@ -55,9 +59,13 @@ async function mula() {
   const panel = new Panel({ data, model, pemain, kamera, tukarModel, tukarSuasana: () => pilihCahaya(tempat.siang ? 'malam' : 'tengah'), ujiModel,
     tukarBahasa: b => Bahasa.pilih(b).then(() => ingat.tulis('bahasa', Bahasa.kini), () => panel.maklum('Aplikasi tidak dapat dimuatkan. Semak sambungan internet, kemudian muat semula halaman.')) });
 
-  const solat = new Solat({ data: dataSolat, pemain, kamera }), panelSolat = new PanelSolat({ solat, pemain, data: dataSolat, ingat, panel, wirid, aksi: { keLobi: () => keLobi() } });
+  const solat = new Solat({ data: dataSolat, pemain, kamera }); let bermula = null, ditanda = false, dahulu = 'sedia';
+  // jejak solat: hanya solat yang dibaca bersama sampai selesai, dan waktunya sama dengan waktu sebenar semasa ia bermula
+  solat.addEventListener('keadaan', () => { const s = solat.keadaan, p = solat.pilihan; if (s === 'jalan' && dahulu !== 'jeda') { bermula = waktu.kini()?.w ?? null; ditanda = false; } if (s === 'tamat' && dahulu !== 'tamat' && !p.wirid && p.ikut && p.waktu === bermula) { ditanda = true; jejakSolat.tanda(p.waktu); } dahulu = s; });
+  const panelSolat = new PanelSolat({ solat, pemain, data: dataSolat, ingat, panel, wirid, aksi: { keLobi: () => keLobi(), waktuKini: () => waktu.agak() ?? waktu.seterusnya()?.w ?? 'zuhur', ditanda: () => ditanda } });
 
-  const pembaca = new Pembaca({ ingat, imam: dataSolat.imam });
+  const pembaca = new Pembaca({ ingat, imam: dataSolat.imam }), azan = new Azan({ ingat, waktu, sibuk: () => ['jalan', 'jeda'].includes(solat.keadaan) });
+  const panelWaktu = new PanelWaktu({ waktu, jejak: jejakSolat, azan, jantina: () => (panel.kiniModel?.jantina === 'wanita' ? 'wanita' : 'lelaki'), aksi: { senyap: () => { pembaca.bacaan.henti(); panelLobi?.hentiDoa(); }, solat: w => bukaSolat(w) } });
 
   // ---------- lobi ----------
   let panelLobi = null, pilihTempat = ingat.baca('tempat', 'haram') === 'dewan' ? 'dewan' : 'haram';
@@ -77,12 +85,14 @@ async function mula() {
     if (pilihTempat !== 'haram') { jemaah.papar(false); await tukarTempat(pilihTempat); }
     panelSolat.mod('solat'); panelSolat.mulaWirid('doa'); panel.ruang(); document.body.classList.remove('diLobi');
   };
+  // dari kad masuk waktu: terus ke Solat penuh dengan waktu itu dipilih. Pengguna masih menekan Mula sendiri
+  const bukaSolat = async w => { pembaca.tutup(); if (lobi.aktif) await mulaBelajar(); panelSolat.mod('solat'); panelSolat.o.waktu = w; panelSolat.lukis(); panel.ruang(); };
   const keLobi = async () => {
     if (lobi.aktif || lobi.gerak) return; pentas.abai(3500); if (solat.keadaan !== 'sedia') solat.tamat(); panelSolat.mod('posisi'); panel.tutup(); panel.penerangan(false); pemain.berturut = pemain.ulang = false;
     if (tempat.kini !== 'haram') { await tukarTempat('haram'); lobi.masuk({ segera: true }); } else lobi.masuk(); panelLobi.papar(true);
   };
   const kembali = document.getElementById('kembali'); kembali.innerHTML = IKON.undur + '<span>iPrayer<b>3D</b></span>'; kembali.onclick = keLobi;
-  panelLobi = new PanelLobi({ pembaca, lobi, kemajuan, solat, dataSolat, ingat, model, wirid, minitWirid: () => panelSolat.minitWirid(), keadaan: () => ({ mod: tempat.mod, cahaya, tempat: pilihTempat, model: panel.kiniModel?.id, jantina: panel.kiniModel?.jantina === 'wanita' ? 'wanita' : 'lelaki', mutu: ingat.baca('ringan') ? 'ringan' : 'auto' }),
+  panelLobi = new PanelLobi({ pembaca, waktu: panelWaktu, lobi, kemajuan, solat, dataSolat, ingat, model, wirid, minitWirid: () => panelSolat.minitWirid(), keadaan: () => ({ mod: tempat.mod, cahaya, tempat: pilihTempat, model: panel.kiniModel?.id, jantina: panel.kiniModel?.jantina === 'wanita' ? 'wanita' : 'lelaki', mutu: ingat.baca('ringan') ? 'ringan' : 'auto' }),
     aksi: { mula: mulaBelajar, mulaWirid, bacaQuran: (h, x) => pembaca.bukaDi(h, x), tukarModel, cahaya: pilihCahaya, bahasa: panel.tukarBahasa, tempat: t => { pilihTempat = t; ingat.tulis('tempat', t); }, mutu: v => { const r = v === 'ringan'; ingat.tulis('ringan', r ? '1' : ''); ingat.tulis('mutu2', r ? 3 : 0); pentas.siling = r ? 3 : 0; pentas.tukarMutu(r ? Math.max(3, pentas.mutu) : pentas.mutuAsal); } } });
   // jejak belajar: hanya apa yang benar-benar dibuat di mod belajar
   pemain.addEventListener('keadaan', () => { if (pemain.tamat && !pemain.modSolat && !lobi.aktif && pemain.kini) kemajuan.tontonPosisi(pemain.kini.id); });
@@ -94,7 +104,7 @@ async function mula() {
   const maju = { a: 0, b: 0 }, lapor = () => panel.kemajuan(maju.a * 0.25 + maju.b * 0.7, maju.b > 0.5 ? 'Memuatkan avatar' : 'Memuatkan Masjidil Haram');
   const pilihan = peta.get(ingat.baca('model')) ?? model.find(m => m.lalai) ?? model[0], terus = location.hash === '#belajar'; // pautan terus ke mod belajar
   const [m] = await Promise.all([avatar.muat(pilihan, n => { maju.b = n; lapor(); }), haram.muat('aset/haram/', n => { maju.a = n; lapor(); })]); haram.depan = terus ? 1 : 0;
-  tempat.mod = cahaya === 'auto' ? ikutWaktu() : cahaya; await tempat.pilih(terus ? pilihTempat : 'haram'); suasana(tempat.mod, { segera: true });
+  tempat.mod = cahaya === 'auto' ? cahayaKini() : cahaya; await tempat.pilih(terus ? pilihTempat : 'haram'); suasana(tempat.mod, { segera: true });
   await Bahasa.pilih(Bahasa.kini); // terapkan pada butang yang baru dibina
   await avatar.pakai(m);
   if (terus) { pemain.pergi(data.urutan[0], { segera: true }); panel.modelKini(m); panel.ruang(); kamera.ke({ ...pemain.kini.kamera, segera: true }); } else { lobi.masuk({ segera: true }); panel.modelKini(m); panelLobi.papar(true); }
@@ -115,7 +125,7 @@ async function mula() {
     solat.kemaskini(dt); avatar.kemaskini(pemain.kemaskini(dt), masa);
     haram.sasarDepan = lobi.aktif ? 0 : 1; tempat.kemaskini(dt, pentas.mutu); tempat.ikut(avatar.titik('Hips'));
     if (!lobi.kemaskini(dt)) kamera.kemaskini(dt);
-    jemaah.kemaskini(dt, pentas.mutu);
+    jemaah.cermin = panel.kiniModel?.jantina === 'wanita' ? -1 : 1; jemaah.kemaskini(dt, pentas.mutu);
     if (n++ % 6 === 0) panel.bingkai(); // panel tidak perlu dilukis semula setiap bingkai
     pentas.lukis();
     if (meter && n % 30 === 0) { const q = pentas.rentak; meter.textContent = `${q.fps} bingkai/s · skrin ${q.hz} Hz ÷${q.langkau} · lewat ${Math.round((q.nisbahLewat || 0) * 100)}% · CPU ${(performance.now() - t0).toFixed(1)} ms · mutu ${pentas.mutu} · ${Math.round(pentas.lebar * pentas.nisbah)}×${Math.round(pentas.tinggi * pentas.nisbah)}`; }
@@ -129,12 +139,12 @@ async function mula() {
   const muatJemaah = () => jemaah.muat().then(() => pentas.abai(1500)).catch(e => console.warn('Jemaah latar tidak dimuat:', e.message));
   if (terus) lobi.addEventListener('masuk', muatJemaah, { once: true }); else muatJemaah();
   // suasana automatik disemak setiap minit
-  setInterval(() => { if (cahaya === 'auto' && !document.hidden && ikutWaktu() !== tempat.mod) suasana(ikutWaktu()); }, 60000);
+  const semakCahaya = () => { if (cahaya === 'auto' && !document.hidden && cahayaKini() !== tempat.mod) suasana(cahayaKini()); }; setInterval(semakCahaya, 60000); waktu.addEventListener('ubah', semakCahaya); waktu.muat();
   // ambil avatar satu lagi ke cache pelayar semasa lapang, supaya tukar avatar lebih cepat
   if (!navigator.connection?.saveData) setTimeout(() => { for (const x of model) if (x.id !== m.info.id) fetch(x.url, { priority: 'low' }).then(r => r.arrayBuffer()).catch(() => {}); }, 6000);
 
   // untuk ujian automatik dan pembangunan
-  window.iprayer3d = { Bahasa, pembaca, pentas, masjid, haram, tempat, jemaah, lobi, kemajuan, wirid, panelSolat, mulaWirid, panelLobi, mulaBelajar, keLobi, avatar, pemain, kamera, panel, solat, panelSolat, suasana, tukarModel, bingkai, henti() { berjalan = false; }, siap: true };
+  window.iprayer3d = { Bahasa, pembaca, pentas, masjid, haram, tempat, jemaah, lobi, kemajuan, wirid, panelSolat, waktu, jejakSolat, azan, panelWaktu, bukaSolat, mulaWirid, panelLobi, mulaBelajar, keLobi, avatar, pemain, kamera, panel, solat, panelSolat, suasana, tukarModel, bingkai, henti() { berjalan = false; }, siap: true };
 }
 
 mula().catch(e => { console.error(e); gagal('Aplikasi tidak dapat dimuatkan. Semak sambungan internet, kemudian muat semula halaman.'); });

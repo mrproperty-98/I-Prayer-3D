@@ -3,6 +3,47 @@ Guna: python3 alat/bahasa/kamus.py [kamus_i_prayer.json]   (fail pilihan: maksud
 import re,json,os,sys
 H=os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 T={
+# ---------- waktu solat, jejak, qada, azan ----------
+'Azan':['Adhan', '宣礼', 'பாங்கு', 'الأذان'],
+'Azan berbunyi semasa iPrayer 3D terbuka sahaja. Kalau app ditutup atau skrin terkunci, ia tak berbunyi. App tak akan mengganggu semasa anda solat atau berwirid.':['The adhan only sounds while iPrayer 3D is open. It will not sound if the app is closed or the screen is locked. The app will not interrupt you during prayer or wirid.', '宣礼声只在 iPrayer 3D 打开时响起。关闭应用或锁屏后不会响。礼拜或念记主词时，应用不会打扰您。', 'iPrayer 3D திறந்திருக்கும்போது மட்டுமே பாங்கு ஒலிக்கும். செயலி மூடப்பட்டாலோ திரை பூட்டப்பட்டாலோ ஒலிக்காது. நீங்கள் தொழும்போதோ திக்ர் செய்யும்போதோ செயலி இடையூறு செய்யாது.', 'يُسمع الأذان ما دام iPrayer 3D مفتوحًا فقط. لن يُسمع إذا أُغلق التطبيق أو قُفلت الشاشة. ولن يقاطعك التطبيق أثناء الصلاة أو الأذكار.'],
+'Buang semua':['Clear all', '全部清除', 'அனைத்தையும் நீக்கு', 'مسح الكل'],
+'Ditanda dalam jejak solat hari ini.':['Marked in today’s prayer tracker.', '已记入今天的礼拜记录。', 'இன்றைய தொழுகைப் பதிவில் குறிக்கப்பட்டது.', 'سُجّلت في متابعة صلوات اليوم.'],
+'Muharam':['Muharram', '穆哈兰姆月', 'முஹர்ரம்', 'محرم'],
+'Safar':['Safar', '色法尔月', 'ஸபர்', 'صفر'],
+'Rabiulawal':['Rabi al-Awwal', '赖比尔·敖外鲁月', 'ரபீஉல் அவ்வல்', 'ربيع الأول'],
+'Rabiulakhir':['Rabi al-Thani', '赖比尔·阿色尼月', 'ரபீஉல் ஆகிர்', 'ربيع الآخر'],
+'Jamadilawal':['Jumada al-Ula', '主马达·敖外鲁月', 'ஜமாதுல் அவ்வல்', 'جمادى الأولى'],
+'Jamadilakhir':['Jumada al-Akhirah', '主马达·阿色尼月', 'ஜமாதுல் ஆகிர்', 'جمادى الآخرة'],
+'Rejab':['Rajab', '赖哲卜月', 'ரஜப்', 'رجب'],
+'Syaaban':['Shaban', '舍尔邦月', 'ஷஅபான்', 'شعبان'],
+'Ramadan':['Ramadan', '斋月', 'ரமலான்', 'رمضان'],
+'Syawal':['Shawwal', '闪瓦鲁月', 'ஷவ்வால்', 'شوال'],
+'Zulkaedah':['Dhul Qadah', '都尔喀尔德月', 'துல் கஅதா', 'ذو القعدة'],
+'Zulhijah':['Dhul Hijjah', '都尔黑哲月', 'துல் ஹஜ்', 'ذو الحجة'],
+'Qada':['Make-up', '补礼', 'களா', 'القضاء'],
+'Waktu solat':['Prayer times','礼拜时间','தொழுகை நேரங்கள்','أوقات الصلاة'],
+'Solat yang anda baca bersama avatar sampai selesai ditanda sendiri, kalau waktunya sama dengan waktu sekarang.':['A prayer you recite along with the avatar to the end is marked automatically, if it matches the current prayer time.', '跟随虚拟人物诵读并完成的礼拜，如果与当前礼拜时间相符，会自动标记。', 'அவதாரத்துடன் ஓதி முடித்த தொழுகை, தற்போதைய தொழுகை நேரத்துடன் பொருந்தினால் தானாகவே குறிக்கப்படும்.', 'الصلاة التي تقرؤها مع الشخصية حتى نهايتها تُسجَّل تلقائيًا إذا وافقت وقت الصلاة الحالي.'],
+'Syafii':['Shafii', '沙斐仪', 'ஷாஃபி', 'الشافعي'],
+'Tetapkan':['Set', '设置', 'அமை', 'ضبط'],
+'Tetapkan tempat anda':['Set your location', '设置您的位置', 'உங்கள் இடத்தை அமைக்கவும்', 'حدد موقعك'],
+'Tetapkan tempat anda dahulu supaya app tahu waktu solat.':['Set your location first so the app knows the prayer times.', '请先设置您的位置，应用才能知道礼拜时间。', 'தொழுகை நேரங்களைச் செயலி அறிய முதலில் உங்கள் இடத்தை அமைக்கவும்.', 'حدد موقعك أولًا ليعرف التطبيق أوقات الصلاة.'],
+'Waktu seterusnya, esok':['Next prayer, tomorrow', '下一番礼拜，明天', 'அடுத்த தொழுகை, நாளை', 'الصلاة التالية، غدًا'],
+'Waktu solat tak dapat dikira untuk tempat ini.':['Prayer times cannot be calculated for this location.', '无法计算此地点的礼拜时间。', 'இந்த இடத்திற்கான தொழுகை நேரங்களைக் கணக்கிட முடியவில்லை.', 'تعذّر حساب أوقات الصلاة لهذا المكان.'],
+'{j} jam lagi':['in {j} hr', '还有 {j} 小时', 'இன்னும் {j} மணி', 'بعد {j} ساعة'],
+'{j} jam {m} minit lagi':['in {j} hr {m} min', '还有 {j} 小时 {m} 分钟', 'இன்னும் {j} மணி {m} நிமி', 'بعد {j} ساعة و{m} دقيقة'],
+'{m} minit lagi':['in {m} min', '还有 {m} 分钟', 'இன்னும் {m} நிமிடம்', 'بعد {m} دقيقة'],
+'{n} daripada 5 waktu ditanda hari ini':['{n} of 5 prayers marked today', '今天已标记 {n}/5 番礼拜', 'இன்று 5 தொழுகைகளில் {n} குறிக்கப்பட்டது', 'سُجّلت {n} من 5 صلوات اليوم'],
+'{w}, {h} ditanda dah qada.':['{w}, {h} marked as made up.', '{w}，{h} 已标记为补礼。', '{w}, {h} களா செய்ததாகக் குறிக்கப்பட்டது.', '{w}، {h}: سُجّل قضاؤها.'],
+'{w}: dah solat':['{w}: prayed', '{w}：已礼拜', '{w}: தொழுதாயிற்று', '{w}: صُلّيت'],
+'Lokasi dibundarkan kepada kira-kira 1 km dan dihantar ke waktusolat.app untuk mencari zon sahaja. Pilihan anda disimpan dalam telefon ini.':['Your location is rounded to about 1 km and sent to waktusolat.app only to find your zone. Your choice is saved on this phone.', '您的位置会取约 1 公里的近似值，并发送至 waktusolat.app，仅用于查找区域。您的选择保存在此手机中。', 'உங்கள் இடம் சுமார் 1 கி.மீ. அளவுக்குத் தோராயமாக்கப்பட்டு, மண்டலத்தைக் கண்டறிய மட்டும் waktusolat.app-க்கு அனுப்பப்படும். உங்கள் தேர்வு இந்தத் தொலைபேசியில் சேமிக்கப்படும்.', 'يُقرَّب موقعك إلى نحو كيلومتر واحد ويُرسل إلى waktusolat.app لمعرفة المنطقة فقط. ويُحفظ اختيارك في هذا الهاتف.'],
+'Dikira dalam telefon dengan kaedah {k}. Bandingkan dengan masjid tempat anda.':['Calculated on your phone with the {k} method. Compare with your local mosque.', '在手机中按 {k} 方法计算。请与当地清真寺核对。', '{k} முறையில் தொலைபேசியிலேயே கணக்கிடப்பட்டது. உங்கள் பள்ளிவாசலுடன் ஒப்பிட்டுப் பாருங்கள்.', 'حُسبت في هاتفك بطريقة {k}. قارنها بمسجد منطقتك.'],
+'Bunyikan azan bila masuk waktu':['Sound the adhan at prayer time', '礼拜时间到时播放宣礼', 'தொழுகை நேரத்தில் பாங்கு ஒலிக்கட்டும்', 'تشغيل الأذان عند دخول الوقت'],
+'Dua takbir pertama sahaja.':['The first two takbirs only.', '仅播放开头两次大赞词。', 'முதல் இரண்டு தக்பீர்கள் மட்டும்.', 'التكبيرتان الأوليان فقط.'],
+'Pilih azan':['Choose an adhan', '选择宣礼', 'பாங்கைத் தேர்ந்தெடு', 'اختر الأذان'],
+'Kredit rakaman':['Recording credits', '录音来源', 'ஒலிப்பதிவு நன்றி', 'مصادر التسجيلات'],
+'dipotong dan diratakan bunyinya':['trimmed, volume levelled', '已剪辑并平衡音量', 'வெட்டி ஒலி சமப்படுத்தப்பட்டது', 'قُصّ وسُوّي مستوى الصوت'],
+'Telah masuk waktu {w}':['It is time for {w}', '{w}时间到了', '{w} நேரம் வந்துவிட்டது', 'دخل وقت {w}'],
+'Dan {n} lagi.':['And {n} more.', '还有 {n} 番。', 'மேலும் {n}.', 'و{n} أخرى.'],
 # ---------- al-Quran ----------
 'Memuatkan mushaf':['Loading the mushaf','正在加载古兰经','முஸ்ஹஃப் ஏற்றப்படுகிறது','جارٍ تحميل المصحف'],'Halaman tidak dapat dimuatkan. Semak sambungan internet.':['The page could not be loaded. Check your internet connection.','无法加载页面。请检查网络连接。','பக்கத்தை ஏற்ற முடியவில்லை. இணைய இணைப்பைச் சரிபார்க்கவும்.','تعذّر تحميل الصفحة. تحقق من اتصال الإنترنت.'],
 'Halaman {n}':['Page {n}','第 {n} 页','பக்கம் {n}','صفحة {n}'],'Juzuk {n}':['Juz {n}','第 {n} 卷','ஜுஸ் {n}','الجزء {n}'],'{n} ayat':['{n} verses','{n} 节','{n} வசனங்கள்','{n} آية'],'Ayat {n}':['Verse {n}','第 {n} 节','வசனம் {n}','الآية {n}'],
@@ -160,6 +201,7 @@ if __name__=='__main__':
     perlu=[n for n,_ in S['waktu'].values()]+[v[2] for k,v in S['bacaan'].items() if v[2] and not k.startswith('niat_')]+[v[2] for k,v in S['bacaan'].items() if k.startswith('niat_ar')]
     N=baca('wirid.json');W_=['Wirid dan doa','Mula wirid dan doa','Istighfar, wirid, al-Fatihah, ayat Kursi, kemudian doa.','Susunan doa','Susunan anda','Pembuka doa','Penutup doa','Pembuka','Penutup','Doa','Angkat kedua-dua tangan.','Tutup doa dengan selawat dan puji Allah.','Alhamdulillah, selesai','Semoga Allah terima ibadah dan doa anda.']
     W_+=['Surah rakaat 1','Surah rakaat 2','Ubah susunan','Susun automatik','Susun sendiri','Guna anak panah untuk ubah turutan.','Pembuka, Allahumma, doa lain dan Rabbi, Rabbana, kemudian penutup.','Simpan susunan ini','Contoh: Doa Subuh saya','Simpan','Padam susunan ini','Susunan yang anda simpan.','Belum disimpan. Buka Ubah susunan untuk simpan.','Dipadam. Tekan Simpan kalau nak kembalikan.','Doa lain dan Rabbi','Doa anda sendiri','Doa sendiri','Padam doa ini','Doa dipadam. Teksnya masih dalam borang kalau nak tambah semula.','Tulis doa sendiri','Tajuk','Contoh: Doa untuk mak','Tulisan Arab','(kalau ada)','Tambah doa','Tulis doa dulu, dalam ruang Doa atau Tulisan Arab.','Boleh dalam bahasa Melayu atau apa-apa bahasa. App kesan sendiri tempatnya: doa yang bermula dengan “Allahumma” atau “Ya Allah” masuk bahagian pertama, “Rabbana” masuk bahagian akhir. Doa ini tiada suara.']
+    W_+=['Ahmedabad, India', 'Azan ringkas', 'Azan tak dapat dimainkan. Semak internet.', 'Beritahu tempat anda supaya waktu solat dapat dipaparkan.', 'Bosnia', 'Bulan sebelum', 'Bulan selepas', 'Dah solat', 'Dengar azan penuh', 'Dhuha', 'Guna lokasi telefon', 'Hajat', 'Hanafi', 'Istikharah', 'Jejak', 'Kiraan app sementara, boleh beza 1 hingga 5 minit daripada JAKIM.', 'Kuala Lumpur, Malaysia', 'Lokasi tak dapat dicari. Pilih zon di bawah.', 'Lokasi tak dibenarkan. Pilih zon di bawah, atau benarkan lokasi dalam tetapan telefon.', 'Madinah', 'Masjid Nabawi, Madinah', 'Masjid al-Aqsa, Palestin', 'Masjidil Haram, Makkah', 'Mencari lokasi', 'Pilih zon', 'Qatar', 'Rawatib', 'Sekejap lagi', 'Solat tasbih', 'Syuruk', 'Tahajud', 'Tahiyatul masjid', 'Tanda semua', 'Tarawih', 'Taubat', 'Tukar tempat', 'Waktu Asar', 'Waktu seterusnya', 'Waktu solat', 'Witir', 'Atau pilih zon JAKIM (Malaysia)', 'Waktu solat: JAKIM, melalui', 'Hari ini', 'Solat bulan ini', 'Hari lengkap', 'Uzur', 'Hari uzur tak dikira tertinggal.', 'Tertinggal', 'Solat yang perlu diqada', 'Tiada. Kalau ada yang terlepas, tekan Tertinggal pada harinya.', 'Dah qada', 'Solat sebelum memeluk Islam tak perlu diqada.', 'Solat sunat', 'Pilih solat sunat', 'Pilih solat sunat yang anda nak jaga. Ia tak dikira dalam 5 solat fardu.']
     W_+=['Surah '+n for n,_ in S['surah'].values()]
     rujuk=lambda x:re.match(r'^[A-Z][\w-]*(?: [A-Z]\w*)? \d+:\d+(-\d+)?$',x)  # nama surah dan nombor ayat dikekalkan
     perlu+=[x for x in W_+[y for w in N['wirid'] for y in(w[0],w[1],w[3])]+[y for d in N['doa'] for y in(d['tajuk'],d['sumber'],d['kumpulan'])]+[y for s in N['susunan'] for y in(s['nama'],s['info'])]+[s[0] for s in N['pembuka']+N['penutup']]+[v[2] for v in N['bacaan'].values()] if x and not rujuk(x)]

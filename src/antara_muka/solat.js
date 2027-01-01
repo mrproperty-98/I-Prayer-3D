@@ -8,9 +8,8 @@ const el = (tag, s = {}, ...a) => { const e = document.createElement(tag); for (
 
 export class PanelSolat {
   constructor({ solat, pemain, data, ingat, panel, wirid, aksi }) {
-    Object.assign(this, { solat, pemain, data, ingat, panel, wirid, aksi }); // aksi: { keLobi }
-    const j = new Date().getHours() + new Date().getMinutes() / 60;
-    this.o = { waktu: j < 11 ? 'subuh' : j < 16.4 ? 'zuhur' : j < 19.2 ? 'asar' : j < 20.4 ? 'maghrib' : 'isyak', penuh: ingat.baca('penuh', '0') === '1', ikut: ingat.baca('ikut', '1') === '1', imam: data.imam[ingat.baca('imam', 's')] ? ingat.baca('imam', 's') : 's', jantina: 'lelaki' };
+    Object.assign(this, { solat, pemain, data, ingat, panel, wirid, aksi }); // aksi: { keLobi, waktuKini(), ditanda() }
+    this.o = { waktu: aksi.waktuKini(), penuh: ingat.baca('penuh', '0') === '1', ikut: ingat.baca('ikut', '1') === '1', imam: data.imam[ingat.baca('imam', 's')] ? ingat.baca('imam', 's') : 's', jantina: 'lelaki' };
     for (const [r, l] of [[1, 'k'], [2, 'i']]) this.o['surah' + r] = data.surah[ingat.baca('surah' + r)] ? ingat.baca('surah' + r) : l;
     this.bina(); this.dengar(); this.lukis();
   }
@@ -32,7 +31,7 @@ export class PanelSolat {
 
   dengar() {
     $('mod').onclick = e => { const m = e.target.closest('button')?.dataset.mod; if (m) this.mod(m); };
-    $('solatPilih').onclick = e => { const b = e.target.closest('.seg button'); if (!b) return; const k = b.parentNode.dataset.k; this.o[k] = k === 'waktu' ? b.dataset.v : b.dataset.v === '1'; if (k !== 'waktu') this.ingat.tulis(k, b.dataset.v); this.lukis(); };
+    $('solatPilih').onclick = e => { const b = e.target.closest('.seg button'); if (!b) return; const k = b.parentNode.dataset.k; this.o[k] = k === 'waktu' ? b.dataset.v : b.dataset.v === '1'; if (k === 'waktu') this.dipilih = true; else this.ingat.tulis(k, b.dataset.v); this.lukis(); };
     $('imam').onchange = e => { this.o.imam = e.target.value; this.ingat.tulis('imam', e.target.value); };
     $('surahPilih').onchange = e => { this.o[e.target.id] = e.target.value; this.ingat.tulis(e.target.id, e.target.value); this.lukis(); };
     $('sMula').onclick = () => { const s = this.solat.keadaan; if (s === 'jalan') this.solat.jeda(); else if (s === 'jeda') this.solat.sambung(); else if (s === 'tamat') this.diWirid ? this.aksi.keLobi() : this.mulaWirid('salam'); else this.mula(); };
@@ -59,7 +58,7 @@ export class PanelSolat {
     this.solat.mula({ ...this.o, ...tambah, bahasa: Bahasa.kini });
   }
 
-  mod(m) { if (m !== 'solat' && this.solat.keadaan !== 'sedia') { this.solat.tamat(); this.pemain.pergi('berdiri', { t: 1, main: false }); } document.body.classList.toggle('modSolat', m === 'solat'); for (const b of $('mod').children) b.setAttribute('aria-selected', b.dataset.mod === m); if (m === 'solat') { this.panel.penerangan(false); this.pemain.berturut = this.pemain.ulang = false; this.pemain.henti(); this.panel.keadaan(); } this.lukis(); }
+  mod(m) { if (m !== 'solat' && this.solat.keadaan !== 'sedia') { this.solat.tamat(); this.pemain.pergi('berdiri', { t: 1, main: false }); } document.body.classList.toggle('modSolat', m === 'solat'); for (const b of $('mod').children) b.setAttribute('aria-selected', b.dataset.mod === m); if (m === 'solat') { if (!this.dipilih && this.solat.keadaan === 'sedia') this.o.waktu = this.aksi.waktuKini(); this.panel.penerangan(false); this.pemain.berturut = this.pemain.ulang = false; this.pemain.henti(); this.panel.keadaan(); } this.lukis(); }
 
   minitWirid() { return this.solat.minit({ ...this.o, wirid: this.wirid.urutan() }); }
 
@@ -82,7 +81,7 @@ export class PanelSolat {
     $('imam').value = this.o.imam; $('surahPilih').hidden = !this.o.penuh; for (const r of ['surah1', 'surah2']) { for (const o of $(r).options) o.textContent = t('Surah ' + this.data.surah[o.value][0]).replace(/^(Surah|ஸூரா|سورة) /, ''); $(r).value = this.o[r]; }
     $('solatPilih').hidden = jalan || tamat; $('solatJalan').hidden = !jalan; $('sTamat').hidden = !jalan && !tamat; $('sTamat').textContent = t(tamat ? 'Ulang' : 'Tamat'); $('sTamat').dataset.siap = '';
     $('sMula').innerHTML = s === 'jalan' ? IKON.henti + t('Jeda') : s === 'jeda' ? IKON.main + t('Sambung') : tamat ? (w ? IKON.rumah + t('Kembali ke lobi') : IKON.doa + t('Wirid dan doa')) : IKON.main + t('Mula solat {w}', { w: n[0] });
-    $('sNota').hidden = jalan; $('sNota').textContent = tamat ? (w ? `${t('Alhamdulillah, selesai')}. ${t('Semoga Allah terima ibadah dan doa anda.')}` : `${t('Solat {w} selesai.', { w: n[0] })} ${t('Teruskan dengan {s}, kira-kira {m} minit.', { s: t(this.wirid.nama), m: this.minitWirid() })}`) : [t('{r} rakaat, kira-kira {m} minit.', { r: n[1], m: this.solat.minit({ ...this.o, bahasa: Bahasa.kini }) }), t(!this.o.penuh ? 'Bacaan wajib dan sunat yang pendek.' : this.o.waktu === 'subuh' ? 'Dengan iftitah, surah, qunut dan selawat penuh.' : 'Dengan iftitah, surah dan selawat penuh.'), ...(this.data.dalam_semakan || []).map(x => t('Gerakan {x} masih dalam semakan.', { x }))].join(' ');
+    $('sNota').hidden = jalan; $('sNota').textContent = tamat ? (w ? `${t('Alhamdulillah, selesai')}. ${t('Semoga Allah terima ibadah dan doa anda.')}` : `${t('Solat {w} selesai.', { w: n[0] })} ${this.aksi.ditanda() ? t('Ditanda dalam jejak solat hari ini.') + ' ' : ''}${t('Teruskan dengan {s}, kira-kira {m} minit.', { s: t(this.wirid.nama), m: this.minitWirid() })}`) : [t('{r} rakaat, kira-kira {m} minit.', { r: n[1], m: this.solat.minit({ ...this.o, bahasa: Bahasa.kini }) }), t(!this.o.penuh ? 'Bacaan wajib dan sunat yang pendek.' : this.o.waktu === 'subuh' ? 'Dengan iftitah, surah, qunut dan selawat penuh.' : 'Dengan iftitah, surah dan selawat penuh.'), ...(this.data.dalam_semakan || []).map(x => t('Gerakan {x} masih dalam semakan.', { x }))].join(' ');
     if (!jalan) { this.kunci?.release?.(); this.kunci = this.barisKini = null; for (const x of ['sLangkah', 'sArab', 'sRumi', 'sMaksud']) $(x).textContent = ''; }
     this.panel.ruang();
   }

@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="gaya/utama.css">
 <link rel="stylesheet" href="gaya/lobi.css">
 <link rel="stylesheet" href="gaya/quran.css">
+<link rel="stylesheet" href="gaya/waktu.css">
 <script type="importmap">{"imports":{"three":"./pustaka/three/three.module.min.js","three/addons/":"./pustaka/three/addons/"}}</script>
 <script type="module" src="src/mula.js"></script>
 </head>
@@ -69,6 +70,7 @@
 <div id="lobi" data-arah hidden>
   <header id="lAtas">
     <h1 class="jenama">iPrayer<b>3D</b></h1>
+    <button id="lWaktu" data-buka="waktu" data-siap></button>
     <button id="lProfil" aria-label="Profil" data-siap><span id="lGelang"><b></b></span><span class="lSiapa"><b id="lNama"></b><small id="lTahap"></small></span></button>
     <button id="lCahaya" aria-label="Suasana" aria-expanded="false" aria-controls="lCahayaPilih"></button>
     <div id="lCahayaPilih" role="radiogroup" aria-label="Suasana" hidden></div>
@@ -84,6 +86,7 @@
   </section>
 </div>
 <div id="tabir" hidden></div>
+<div id="wKad" data-arah data-siap hidden></div>
 
 <div id="muat" role="status"><div><p class="jenama">iPrayer<b>3D</b></p><div class="bar"><i></i></div><p id="muatTeks">Memuatkan Masjidil Haram</p></div></div>
 <div id="makluman" class="kaca" data-arah role="alert" hidden></div>
