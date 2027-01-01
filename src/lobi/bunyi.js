@@ -2,7 +2,7 @@
 // Tiada apa-apa dimuat sebelum sentuhan pertama pengguna (pelayar memang menyekat bunyi sebelum itu), atau semasa disenyapkan.
 import { muatJSON } from '../teras/muat.js';
 
-export const LALAI = { utama: 100, muzik: 25, alam: 100, burung: 30, langkah: 15, budak: 10, angin: 20, mainMuzik: true, mainAlam: true, senyap: false };
+export const LALAI = { utama: 100, muzik: 42, alam: 100, burung: 16, langkah: 7, budak: 9, angin: 36, mainMuzik: true, mainAlam: true, senyap: false };
 const ALAM = ['burung', 'langkah', 'budak', 'angin'], SEMUA = ['muzik', ...ALAM], antara = (a, b) => a + Math.random() * (b - a), pilih = s => s[Math.floor(Math.random() * s.length)];
 // pengganda bagi setiap mod aplikasi. Tetapan pengguna tidak disentuh, jadi kembali ke lobi memulangkan aras asal
 export const MOD = {
@@ -14,7 +14,7 @@ export const MOD = {
 };
 // malam: burung tidur, kanak-kanak dan orang lalu lebih jarang
 const WAKTU = { pagi: { burung: 1, budak: .9, langkah: 1 }, tengah: { burung: 1, budak: 1, langkah: 1 }, petang: { burung: .7, budak: 1, langkah: 1 }, malam: { burung: 0, budak: .55, langkah: .8 } };
-const SELA = { burung: { pagi: [3, 9], tengah: [4, 12], petang: [8, 18], malam: [60, 90] }, langkah: [5, 13], budak: { malam: [35, 70], lain: [13, 30] } };
+const SELA = { burung: { pagi: [6, 15], tengah: [8, 18], petang: [12, 26], malam: [60, 90] }, langkah: [9, 20], budak: { malam: [35, 70], lain: [13, 30] } };
 
 export class Bunyi extends EventTarget {
   constructor({ ingat, mod, suasana }) { // mod: () => kunci MOD; suasana: () => pagi, tengah, petang atau malam
@@ -73,16 +73,17 @@ export class Bunyi extends EventTarget {
   }
   hentiGelung(k) { for (const n of k ? [k] : ['muzik', 'angin']) { const m = this.sumber[n]; if (!m) continue; this.sumber[n] = null; if (n === 'muzik') this.sambung = Math.max(0, this.ac.currentTime - m.mula) % m.s.buffer.duration; m.s.onended = null; m.s.stop(); m.s.disconnect(); } }
 
-  burung(o = {}) { // siulan dekat sesekali, kicauan, dan dekut merpati dari jauh
-    const { b, d } = this.fail.burung, r = Math.random(), jenis = o.jenis || (r < .22 ? 'siul' : r < .74 ? 'kicau' : 'dekut'), S = d.filter(x => x[0] === jenis && x !== this.akhir), [, mula, panjang] = this.akhir = pilih(S), jauh = o.jauh ?? Math.random(), { masuk } = this.tempat(this.nod.burung, o.pan ?? antara(-.85, .85), 9000 - jauh * 5800);
+  burung(o = {}) { // siulan, kicauan dan dekut merpati, semuanya dari jauh
+    const { b, d } = this.fail.burung, r = Math.random(), jenis = o.jenis || (r < .14 ? 'siul' : r < .62 ? 'kicau' : 'dekut'), S = d.filter(x => x[0] === jenis && x !== this.akhir), [, mula, panjang] = this.akhir = pilih(S), jauh = o.jauh ?? antara(.5, 1), { masuk } = this.tempat(this.nod.burung, o.pan ?? antara(-.85, .85), 8200 - jauh * 5400);
     this.main(b, { ke: masuk, mula, panjang, kadar: antara(.94, 1.07), kuat: (1 - jauh * .62) * (jenis === 'siul' ? .8 : 1) });
   }
   burungLalu({ pan, ramai }) { // burung yang kelihatan melintas: sahut sekali dari arah itu, bukan bagi setiap kepakan
-    const c = this.ac; if (!c || c.state !== 'running' || !this.fail.burung?.b || !(this.aras?.burung * this.aras?.alam * this.aras?.utama > 0) || c.currentTime - (this.sahut || -9) < 6) return false;
-    this.sahut = c.currentTime; this.burung({ pan, jauh: antara(.1, .5), jenis: ramai > 2 ? 'kicau' : pilih(['kicau', 'siul']) }); this.seterusnya.burung = Math.max(this.seterusnya.burung || 0, c.currentTime + antara(3, 7)); return true;
+    const c = this.ac; if (!c || c.state !== 'running' || !this.fail.burung?.b || !(this.aras?.burung * this.aras?.alam * this.aras?.utama > 0) || c.currentTime - (this.sahut || -99) < 12) return false;
+    this.sahut = c.currentTime; this.burung({ pan, jauh: antara(.5, .75), jenis: ramai > 2 ? 'kicau' : pilih(['kicau', 'siul']) }); this.seterusnya.burung = Math.max(this.seterusnya.burung || 0, c.currentTime + antara(3, 7)); return true;
   }
   langkah() { // seorang berjalan lalu: rentak, arah dan jarak sendiri, setiap tapak dipilih rawak
-    const { b, d } = this.fail.langkah, n = Math.round(antara(6, 12)), jauh = Math.random(), rentak = antara(.52, .68), p0 = antara(-.9, .9), p1 = p0 + antara(.5, 1.2) * (p0 > 0 ? -1 : 1), { masuk, pan } = this.tempat(this.nod.langkah, p0, 6500 - jauh * 4900), c = this.ac; pan?.linearRampToValueAtTime(Math.max(-1, Math.min(1, p1)), c.currentTime + n * rentak);
+    const { b, d } = this.fail.langkah, n = Math.round(antara(6, 12)), jauh = antara(.55, 1), // tiada sesiapa berjalan betul-betul di sebelah pendengar
+      rentak = antara(.52, .68), p0 = antara(-.9, .9), p1 = p0 + antara(.5, 1.2) * (p0 > 0 ? -1 : 1), { masuk, pan } = this.tempat(this.nod.langkah, p0, 6500 - jauh * 4900), c = this.ac; pan?.linearRampToValueAtTime(Math.max(-1, Math.min(1, p1)), c.currentTime + n * rentak);
     let akhir = null; for (let i = 0; i < n; i++) { const x = akhir = pilih(d.filter(q => q !== akhir)), u = (i + .5) / n; this.main(b, { ke: masuk, bila: i * rentak + antara(-.025, .025) + .03, mula: x[1], panjang: x[2], kadar: antara(.9, 1.08), kuat: (1 - jauh * .68) * (.25 + .75 * Math.sin(Math.PI * u)) * antara(.8, 1.1) }); }
     this.seterusnya.langkah = Math.max(this.seterusnya.langkah, c.currentTime + n * rentak + 1.5);
   }
