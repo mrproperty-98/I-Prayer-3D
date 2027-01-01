@@ -15,10 +15,12 @@ function tanahLiat(b, o) {
   b.onBeforeCompile = s => {
     s.uniforms.uSkala = { value: skala };
     s.vertexShader = s.vertexShader.replace('void main() {', 'uniform float uSkala;varying vec3 vRehat;\nvoid main() {\nvRehat=position*uSkala;');
-    s.fragmentShader = s.fragmentShader.replace('void main() {', `varying vec3 vRehat;
+    s.fragmentShader = s.fragmentShader.replace('void main() {', `varying vec3 vRehat;float uKain=0.;
       vec3 alun(vec3 p){return vec3(sin(p.y*1.7+sin(p.z*1.3)*1.6),sin(p.z*1.9+sin(p.x*1.1)*1.7),sin(p.x*1.6+sin(p.y*1.4)*1.5));}
       void main() {`)
-      .replace('#include <map_fragment>', ada ? `{vec3 t=texture2D(map,vMapUv).rgb;float l=dot(t,vec3(.4,.45,.15));diffuseColor.rgb*=clamp(mix(1.,l/.36,.62),.55,1.22);}` : '')
+      .replace('#include <map_fragment>', ada ? `{vec3 t=texture2D(map,vMapUv).rgb;float l=dot(t,vec3(.4,.45,.15));diffuseColor.rgb*=clamp(mix(1.,l/.36,.62),.55,1.22);
+        // manset (lengan dalam wanita) dilukis putih dalam tekstur yang sama: mesti kekal pakaian, bukan kulit
+        uKain=(1.-smoothstep(.03,.09,t.r-t.b))*smoothstep(.45,.62,l);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.82,.795,.75),uKain);}` : '')
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         {vec3 h=alun(vRehat*210.)*.022+alun(vRehat.zxy*560.)*.014;normal=normalize(normal+h);}`)
       .replace('#include <color_fragment>', `#ifdef USE_COLOR_ALPHA
@@ -27,11 +29,14 @@ function tanahLiat(b, o) {
         {float a=vColor.r;diffuseColor.rgb*=mix(vec3(.50,.36,.31),vec3(1.),smoothstep(.20,.97,a));}
         #endif`)
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
-        reflectedLight.indirectDiffuse=mix(vec3(dot(reflectedLight.indirectDiffuse,vec3(.3,.55,.15)))${kulit ? '*vec3(1.16,.96,.82)' : ''},reflectedLight.indirectDiffuse,${kulit ? .5 : .15})*.76;reflectedLight.directDiffuse*=1.14;
+        reflectedLight.indirectDiffuse=mix(vec3(dot(reflectedLight.indirectDiffuse,vec3(.3,.55,.15)))${kulit ? '*mix(vec3(1.16,.96,.82),vec3(1.),uKain)' : ''},reflectedLight.indirectDiffuse,${kulit ? .5 : .15})*.76;reflectedLight.directDiffuse*=1.14;
+        #if defined(USE_COLOR_ALPHA) || defined(USE_COLOR)
+        {float a=smoothstep(.45,.98,vColor.r);reflectedLight.directSpecular*=a;reflectedLight.indirectSpecular*=a;} // tiada kilat di dalam lubang hidung dan telinga
+        #endif
         ${kulit ? '' : 'reflectedLight.indirectSpecular=vec3(dot(reflectedLight.indirectSpecular,vec3(.3,.5,.2)));'}
         ${kulit ? `#if NUM_DIR_LIGHTS > 0
         {float n=dot(normal,directionalLights[0].direction),w=smoothstep(-.45,.4,n)*(1.-smoothstep(.0,.8,n)); // cahaya meresap di sempadan bayang
-        reflectedLight.directDiffuse+=diffuseColor.rgb*directionalLights[0].color*vec3(.085,.040,.024)*w;}
+        reflectedLight.directDiffuse+=diffuseColor.rgb*directionalLights[0].color*vec3(.085,.040,.024)*w*(1.-uKain);}
         #endif` : ''}`);
   };
   b.customProgramCacheKey = () => 'Liat' + b.name;

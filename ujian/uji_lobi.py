@@ -27,6 +27,7 @@ try:
         h=e(HADAP);semak(f'{m}: badan menghadap Kaabah',h<3,f'{h:.2f} darjah dari pusat Kaabah')
         t=e("const T=n=>A.titik(n);return ['Left','Right'].map(s=>[T(s+'Hand').y-T(s+'LowerArm').y,T(s+'MiddleDistal').y-T('Chest').y,T(s+'Hand').z-T('Chest').z])");semak(f'{m}: dua tangan menadah doa di hadapan dada',all(a>.08 and q>.05 and z>.1 for a,q,z in t),str([[round(v,2) for v in q] for q in t]))
     k=e("const c=i.pentas.kamera.position,a=A.titik('Hips');return [Math.atan2(a.x-c.x,a.z-c.z)*57.2958,c.z,K.z]");semak('Kamera di belakang avatar, Kaabah di hadapannya',abs(k[0])<30 and k[1]<0<k[2],f'sudut {k[0]:.0f} darjah, kamera z {k[1]:.1f}, Kaabah z {k[2]:.0f} m')
+    w=g.evaluate("()=>{const i=iprayer3d,S=i.pentas.r.getContext(),B=[];i.avatar.pemacu.akar.traverse(o=>{if(o.material?.name==='Kulit')B.push(o.material)});return B.map(b=>{const p=i.pentas.r.properties.get(b).currentProgram;return S.getShaderSource(p.fragmentShader).includes('uKain=(1.')})}");semak('Manset wanita dikekalkan sebagai pakaian dalam bahan clayman',w and all(w),str(w))
     # ---------- nafas ----------
     q=e("window.__n=[];return 0");
     for _ in range(12):g.wait_for_timeout(260);g.evaluate("()=>__n.push(iprayer3d.avatar.titik('RightHand').y)")
