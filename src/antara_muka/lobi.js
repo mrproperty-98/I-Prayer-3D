@@ -29,7 +29,7 @@ export class PanelLobi {
     $('lAlat').append(alat('kiblat', 'Kiblat', 'kompas'), el('button', { id: 'lCahaya', role: 'switch', 'aria-label': 'Malam', html: `<i></i>${IKONL.matahari}${IKONL.bulan}` }), alat('tasbih', 'Tasbih', 'tasbih'));
     $('lBawah').append(...BAWAH.map(([id, nama, i]) => el('button', { 'data-nav': id, 'aria-current': id === 'laman' ? 'page' : undefined }, el('span', { class: 'rupa', html: IKONL[i] }), el('span', { class: 'nama', teks: nama }))));
     $('lGear').innerHTML = IKONL.gear; $('lLoceng').innerHTML = IKONL.loceng;
-    $('lTutup').innerHTML = IKON.tutup; for (const k of ['waktu', 'tasbih', 'notifikasi']) this[k].sambung(this);
+    $('lTutup').innerHTML = IKON.tutup; for (const k of ['waktu', 'tasbih', 'notifikasi', 'bunyi']) this[k].sambung(this);
   }
 
   dengar() {
@@ -52,8 +52,8 @@ export class PanelLobi {
 
   // kawasan babak yang tidak dilindungi UI, supaya avatar dan Kaabah sentiasa kelihatan
   ruang() {
-    if ($('lobi').hidden) return; const R = n => $(n).getBoundingClientRect(), m = R('lMula'), b = R('lBawah'), a = R('lAlat'), q = R('lPusat'), k = R('lKiri'), n = R('lKanan'), w = innerWidth, h = innerHeight, tegak = h > w;
-    this.lobi.ruang = { kiri: k.right, kanan: w - n.left, relAtas: k.top, relBawah: k.bottom, atas: tegak ? Math.max(a.bottom, q.bottom) : q.bottom, bawah: h - m.top - (tegak ? 0 : 8), pinggir: tegak ? w * .035 : 0, atasMenu: q.bottom, bawahMenu: h - b.top + 12 };
+    if ($('lobi').hidden) return; const R = n => $(n).getBoundingClientRect(), m = R('lMula'), b = R('lBawah'), a = R('lAlat'), q = R('lPusat'), k = R('lKiri'), n = R('lKanan'), w = innerWidth, h = innerHeight, tegak = h > w, rendah = !tegak && h < 600; // rendah: telefon melintang, lihat gaya/landskap.css
+    this.lobi.ruang = { kiri: k.right, kanan: w - n.left, relAtas: k.top, relBawah: k.bottom, atas: tegak ? Math.max(a.bottom, q.bottom) : q.bottom + (rendah ? 9 : 0), bawah: rendah ? h - b.top + 9 : h - m.top - (tegak ? 0 : 8), rendah, alat: tegak ? null : [a.left, a.right, a.bottom], pinggir: tegak ? w * .035 : 0, atasMenu: q.bottom + (rendah ? 9 : 0), bawahMenu: h - b.top + 12 };
     const kunci = [w, h, b.top, b.left].join(); if (kunci !== this.kunciBingkai) { this.kunciBingkai = kunci; const s = $('lBingkai'); s.setAttribute('viewBox', `0 0 ${w} ${h}`); s.innerHTML = bingkai(w, h, { tegak, kepala: tegak ? 0 : R('lPlat').bottom + 1, nav: h - b.top, navKiri: b.left, pendek: tegak && h <= 760 }); }
   }
 
@@ -73,7 +73,7 @@ export class PanelLobi {
   navKini() { for (const b of $('lBawah').children) (b.dataset.nav === (this.kini && BAWAH.some(x => x[0] === this.kini) ? this.kini : 'laman')) ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); }
 
   isi() {
-    const [tajuk, isi] = this[{ misi: 'hMisi', ganjaran: 'hGanjaran', pencapaian: 'hPencapaian', pakaian: 'hPakaian', masjid: 'hMasjid', tetapan: 'hTetapan', quran: 'hQuran', doa: 'hDoa', profil: 'hProfil', waktu: 'hWaktu', tasbih: 'hTasbih', notifikasi: 'hNotifikasi' }[this.kini]]();
+    const [tajuk, isi] = this[{ misi: 'hMisi', ganjaran: 'hGanjaran', pencapaian: 'hPencapaian', pakaian: 'hPakaian', masjid: 'hMasjid', tetapan: 'hTetapan', quran: 'hQuran', doa: 'hDoa', profil: 'hProfil', waktu: 'hWaktu', tasbih: 'hTasbih', notifikasi: 'hNotifikasi', bunyi: 'hBunyi' }[this.kini]]();
     const y = $('lIsi').scrollTop, a = $('lIsi').contains(document.activeElement) ? document.activeElement : null, f = a?.dataset.f, p = a?.selectionStart; $('lTajuk').textContent = t(tajuk); $('lIsi').replaceChildren(...[].concat(isi).filter(Boolean)); $('lIsi').scrollTop = y;
     // kembalikan fokus kepada butang atau ruang yang sama. Anak panah di hujung senarai: guna anak panah sebelahnya
     let e = f && $('lIsi').querySelector(`[data-f="${f}"]`); if (e?.disabled) e = e.parentNode.querySelector('button:not([disabled])'); if (e) { e.focus({ preventScroll: true }); if (p != null) e.setSelectionRange(p, p); }
@@ -95,10 +95,12 @@ export class PanelLobi {
   hTetapan() {
     const s = this.keadaan(), seg = (nama, p, k, buat) => el('div', { class: 'lMedan' }, el('h3', { teks: t(nama) }), el('div', { class: 'lSeg', role: 'radiogroup', 'aria-label': t(nama) }, ...p.map(([v, n]) => el('button', { role: 'radio', 'aria-checked': String(v === k), teks: t(n), klik: () => { buat(v); this.isi(); } }))));
     return ['Tetapan', [el('button', { class: 'lPergi', 'data-f': 'noti', klik: () => this.buka('notifikasi', this.dari) }, el('span', { html: IKON.loceng, 'aria-hidden': 'true' }), el('span', {}, el('b', { teks: t('Notifikasi') }), el('small', { teks: t(this.notifikasi.noti.hidup ? 'Dihidupkan' : 'Waktu solat, peringatan, qada dan tahajud') })), el('span', { html: IKON.maju, 'aria-hidden': 'true' })),
+      el('button', { class: 'lPergi', 'data-f': 'bunyi', klik: () => this.buka('bunyi', this.dari) }, el('span', { html: IKON.bunyi, 'aria-hidden': 'true' }), el('span', {}, el('b', { teks: t('Bunyi') }), el('small', { teks: t(this.bunyi.bunyi.o.senyap ? 'Disenyapkan' : 'Muzik latar dan bunyi persekitaran') })), el('span', { html: IKON.maju, 'aria-hidden': 'true' })),
       el('div', { class: 'lMedan', 'data-siap': '' }, el('h3', { teks: t('Bahasa') }), el('div', { class: 'lSeg lBahasa', role: 'radiogroup' }, ...Bahasa.senarai.map(([k, n]) => el('button', { role: 'radio', lang: k, 'aria-checked': String(k === Bahasa.kini), teks: n, klik: () => this.aksi.bahasa(k) })))),
       seg('Suasana', CAHAYA.map(([v, n]) => [v, n]), s.cahaya, v => this.aksi.cahaya(v)), seg('Paparan', [['auto', 'Automatik'], ['ringan', 'Ringan']], s.mutu, v => this.aksi.mutu(v)),
       el('p', { class: 'lNota', teks: t('Pilih Ringan jika telefon terasa panas atau tersangkut.') })]];
   }
+  hBunyi() { return this.bunyi.helaian(); }
   hQuran() {
     const Q = this.pembaca, M = Q.mushaf, o = Q.o, ar = Bahasa.kini === 'ar', buka = (h, x) => this.aksi.bacaQuran(h, x);
     if (!M.indeks) { M.sedia().then(() => this.kini === 'quran' && this.isi(), () => { if (this.kini === 'quran') { this.mesej = ['quran', t('Halaman tidak dapat dimuatkan. Semak sambungan internet.')]; this.isi(); } }); return ['Al-Quran', el('p', { class: 'lNota', role: 'status', teks: this.mesej?.[0] === 'quran' ? this.mesej[1] : t('Memuatkan mushaf') })]; }

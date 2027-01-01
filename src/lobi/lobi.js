@@ -24,19 +24,21 @@ export class Lobi extends EventTarget {
   }
 
   gubahan() {
-    const { lebar: w, tinggi: h } = this.p, r = this.ruang, kunci = [JSON.stringify(this.ruangMenu), w, h, r.atas, r.bawah, r.kiri, r.kanan, r.relAtas, r.relBawah].join(); if (this.kunci === kunci) return this.q; this.kunci = kunci;
+    const { lebar: w, tinggi: h } = this.p, r = this.ruang, kunci = [JSON.stringify(this.ruangMenu), w, h, r.atas, r.bawah, r.kiri, r.kanan, r.relAtas, r.relBawah, r.alat].join(); if (this.kunci === kunci) return this.q; this.kunci = kunci;
     // kecilkan sedikit demi sedikit sehingga Kaabah bebas daripada plat waktu solat dan rel sisi
     for (let s = 1; ; s -= .04) { const q = this.susun(s); if (q.bebas || s < .6) return (this.q = q); }
   }
   susun(s) {
     const { lebar: w, tinggi: h } = this.p, m = this.ruangMenu, tegak = w < h, r = m ? { ...this.ruang, atas: this.ruang.atasMenu, relAtas: h, relBawah: 0, ...(tegak ? { bawah: m.bawah } : { bawah: this.ruang.bawahMenu }) } : this.ruang, kiri = m?.sisi === 'kiri' ? m.lebar : 0, W = w - (m?.lebar || 0), pusat = kiri + W / 2, H = h - r.atas - r.bawah;
     // avatar dan Kaabah sebaris di tengah. Jarak kamera menetapkan nisbah saiz Kaabah kepada avatar
-    const d = tegak ? 2.35 : 2.35, jarak = d + KIBLAT.z, A = s * (tegak ? Math.min(H * .60, w * .62, 430) : Math.min(H * .74, 400)), f = A * d / TINGGI, x = .06, xk = f * x / jarak;
+    const d = r.rendah ? 2.02 : 2.35, // telefon melintang: kamera lebih rapat supaya avatar menonjol
+       jarak = d + KIBLAT.z, A = s * (tegak ? Math.min(H * .60, w * .62, 430) : Math.min(H * (r.rendah ? .70 : .74), 400)), f = A * d / TINGGI, x = .06, xk = f * x / jarak;
     const tepi = PENJURU.map(([px, pz]) => f * (x - px) / (pz + d)), k0 = Math.min(...tepi), k1 = Math.max(...tepi), y = h - r.bawah - A * .04 - f * MATA / d, tengah = pusat - xk - (k0 + k1) / 2 * .35;
     const dekat = Math.min(...PENJURU.map(p => p[1])) + d, atasK = y - f * (TINGGI_KAABAH - MATA) / dekat, bawahK = y + f * MATA / dekat;
     let bebas = atasK > r.atas + 8; if (atasK < r.relBawah && bawahK > r.relAtas) bebas &&= tengah + k0 > r.kiri + 2 && tengah + k1 < w - r.kanan - 2;
+    if (!m && r.alat && atasK < r.alat[2]) bebas &&= tengah + k1 < r.alat[0] - 6 || tengah + k0 > r.alat[1] + 6;
     // bulan di ruang langit yang kosong, di kanan atas Kaabah
-    const sx = tegak ? w * .86 : kiri + W * .70, sy = tegak ? r.atas + Math.max(26, (Math.min(atasK, r.relAtas) - r.atas) * .36) : r.atas + 22;
+    const sx = tegak ? w * .86 : kiri + W * (r.rendah ? .31 : .70), sy = tegak ? r.atas + Math.max(26, (Math.min(atasK, r.relAtas) - r.atas) * .36) : r.atas + 22;
     return { x, d, fov: 2 * Math.atan(h / 2 / f) * D, ox: w / 2 - tengah, oy: h / 2 - y, f, bebas, bulan: [(tengah - sx) / f, (y - sy) / f, 1] };
   }
   get mata() { return MATA; }

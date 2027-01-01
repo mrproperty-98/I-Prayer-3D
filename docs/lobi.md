@@ -62,3 +62,18 @@ python3 jemaah.py                                                      # sprite 
 `data/wirid.json` dan suaranya dijana oleh `python3 alat/wirid/bina.py <repo i-prayer> kamus.json`, kemudian `python3 alat/bahasa/kamus.py kamus.json`. Jangan sunting teks bacaan terus dalam JSON.
 
 Surah pilihan dan masa rakaman setiap imam dijana oleh `python3 alat/solat/surah.py <repo i-prayer>`. Pilihan, susunan dan doa pengguna disimpan dalam `iprayer3d.wirid`; draf borang dalam `iprayer3d.draf`.
+
+## Suasana hidup
+
+**Burung** (`src/lobi/burung.js`): satu `InstancedBufferGeometry`, 17 segi tiga seekor, satu panggilan lukis, tiada rangka. Kepak dikira dalam shader. Laluan dikira daripada langit yang kelihatan pada skrin itu:
+
+- `depan`: melintas di atas bumbung Kaabah, hanya jika ada ruang (potret).
+- `belakang`: melintas di belakang Kaabah, di dalam dataran.
+- `sisi`: masuk dari tepi dan naik keluar sebelum sampai ke Kaabah (landskap).
+- `jauh`: kecil di latar belakang.
+
+Siang paling ramai 15 ekor, senja 8, malam 1. Mutu Ringan mengurangkan bilangan. Di luar lobi dan semasa kompas dibuka, tiada pengiraan dibuat. Burung dimatikan jika telefon ditetapkan kepada gerakan minimum.
+
+**Bunyi** (`src/lobi/bunyi.js`): satu AudioContext 32 kHz, lima lapisan. Tiada fail dimuat sebelum sentuhan pertama atau semasa senyap. `MOD` menetapkan pengganda bagi lobi, kompas, tasbih, belajar dan senyap (bacaan solat, al-Quran, doa atau azan). Tetapan pengguna disimpan dalam `iprayer3d.bunyi`. Sumber rakaman: `alat/bunyi/BACA.md`.
+
+**Telefon melintang** (`gaya/landskap.css`, tinggi bawah 600px): kepala satu baris, navigasi dan butang utama sebaris di bawah, kamera lebih rapat.

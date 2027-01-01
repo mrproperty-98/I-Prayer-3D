@@ -14,6 +14,9 @@ import { Wirid } from './solat/wirid.js';
 import { Solat } from './solat/solat.js';
 import { PanelSolat } from './antara_muka/solat.js';
 import { Lobi } from './lobi/lobi.js';
+import { Burung } from './lobi/burung.js';
+import { Bunyi } from './lobi/bunyi.js';
+import { PanelBunyi } from './antara_muka/bunyi.js';
 import { Kemajuan } from './lobi/kemajuan.js';
 import { PanelLobi } from './antara_muka/lobi.js';
 import { MenuAvatar } from './antara_muka/menu.js';
@@ -79,6 +82,12 @@ async function mula() {
 
   const poket = new Poket({ pentas, avatar, pemain, lobi }), lokasi = new Lokasi(waktu), panelPoket = new PanelPoket({ lokasi, waktu, panelWaktu, poket, pentas, aksi: { keluar: () => tutupPoket() } }), tasbih = new Tasbih(ingat), noti = new Notifikasi({ ingat, waktu, jejak: jejakSolat, nama: () => kemajuan.d.nama || '', bahasa: () => Bahasa.kini }); Bahasa.apabila(() => noti.segar());
 
+  // ---------- suasana hidup: burung di langit dan bunyi ----------
+  const burung = new Burung(pentas, haram, lobi);
+  const bunyi = new Bunyi({ ingat, suasana: () => tempat.mod, mod: () => (['jalan', 'jeda'].includes(solat.keadaan) || azan.kini || panelLobi?.doaMain || pembaca.buka || pembaca.bacaan.keadaan !== 'diam' ? 'senyap' : poket.aktif ? 'kompas' : !lobi.aktif ? 'belajar' : panelLobi?.kini === 'tasbih' ? 'tasbih' : 'lobi') });
+  burung.addEventListener('lalu', e => bunyi.burungLalu(e.detail));
+  for (const [s, k] of [[solat, 'keadaan'], [azan, 'ubah'], [pembaca.bacaan, 'ubah'], [lobi, 'masuk']]) s.addEventListener(k, () => bunyi.detik()); // beralih serta-merta, tidak menunggu semakan berkala
+
   // ---------- lobi ----------
   let panelLobi = null, pilihTempat = ingat.baca('tempat', 'haram') === 'dewan' ? 'dewan' : 'haram';
   const tabir = document.getElementById('tabir'), rehat = ms => new Promise(y => setTimeout(y, ms));
@@ -114,7 +123,7 @@ async function mula() {
     if (tempat.kini !== 'haram') { await tukarTempat('haram'); lobi.masuk({ segera: true }); } else lobi.masuk(); panelLobi.papar(true);
   };
   const kembali = document.getElementById('kembali'); kembali.innerHTML = IKON.undur + '<span>iPrayer<b>3D</b></span>'; kembali.onclick = keLobi;
-  panelLobi = new PanelLobi({ pembaca, waktu: panelWaktu, tasbih: new PanelTasbih({ tasbih, bacaan: dataSolat.bacaan }), notifikasi: new PanelNotifikasi({ noti }), lobi, kemajuan, solat, dataSolat, ingat, model, wirid, minitWirid: () => panelSolat.minitWirid(), keadaan: () => ({ mod: tempat.mod, cahaya, tempat: pilihTempat, model: panel.kiniModel?.id, jantina: panel.kiniModel?.jantina === 'wanita' ? 'wanita' : 'lelaki', mutu: ingat.baca('ringan') ? 'ringan' : 'auto', kepala: avatar.kepala }),
+  panelLobi = new PanelLobi({ pembaca, waktu: panelWaktu, tasbih: new PanelTasbih({ tasbih, bacaan: dataSolat.bacaan }), notifikasi: new PanelNotifikasi({ noti }), bunyi: new PanelBunyi({ bunyi }), lobi, kemajuan, solat, dataSolat, ingat, model, wirid, minitWirid: () => panelSolat.minitWirid(), keadaan: () => ({ mod: tempat.mod, cahaya, tempat: pilihTempat, model: panel.kiniModel?.id, jantina: panel.kiniModel?.jantina === 'wanita' ? 'wanita' : 'lelaki', mutu: ingat.baca('ringan') ? 'ringan' : 'auto', kepala: avatar.kepala }),
     aksi: { siangMalam: () => pilihCahaya(tempat.siang ? 'malam' : ((c => (c === 'malam' ? 'tengah' : c))(cahayaKini()))), kepala: k => { ingat.tulis('kepala', k); avatar.tutupKepala(k); pentas.abai(1500); panelLobi.lukis(); }, kiblat: () => bukaPoket(), mula: mulaBelajar, mulaWirid, bacaQuran: (h, x) => pembaca.bukaDi(h, x), tukarModel, cahaya: pilihCahaya, bahasa: panel.tukarBahasa, tempat: t => { pilihTempat = t; ingat.tulis('tempat', t); }, mutu: v => { const r = v === 'ringan'; ingat.tulis('ringan', r ? '1' : ''); ingat.tulis('mutu2', r ? 3 : 0); pentas.siling = r ? 3 : 0; pentas.tukarMutu(r ? Math.max(3, pentas.mutu) : pentas.mutuAsal); } } });
   // ketuk avatar di lobi: menu aksi yang menyambung kepada ciri sedia ada
   const ketuk = new Ketuk({ pentas, avatar, bila: () => lobi.aktif && !lobi.gerak && !lobi.cuti && !panelLobi.kini && !menu.terbuka && !pembaca.buka, apabila: () => menu.buka() });
@@ -151,6 +160,7 @@ async function mula() {
     haram.sasarDepan = lobi.aktif ? 0 : 1; tempat.kemaskini(dt, poket.dekat ? Math.max(3, pentas.mutu) : pentas.mutu); tempat.ikut(avatar.titik('Hips'));
     if (!(poket.aktif && poket.kemaskini(dt, panelPoket.kemaskini(dt, kini))) && !lobi.kemaskini(dt)) kamera.kemaskini(dt);
     jemaah.cermin = panel.kiniModel?.jantina === 'wanita' ? -1 : 1; jemaah.kemaskini(dt, pentas.mutu);
+    burung.kemaskini(dt, { aktif: lobi.aktif && !poket.aktif, mod: tempat.mod, mutu: pentas.mutu });
     if (n++ % 6 === 0) panel.bingkai(); // panel tidak perlu dilukis semula setiap bingkai
     pentas.lukis();
     if (meter && n % 30 === 0) { const q = pentas.rentak; meter.textContent = `${q.fps} bingkai/s · skrin ${q.hz} Hz ÷${q.langkau} · lewat ${Math.round((q.nisbahLewat || 0) * 100)}% · CPU ${(performance.now() - t0).toFixed(1)} ms · mutu ${pentas.mutu} · ${Math.round(pentas.lebar * pentas.nisbah)}×${Math.round(pentas.tinggi * pentas.nisbah)}`; }
@@ -174,7 +184,7 @@ async function mula() {
   const soal = new URLSearchParams(location.search); if (soal.has('azan') || soal.has('buka')) { history.replaceState(null, '', location.pathname); setTimeout(() => dariNoti({ azan: soal.get('azan'), m: soal.get('m'), buka: soal.get('buka') }), 700); }
 
   // untuk ujian automatik dan pembangunan
-  window.iprayer3d = { menu, ketuk, Bahasa, pembaca, pentas, masjid, haram, tempat, jemaah, lobi, kemajuan, wirid, panelSolat, waktu, jejakSolat, azan, panelWaktu, poket, panelPoket, lokasi, bukaPoket, tutupPoket, tasbih, noti, dariNoti, bukaSolat, mulaWirid, panelLobi, mulaBelajar, keLobi, avatar, pemain, kamera, panel, solat, panelSolat, suasana, tukarModel, bingkai, henti() { berjalan = false; }, siap: true };
+  window.iprayer3d = { burung, bunyi, menu, ketuk, Bahasa, pembaca, pentas, masjid, haram, tempat, jemaah, lobi, kemajuan, wirid, panelSolat, waktu, jejakSolat, azan, panelWaktu, poket, panelPoket, lokasi, bukaPoket, tutupPoket, tasbih, noti, dariNoti, bukaSolat, mulaWirid, panelLobi, mulaBelajar, keLobi, avatar, pemain, kamera, panel, solat, panelSolat, suasana, tukarModel, bingkai, henti() { berjalan = false; }, siap: true };
 }
 
 mula().catch(e => { console.error(e); gagal('Aplikasi tidak dapat dimuatkan. Semak sambungan internet, kemudian muat semula halaman.'); });
