@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { muatGLB, bacaGLB } from './muat.js';
 import { Sasaran } from './sasaran.js';
+import { tambahKlipDuduk } from './duduk.js';
 
 const _v = new THREE.Vector3(), _q = new THREE.Quaternion(), _p = new THREE.Quaternion(), _e = new THREE.Euler();
 
@@ -34,6 +35,7 @@ export class Avatar {
     m.akar.traverse(o => { if (o.isMesh || o.isGroup) puncak ||= o.userData.puncak; });
     m.akar.traverse(o => { if (o.isMesh && o.morphTargetInfluences && puncak) m.kain.push({ o, asal: Float32Array.from(o.morphTargetInfluences), had: puncak.map(p => 0.0016 / Math.max(p, 1e-6)) }); });
     m.lengkap = this.klipPerlu.every(k => m.klip.has(k)); // ada semua klip solat sendiri?
+    tambahKlipDuduk(m.klip);
     m.adun = new THREE.AnimationMixer(m.akar);
     return m;
   }
@@ -116,7 +118,7 @@ export class Avatar {
       t.quaternion.copy(s.asal).multiply(_q.setFromEuler(_e.set(x * n, 0, z * n))); s.tulis.copy(t.quaternion);
     }
     // buka lengan sedikit supaya tangan yang menadah nampak dari belakang. Putaran pada paksi dunia: [tulang, x, y, z] radian
-    for (const [k, x, y, z] of [['UpperArm', -.10, .16, .20], ['LowerArm', -.10, .34, .10]]) for (const [s, m] of [['Left', 1], ['Right', -1]]) {
+    for (const [k, x, y, z] of [['UpperArm', -.03, .05, .07], ['LowerArm', -.04, .12, .04]]) for (const [s, m] of [['Left', 1], ['Right', -1]]) {
       const t = T[s + k]; if (!t) continue; t.parent.updateWorldMatrix(true, false); t.parent.getWorldQuaternion(_p); _q.setFromEuler(_e.set(x * n, y * m * n, z * m * n)); t.quaternion.premultiply(_p.clone().invert().multiply(_q).multiply(_p)); S.get(t).tulis.copy(t.quaternion); t.updateMatrixWorld(true);
     }
     if (n < .002) { for (const [t, s] of S) if (t.quaternion.equals(s.tulis)) t.quaternion.copy(s.asal); S.clear(); }

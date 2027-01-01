@@ -5,41 +5,40 @@ import { muatGambar, muatJSON } from './muat.js';
 import { KIBLAT } from './haram.js';
 
 const rawak = (s => () => (s = (s * 16807) % 2147483647) / 2147483647)(20270101);
-// orang yang duduk atau solat: [x, z, nombor dalam helaian, arah]. Arah null = menghadap Kaabah.
-// isi helaian: 0-2 qiam, 3 rukuk, 4-5 sujud, 6-7 tahiyat, 8-11 mengaji, 12-13 zikir, 14-15 doa. Lelaki dan wanita di kumpulan berasingan.
+// orang yang duduk atau solat: [x, z, nama pose, pilihan ke-, arah]. Arah null = menghadap Kaabah. Semua yang berdoa duduk.
 const DIAM = [
-  [4.3, 9.6, 8, 38], [5.5, 10.3, 10, -46], [2.9, 13.6, 12, null],                      // halaqah mengaji di kiri
-  [-3.3, 12.4, 11, null], [-4.3, 12.9, 9, -30], [-5.5, 12.2, 13, null],                 // wanita mengaji dan berzikir di kanan
-  [1.5, 18.6, 0, null], [2.3, 18.7, 2, null], [3.1, 18.8, 6, null], [4.6, 18.4, 4, null], // lelaki solat sunat
-  [-5.6, 18.0, 1, null], [-6.5, 18.1, 5, null], [-7.5, 18.3, 7, null],                   // wanita solat sunat
-  [8.6, 11.4, 14, null], [9.8, 14.8, 3, null], [11.2, 10.6, 8, 60], [-9.4, 10.8, 15, null], [-11.2, 12.6, 9, 24], [13.4, 15.6, 6, null], [-13.6, 16.4, 13, null],
-  [7.2, -13.5, 8, 200], [-5.4, -14.6, 12, null], [2.2, -16.2, 10, 150], [-9.8, -11.6, 11, null], [12.4, -8.2, 14, null],
+  [2.9, 11.6, 'doa', 0, null], [4.1, 11.9, 'doa', 2, null], [-3.2, 11.8, 'doa', 1, null], [-4.3, 12.1, 'doa', 3, null],   // berdoa, lelaki di kiri, wanita di kanan
+  [5.6, 9.6, 'quran', 0, 38], [6.8, 10.3, 'quran', 2, -46], [-5.9, 9.9, 'quran', 3, 34], [-7.0, 10.6, 'quran', 1, -40],
+  [1.7, 17.0, 'doa', 4, null], [3.0, 17.4, 'zikir', 0, null], [4.4, 17.0, 'sujud', 0, null], [5.6, 17.3, 'tahiyat', 0, null],
+  [-3.9, 16.8, 'doa', 7, null], [-5.2, 17.2, 'doa', 5, null], [-6.5, 17.0, 'tahiyat', 1, null], [-7.7, 17.4, 'sujud', 1, null],
+  [8.6, 13.4, 'doa', 6, null], [9.9, 13.8, 'rukuk', 0, null], [11.4, 11.0, 'doa', 2, null], [-9.6, 13.0, 'doa', 8, null], [-10.9, 13.4, 'zikir', 1, null], [-12.6, 10.4, 'doa', 1, null], [13.8, 15.8, 'doa', 0, null], [-14.4, 16.6, 'doa', 3, null],
+  [7.2, -13.5, 'quran', 0, 200], [-5.4, -14.6, 'doa', 4, null], [2.2, -16.2, 'quran', 2, 150], [-9.8, -11.6, 'doa', 7, null], [12.4, -8.2, 'doa', 6, null],
 ];
-const JALUR = [[14.8, 7], [15.7, 7], [18.9, 9], [20.2, 9], [21.7, 8], [23.4, 6], [25.6, 4]]; // jejari tawaf, bilangan orang
+const JALUR = [[14.7, 17], [15.8, 18], [18.8, 22], [20.0, 24], [21.2, 24], [22.5, 24], [23.9, 21], [25.4, 17], [27.0, 13]]; // jejari tawaf, bilangan orang
 const LALU = [[-52, 57, 30, .9], [-38, 30, 58, 1.0], [34, 57, 31, .95], [48, 31, 57, .85], [-24, 56, 33, .9], [152, 57, 45, .9]]; // sudut, dari jejari, ke jejari, laju
 
 export class Jemaah {
   constructor(pentas, haram) { this.p = pentas; this.haram = haram; this.nampak = 0; this.sasar = 0; this.masa = 0; this.bil = 0; this.berhenti = true; }
 
   async muat() {
-    const [d, jalan, duduk] = await Promise.all([muatJSON('data/jemaah.json'), muatGambar('aset/haram/jemaah_jalan.webp'), muatGambar('aset/haram/jemaah_duduk.webp')]);
+    const [d, jalan, duduk] = await Promise.all([muatJSON('data/jemaah.json'), muatGambar('aset/haram/jemaah_jalan-2.webp'), muatGambar('aset/haram/jemaah_duduk-2.webp')]);
     for (const t of [jalan, duduk]) { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 2; this.p.r.initTexture(t); }
     this.d = d; this.orang = [];
-    for (const [r, n] of JALUR) { const a0 = rawak() * 7, laju = .82 + rawak() * .22; for (let i = 0; i < n; i++) this.orang.push({ jenis: 'tawaf', r: r + (rawak() - .5) * .5, a: a0 + (i + (rawak() - .5) * .55) / n * Math.PI * 2, w: laju / r, laju, watak: Math.floor(rawak() * d.jalan.isi.length), fasa: rawak(), besar: .95 + rawak() * .1, penting: i % 2 ? 2 : 1 }); }
+    for (const [r, n] of JALUR) { const a0 = rawak() * 7, laju = .84 + rawak() * .18; for (let i = 0; i < n; i++) this.orang.push({ jenis: 'tawaf', r: r + (rawak() - .5) * .4, a: a0 + (i + (rawak() - .5) * .6) / n * Math.PI * 2, w: laju / r, laju, watak: Math.floor(rawak() * d.jalan.isi.length), fasa: rawak(), besar: .95 + rawak() * .1, penting: i % 5 < 3 ? 1 : 2 }); }
     // elak dua orang berturut-turut dengan pakaian yang sama
     this.orang.forEach((o, i) => { if (i && this.orang[i - 1].watak === o.watak) o.watak = (o.watak + 1 + i % 4) % d.jalan.isi.length; });
     LALU.forEach(([s, r0, r1, laju], i) => this.orang.push({ jenis: 'lalu', s: s * Math.PI / 180, r0, r1, laju, t: rawak(), watak: i % d.jalan.isi.length, fasa: rawak(), besar: 1, penting: i % 2 + 1 }));
-    DIAM.forEach(([x, z, i, h], n) => this.orang.push({ jenis: 'diam', x, z, i, h: h === null ? Math.atan2(KIBLAT.x - x, KIBLAT.z - z) : h * Math.PI / 180, fasa: rawak() * 6.28, besar: .96 + rawak() * .08, balik: 0, penting: n < 13 ? 1 : 2 }));
+    DIAM.forEach(([x, z, pose, ke, h], n) => { const i = d.duduk.isi.map((q, j) => (q[0] === pose ? j : -1)).filter(j => j >= 0)[ke]; this.orang.push({ jenis: 'diam', x, z, i, h: h === null ? Math.atan2(KIBLAT.x - x, KIBLAT.z - z) : h * Math.PI / 180, fasa: rawak() * 6.28, besar: .96 + rawak() * .08, balik: 0, pose, penting: n < 12 || n === 12 || n === 13 ? 1 : 2 }); });
     const n = this.orang.length, g = this.geo = new THREE.InstancedBufferGeometry(), at = (k, s) => { const a = new THREE.InstancedBufferAttribute(new Float32Array(n * s), s); a.setUsage(THREE.DynamicDrawUsage); g.setAttribute(k, a); return a.array; };
     g.setAttribute('position', new THREE.Float32BufferAttribute([-.5, 0, 0, .5, 0, 0, .5, 1, 0, -.5, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]);
-    this.aP = at('aP', 4); this.aU = at('aU', 4); this.aS = at('aS', 4); // kedudukan+pudar, sel uv, saiz+ayun+helaian
+    this.aP = at('aP', 4); this.aU = at('aU', 4); this.aS = at('aS', 4); this.aW = at('aW', 3); // kedudukan+pudar, sel uv, saiz+ayun+helaian
     const buat = (cermin) => {
       const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { ...this.haram.u, tJ: { value: jalan }, tD: { value: duduk }, uNampak: { value: 0 } },
-        vertexShader: `attribute vec4 aP,aU,aS;varying vec2 vU;varying float vH,vP;varying vec3 vW;void main(){vec3 k=vec3(viewMatrix[0][0],0.,viewMatrix[2][0]);k=normalize(k);
+        vertexShader: `attribute vec4 aP,aU,aS;attribute vec3 aW;varying vec3 vC;varying vec2 vU;varying float vH,vP;varying vec3 vW;void main(){vec3 k=vec3(viewMatrix[0][0],0.,viewMatrix[2][0]);k=normalize(k);
           float y=position.y*aS.y;vec3 w=vec3(aP.x,${cermin ? '-.028-' : ''}(y-aS.w),aP.z)+k*(position.x*aS.x+aS.z*position.y*position.y*sign(aU.z));
-          vU=vec2(aU.x+(position.x+.5)*aU.z,aU.y+position.y*aU.w);vH=step(0.,aP.w);vP=abs(aP.w);vW=w;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
-        fragmentShader: `uniform sampler2D tJ,tD;uniform vec3 uLangit,uMata,uMalam,uTepi;uniform float uNampak,uKabus;varying vec2 vU;varying float vH,vP;varying vec3 vW;
-          void main(){vec4 t=vH>.5?texture2D(tJ,vU):texture2D(tD,vU);float a=t.a*(vP-1.)*uNampak;if(a<.01)discard;vec3 c=t.rgb*(uLangit*1.02+uMata*.62+uMalam*1.05);float d=length(vW-cameraPosition);c=mix(c,uTepi*.9,1.-exp(-d*uKabus));
+          vU=vec2(aU.x+(position.x+.5)*aU.z,aU.y+position.y*aU.w);vH=step(0.,aP.w);vP=abs(aP.w);vW=w;vC=aW;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
+        fragmentShader: `uniform sampler2D tJ,tD;varying vec3 vC;uniform vec3 uLangit,uMata,uMalam,uTepi;uniform float uNampak,uKabus;varying vec2 vU;varying float vH,vP;varying vec3 vW;
+          void main(){vec4 t=vH>.5?texture2D(tJ,vU):texture2D(tD,vU);float a=t.a*(vP-1.)*uNampak;if(a<.01)discard;vec3 c=t.rgb*vC*(uLangit*1.02+uMata*.62+uMalam*1.05);float d=length(vW-cameraPosition);c=mix(c,uTepi*.9,1.-exp(-d*uKabus));
           gl_FragColor=vec4(c,a);
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
@@ -54,7 +53,7 @@ export class Jemaah {
   // satu orang: pilih sel mengikut sudut pandangan sebenar, cerminkan untuk sisi sebelah lagi
   sel(helai, az, siri, bingkai) {
     const S = helai.sudut, m = Math.abs(az) * 180 / Math.PI; let j = 0; for (let i = 1; i < S.length; i++) if (Math.abs(S[i] - m) < Math.abs(S[j] - m)) j = i;
-    const n = helai.bingkai ? (siri * S.length + j) * helai.bingkai + bingkai : j * helai.lajur + siri; return [n % helai.lajur, Math.floor(n / helai.lajur), az < 0];
+    const n = (siri * S.length + j) * helai.bingkai + bingkai; return [n % helai.lajur, Math.floor(n / helai.lajur), az < 0];
   }
 
   kemaskini(dt, mutu = 0) {
@@ -74,11 +73,12 @@ export class Jemaah {
       const jalan = o.jenis !== 'diam', H = jalan ? D.jalan : D.duduk, k = Math.atan2(c.x - o.x, c.z - o.z); let az = ((k - o.h) % 6.28318 + 9.42478) % 6.28318 - 3.14159;
       const [cx, cy, balik] = this.sel(H, az, jalan ? o.watak : o.i, jalan ? Math.floor((this.masa * o.laju * .92 + o.fasa) * 8) % 8 : 0), w = H.lebar / H.helai[0], h = H.tinggi / H.helai[1], q = i * 4;
       this.aP[q] = o.x; this.aP[q + 1] = 0; this.aP[q + 2] = o.z; this.aP[q + 3] = (1 + o.pudar) * (jalan ? 1 : -1);
+      this.aW.set(o.warna ||= (v => [v * (1 + (rawak() - .5) * .10), v, v * (1 - (rawak() - .2) * .14)])(.80 + rawak() * .22), i * 3);
       this.aU[q] = (cx + (balik ? 1 : 0)) * w; this.aU[q + 1] = 1 - (cy + 1) * h; this.aU[q + 2] = balik ? -w : w; this.aU[q + 3] = h;
       const g = o.besar / H.skala; this.aS[q] = H.lebar * g; this.aS[q + 1] = H.tinggi * g * (jalan ? 1 : 1 + Math.sin(this.masa * 1.25 + o.fasa) * .0045); // nafas
-      this.aS[q + 2] = jalan ? 0 : o.i >= 8 && o.i < 14 ? Math.sin(this.masa * .85 + o.fasa) * .055 : 0; this.aS[q + 3] = H.kaki * g; // ayunan halus semasa mengaji dan berzikir
+      this.aS[q + 2] = jalan ? 0 : o.pose === 'quran' || o.pose === 'zikir' ? Math.sin(this.masa * .85 + o.fasa) * .055 : 0; this.aS[q + 3] = H.kaki * g; // ayunan halus semasa mengaji dan berzikir
     });
-    for (const k of ['aP', 'aU', 'aS']) this.geo.attributes[k].needsUpdate = true; this.geo.instanceCount = L.length;
+    for (const k of ['aP', 'aU', 'aS', 'aW']) this.geo.attributes[k].needsUpdate = true; this.geo.instanceCount = L.length;
     this.mesh.material.uniforms.uNampak.value = this.nampak; this.pantul.material.uniforms.uNampak.value = this.nampak * .8; this.mesh.visible = true; this.pantul.visible = mutu <= 2;
   }
 }

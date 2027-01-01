@@ -31,11 +31,13 @@ try:
     q=e("window.__n=[];return 0");
     for _ in range(12):g.wait_for_timeout(260);g.evaluate("()=>__n.push(iprayer3d.avatar.titik('RightHand').y)")
     r=g.evaluate("()=>Math.max(...__n)-Math.min(...__n)");semak('Avatar bernafas halus, tidak kaku dan tidak bergoyang',.0004<r<.03,f'{r*1000:.1f} mm')
+    semak(f'Avatar duduk semasa berdoa',e("return A.titik('Head').y")<1.1)
     # ---------- jemaah 2D ----------
     n=e("let s=0,o=0;i.pentas.babak.traverse(x=>{if(x.isSkinnedMesh){s++;let p=x;while(p&&p!==A.akar)p=p.parent;o+=!p}});return [s,o,i.jemaah.geo.index.count/3,i.jemaah.geo.instanceCount,i.jemaah.orang.filter(x=>x.jenis==='diam').length]");semak('Jemaah latar 2D sahaja: tiada rangka 3D selain avatar utama',n[1]==0 and n[2]==2,f'{n[3]} orang, 2 segi tiga setiap orang, satu panggilan lukis')
-    t=e("return new Promise(y=>{const o=i.jemaah.orang.filter(x=>x.jenis==='tawaf'),a=o.map(x=>[x.x,x.z]);setTimeout(()=>y(o.map((x,n)=>{const vx=x.x-a[n][0],vz=x.z-a[n][1];return vz*(K.x-x.x)-vx*(K.z-x.z)})),1500)})");semak('Tawaf: Kaabah sentiasa di sebelah kiri jemaah (lawan arah jam)',len(t)>30 and all(v>0 for v in t),f'{len(t)} orang')
+    t=e("return new Promise(y=>{const o=i.jemaah.orang.filter(x=>x.jenis==='tawaf'),a=o.map(x=>[x.x,x.z]);setTimeout(()=>y(o.map((x,n)=>{const vx=x.x-a[n][0],vz=x.z-a[n][1];return vz*(K.x-x.x)-vx*(K.z-x.z)})),1500)})");semak('Tawaf: Kaabah sentiasa di sebelah kiri jemaah (lawan arah jam)',len(t)>150 and all(v>0 for v in t),f'{len(t)} orang')
+    semak('Jemaah yang berdoa semuanya duduk',e("return i.jemaah.orang.filter(x=>x.pose==='doa').length")>=12 and not e("return i.jemaah.d.duduk.isi.filter(x=>x[0]==='qiam').length"))
     d=e("const o=i.jemaah.orang.filter(x=>x.jenis==='tawaf');let m=9;for(let a=0;a<o.length;a++)for(let b=a+1;b<o.length;b++)m=Math.min(m,Math.hypot(o[a].x-o[b].x,o[a].z-o[b].z));return m");semak('Jemaah tawaf tidak bertindih',d>.45,f'paling rapat {d:.2f} m')
-    s=e("return i.jemaah.orang.filter(x=>x.jenis==='diam'&&x.i<8).map(x=>{const a=Math.atan2(K.x-x.x,K.z-x.z);return Math.abs(a-x.h)*57.3})");semak('Jemaah yang sedang solat menghadap Kaabah',s and max(s)<.5,f'{len(s)} orang')
+    s=e("return i.jemaah.orang.filter(x=>['rukuk','sujud','tahiyat'].includes(x.pose)).map(x=>{const a=Math.atan2(K.x-x.x,K.z-x.z);return Math.abs(a-x.h)*57.3})");semak('Jemaah yang sedang solat menghadap Kaabah',s and max(s)<.5,f'{len(s)} orang')
     # ---------- suasana ----------
     for m in('pagi','tengah','petang','malam'):
         g.locator('#lCahaya').tap();g.locator(f'[data-cahaya={m}]').tap();x=e("return i.haram.peralihan?1:0");g.wait_for_function(f"iprayer3d.haram.mod==='{m}'&&!iprayer3d.haram.peralihan",timeout=30000);semak(f'Suasana {m}',True,'peralihan lancar' if x else 'sudah aktif')
@@ -56,7 +58,7 @@ try:
         g.locator(q).tap();ok=g.locator('#lHelai').is_visible() and len(g.locator('#lIsi').inner_text())>10 and 'undefined' not in g.locator('#lIsi').inner_text();g.locator('#lTutup').tap();ok=ok and not g.locator('#lHelai').is_visible()
         if not ok:semak('Helaian '+q,0)
     semak('Semua helaian dibuka dan ditutup',True)
-    g.locator('[data-nav=doa]').tap();g.locator('.lDoa summary').nth(1).tap();semak('Doa memaparkan teks yang sama dengan data solat',g.locator('.lAyat [lang=ar]').first.text_content()==json.load(open(H+'/data/solat.json'))['bacaan']['d1'][0]);g.locator('.lDoa .lTuntut').tap();g.wait_for_selector('.lAyat.kini',timeout=20000);semak('Doa boleh didengar',True);g.locator('#lTutup').tap();semak('Suara berhenti apabila helaian ditutup',e('return !i.solat.suara.sumber'))
+    g.locator('[data-nav=doa]').tap();g.locator('[data-doa=solat] summary').tap();g.locator('.lTajukDoa').nth(1).tap();semak('Doa memaparkan teks yang sama dengan data solat',g.locator('.lAyat [lang=ar]').first.text_content()==json.load(open(H+'/data/solat.json'))['bacaan']['d1'][0]);g.locator('.lDengar').tap();g.wait_for_selector('.lAyat.kini',timeout=20000);semak('Doa boleh didengar',True);g.locator('#lTutup').tap();semak('Suara berhenti apabila helaian ditutup',e('return !i.solat.suara.sumber'))
     # ---------- peralihan ----------
     g.locator('#mulaBelajar').tap();g.wait_for_function("!document.body.classList.contains('diLobi')",timeout=60000);g.wait_for_timeout(900)
     semak('MULA BELAJAR SOLAT membuka mod belajar',g.locator('#panel').is_visible() and not g.locator('#mulaBelajar').is_visible() and e("return i.pemain.kini.id")=='berdiri' and not e("return i.pemain.modSolat"))

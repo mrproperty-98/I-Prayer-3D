@@ -9,10 +9,10 @@ Tempat avatar ialah di hadapan penjuru Hajar Aswad dan muka pintu, jadi tawaf na
 Setiap gambar bangunan ada dua fail: `nama.webp` (warna) dan `nama_c.webp` (R cahaya langit, G matahari, B lampu malam). Shader mencampurkannya mengikut `SUASANA_HARAM`, jadi tiada lampu tambahan dan pertukaran suasana sentiasa lancar.
 
 ## Titik sambungan
-- `lobi.masuk({ segera })`, `lobi.keluar(sudut)`: masuk dan keluar lobi. `keluar` memudarkan jemaah, menurunkan tangan dengan klip `selepas_qunut`, menggerakkan kamera, kemudian menyiarkan `keluar`.
+- `lobi.masuk({ segera })`, `lobi.keluar(sudut)`: masuk dan keluar lobi. `keluar` memudarkan jemaah, membangunkan avatar dengan klip `bangun_awal`, menggerakkan kamera, kemudian menyiarkan `keluar`.
 - `mulaBelajar()` dan `keLobi()` dalam `src/mula.js` menyambungkannya dengan antara muka.
 - `#belajar` pada alamat membuka mod belajar terus.
-- Pose doa menggunakan hujung klip `qunut`. Nafas dan bukaan lengan ditambah di atas klip di lobi sahaja (`Avatar.bernafas`); klip solat tidak diubah.
+- Avatar duduk berdoa dengan klip asal `doa_duduk`. Nafas dan bukaan lengan ditambah di atas klip di lobi sahaja (`Avatar.bernafas`); klip solat tidak diubah.
 
 ## Prestasi
 Mutu permulaan ikut kad grafik (`kadGrafik` dalam `src/teras/pentas.js`): telefon dan laptop tidak dikenali 1, laptop grafik kongsi 2, kad grafik berasingan 0, tiada kad grafik 4. Ia turun sendiri apabila perlahan, dan naik semula sehingga mutu permulaan selepas lama lancar. Jumlah piksel dihadkan supaya skrin besar tidak membebankan laptop.
@@ -28,3 +28,6 @@ python3 bina_haram.py seni/ kad/ 32                                    # Blender
 python3 kemas.py kad/ ../../aset/haram                                 # WebP dan cahaya lantai
 python3 jemaah.py                                                      # sprite jemaah daripada avatar sendiri
 ```
+
+## Wirid
+`data/wirid.json` dan suaranya dijana oleh `python3 alat/wirid/bina.py <repo i-prayer> kamus.json`, kemudian `python3 alat/bahasa/kamus.py kamus.json`. Jangan sunting teks bacaan terus dalam JSON.

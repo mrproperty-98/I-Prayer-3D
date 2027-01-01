@@ -14,13 +14,13 @@ export class Pemain extends EventTarget {
     const m = this.avatar.pemacu, k = m.klip.get(klip);
     if (!k) throw new Error(`Klip "${klip}" tiada dalam model ${m.info.id}`);
     const a = m.adun.clipAction(k);
-    a.setLoop(LoopOnce, 1); a.clampWhenFinished = true;
+    a.setLoop(LoopOnce, 1); a.clampWhenFinished = true; a.timeScale = 1;
     return a;
   }
 
   // main satu klip mengikut nama (solat penuh). Janji selesai apabila klip habis
-  klip(nama, pudar) {
-    const lama = this.aksi, a = this.aksiKlip(nama);
+  klip(nama, pudar, laju = 1) {
+    const lama = this.aksi, a = this.aksiKlip(nama); a.timeScale = laju;
     a.reset(); a.play(); a.setEffectiveWeight(1);
     if (lama && lama !== a) a.crossFadeFrom(lama, pudar ?? (lama.time >= lama.getClip().duration - 0.05 ? 0.18 : 0.5), false);
     this.aksi = a; this.tamat = false; this.janji?.();

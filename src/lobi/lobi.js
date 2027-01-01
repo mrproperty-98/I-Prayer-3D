@@ -1,9 +1,9 @@
 // Lobi: avatar berdoa menghadap Kaabah, dan peralihan lancar ke mod belajar solat.
-// Tidak mengubah gerakan solat: pose doa ialah hujung klip "qunut", dan turun tangan ialah klip "selepas_qunut".
+// Tidak mengubah gerakan solat: avatar duduk berdoa dengan klip asal "doa_duduk", dan bangun dengan klip "bangun_awal".
 import * as THREE from 'three';
 import { KIBLAT } from '../teras/haram.js';
 
-const MATA = 1.5, TINGGI = 1.67, FOV = 34, D = 180 / Math.PI, lembut = t => t * t * (3 - 2 * t), _v = new THREE.Vector3();
+const MATA = 1.16, TINGGI = 0.98, FOV = 34, D = 180 / Math.PI, lembut = t => t * t * (3 - 2 * t), _v = new THREE.Vector3();
 
 export class Lobi extends EventTarget {
   constructor({ pentas, avatar, pemain, kamera, jemaah }) {
@@ -19,22 +19,23 @@ export class Lobi extends EventTarget {
   gubahan() {
     const { lebar: w, tinggi: h } = this.p, r = this.ruang, W = w - r.kiri - r.kanan, H = h - r.atas - r.bawah, tegak = w < h;
     // jarak dekat membuat Kaabah kecil sedikit berbanding avatar, jadi keseluruhan Kaabah muat dalam skrin
-    const d = tegak ? 3.9 : 4.1, jarak = d + KIBLAT.z, muat = (h - r.bawah) * .965 / (MATA / d + 11.7 / (jarak - 7.4)) * TINGGI / d;
-    const A = tegak ? Math.min(H * .47, w * .68, 460) : Math.min(H * .72, muat, 520), f = A * d / TINGGI, beza = f * (1 / d - 1 / jarak);
+    const d = tegak ? 3.05 : 3.1, jarak = d + KIBLAT.z, muat = (h - r.bawah) * .965 / (MATA / d + 11.7 / (jarak - 7.4)) * TINGGI / d;
+    const A = tegak ? Math.min(H * .345, w * .50, 400) : Math.min(H * .60, muat, 430), f = A * d / TINGGI, beza = f * (1 / d - 1 / jarak);
     // Kaabah di tengah ruang antara navigasi, avatar sedikit ke kanan supaya tidak melindunginya
     const x = THREE.MathUtils.clamp((tegak ? w * .25 : Math.min(W * .30, A * .95)) / beza, .5, 1.75), xa = f * x / d, xk = f * x / jarak, tengah = r.kiri + W / 2 - (tegak ? xk + w * .045 : xk * .62 + xa * .38), y = h - r.bawah - A * .05 - f * MATA / d;
     return { x, d, fov: 2 * Math.atan(h / 2 / f) * D, ox: w / 2 - tengah, oy: h / 2 - y, f };
   }
   pasang(fov, ox, oy) { const c = this.p.kamera; c.fov = fov; c.setViewOffset(this.p.lebar, this.p.tinggi, ox, oy, this.p.lebar, this.p.tinggi); }
 
-  pose(segera) { // tangan menadah doa, kekal di hujung klip
-    const p = this.pemain; p.modSolat = true; p.bekuSolat = false; if (segera) { this.avatar.pemacu.adun.stopAllAction(); p.aksi = null; }
-    p.klip('qunut', .7); if (segera) p.aksi.time = p.aksi.getClip().duration * .999; this.avatar.nafas = 1;
+  pose(segera) { // duduk menadah doa, kekal di hujung klip
+    const p = this.pemain; p.modSolat = true; p.bekuSolat = false; this.avatar.nafas = 1; const g = this.giliran = (this.giliran || 0) + 1;
+    if (segera) { this.avatar.pemacu.adun.stopAllAction(); p.aksi = null; p.klip('doa_duduk'); p.aksi.time = p.aksi.getClip().duration * .999; return; }
+    if (this.avatar.titik('Head').y > 1.25) p.klip('turun_duduk', .5, 1.9).then(() => g === this.giliran && this.aktif && p.klip('doa_duduk', .6)); else p.klip('doa_duduk', .7);
   }
 
   masuk({ segera = false } = {}) {
     const c = this.p.kamera; this.kamera.lepas = true; this.kamera.o.enabled = false; this.aktif = true; this.jemaah.papar(true);
-    const berdiri = !this.pemain.aksi || this.avatar.titik('Head').y > 1.35; this.pose(segera || !berdiri);
+    this.pose(segera || !this.pemain.aksi);
     if (segera) this.gerak = null; else {
       const t = this.kamera.o.target, v = _v.copy(c.position).sub(this.avatar.titik('Hips').setY(0));
       this.gerak = { t: 0, masa: 1.7, ke: 'lobi', sudut: Math.atan2(v.x, v.z), r: Math.hypot(v.x, v.z), y: v.y, lihat: t.clone(), fov: c.fov, ox: c.view?.offsetX || 0, oy: c.view?.offsetY || 0 };
@@ -43,12 +44,13 @@ export class Lobi extends EventTarget {
   }
 
   // jemaah pudar, animasi latar berhenti, kamera ke avatar, tangan turun, kemudian antara muka solat dibuka
-  async keluar(sudut) {
+  // bangun = false: terus duduk untuk wirid
+  async keluar(sudut, { bangun = true } = {}) {
     if (!this.aktif || this.gerak) return false;
-    const c = this.p.kamera, k = this.kamera; this.jemaah.papar(false); this.avatar.nafas = 0; this.aktif = false;
+    const c = this.p.kamera, k = this.kamera; this.jemaah.papar(!bangun); this.avatar.nafas = 0; this.aktif = false; this.giliran++;
     k.o.target.set(c.position.x, c.position.y, 0); this.gerak = { t: 0, masa: 1.5, ke: 'solat', fov: c.fov, ox: c.view.offsetX, oy: c.view.offsetY }; k.ke({ ...sudut, fokus: 'badan' });
     const tamat = new Promise(y => { this.gerak.siap = y; });
-    await Promise.all([this.pemain.klip('selepas_qunut'), tamat]); this.pemain.modSolat = false; this.pemain.janji = null; k.o.enabled = true;
+    await Promise.all([bangun && this.pemain.klip('bangun_awal', .6, 1.7), tamat]); if (bangun) this.pemain.modSolat = false; this.pemain.janji = null; k.o.enabled = true;
     this.dispatchEvent(new Event('keluar')); return true;
   }
 

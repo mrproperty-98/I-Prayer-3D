@@ -8,6 +8,7 @@ export class Suara {
   buka() { this.ac ||= new (window.AudioContext || window.webkitAudioContext)(); return this.ac.resume(); }
 
   alamat(k, o) {
+    const q = this.data.kursi?.[k]; if (q) return { url: `${QURAN}${this.data.imam.s.folder}/${q[0]}.mp3`, mula: q[1], tempoh: q[2], kuat: q[3], imam: true }; // ayat Kursi: Sheikh Sudais
     const a = this.data.imam[o.imam]?.ayat[k];
     return a ? { url: `${QURAN}${this.data.imam[o.imam].folder}/${a[0]}.mp3`, mula: a[1], tempoh: a[2], kuat: a[3], imam: true } : { url: `aset/suara/${/^niat_(en|zh|ta)/.test(k) ? 'niat' : o.jantina}/${k}.mp3`, mula: 0, kuat: 1 };
   }

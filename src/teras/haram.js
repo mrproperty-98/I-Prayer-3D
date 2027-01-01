@@ -79,7 +79,7 @@ export class Haram {
     const b = new THREE.Shape(), r = 6.2, tb = .75; b.absarc(0, 0, r + tb, -1.35, 1.35, false); b.absarc(0, 0, r - tb, 1.35, -1.35, true);
     const t = new THREE.ExtrudeGeometry(b, { depth: 1.31, bevelEnabled: false, curveSegments: 28 }); t.rotateX(-Math.PI / 2); t.rotateY(Math.PI); t.translate(-6.6, 0, 0); g.add(new THREE.Mesh(t, batu));
     // Hajar Aswad: bingkai perak di penjuru, 1.5 m dari lantai
-    const hj = new THREE.Mesh(new THREE.SphereGeometry(.17, 12, 8), this.batu([.30, .31, .33])); hj.scale.set(.8, 1, .8); hj.position.set(H[0] + .02, 1.5, H[1] - .02); g.add(hj);
+    const hj = new THREE.Mesh(new THREE.SphereGeometry(.17, 12, 8), this.batu([.15, .15, .16])); hj.scale.set(.8, 1, .8); hj.position.set(H[0] - .07, 1.5, H[1] + .07); g.add(hj);
     g.position.copy(KIBLAT); g.rotation.y = PUTAR; return g;
   }
 

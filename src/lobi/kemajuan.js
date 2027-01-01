@@ -6,10 +6,11 @@ export const MISI = [
   { id: 'posisi', nama: 'Tonton tiga posisi solat hingga habis', sasar: 3, mata: 20 },
   { id: 'terang', nama: 'Baca penerangan satu posisi', sasar: 1, mata: 10 },
   { id: 'solat', nama: 'Ikut satu solat penuh hingga salam', sasar: 1, mata: 50 },
+  { id: 'wirid', nama: 'Habiskan wirid dan doa selepas solat', sasar: 1, mata: 30 },
 ];
 export const GANJARAN = [{ hari: 3, mata: 30 }, { hari: 7, mata: 100 }];
 const TAHAP = n => 50 * n * (n - 1); // mata untuk memulakan tahap n: 0, 100, 300, 600, 1000 ...
-const kosong = () => ({ v: 1, nama: '', mata: 0, posisi: [], waktu: [], solat: 0, turut: 0, terakhir: '', dituntut: [], hari: { tarikh: '', posisi: [], terang: 0, solat: 0, dituntut: [] } });
+const kosong = () => ({ v: 1, nama: '', mata: 0, posisi: [], waktu: [], solat: 0, turut: 0, terakhir: '', dituntut: [], hari: { tarikh: '', posisi: [], terang: 0, solat: 0, wirid: 0, dituntut: [] } });
 
 export class Kemajuan extends EventTarget {
   constructor(ingat) { super(); this.ingat = ingat; let d = null; try { d = JSON.parse(ingat.baca('jejak', 'null')); } catch { /* data rosak: mula semula */ } this.d = d?.v === 1 ? { ...kosong(), ...d } : kosong(); this.hariIni(); }
@@ -21,7 +22,9 @@ export class Kemajuan extends EventTarget {
   bacaPenerangan() { const h = this.hariIni(); if (h.terang) return; h.terang = 1; this.aktifHariIni(); this.simpan(); }
   siapSolat(waktu) { const h = this.hariIni(), d = this.d; h.solat++; d.solat++; if (!d.waktu.includes(waktu)) d.waktu.push(waktu); this.aktifHariIni(); this.simpan(); }
 
-  misi() { const h = this.hariIni(), n = { posisi: h.posisi.length, terang: h.terang, solat: h.solat }; return MISI.map(m => ({ ...m, kini: Math.min(m.sasar, n[m.id]), siap: n[m.id] >= m.sasar, dituntut: h.dituntut.includes(m.id) })); }
+  siapWirid() { const h = this.hariIni(); h.wirid = (h.wirid || 0) + 1; this.aktifHariIni(); this.simpan(); }
+
+  misi() { const h = this.hariIni(), n = { posisi: h.posisi.length, terang: h.terang, solat: h.solat, wirid: h.wirid || 0 }; return MISI.map(m => ({ ...m, kini: Math.min(m.sasar, n[m.id]), siap: n[m.id] >= m.sasar, dituntut: h.dituntut.includes(m.id) })); }
   ganjaran() { return GANJARAN.map(g => ({ ...g, siap: this.d.turut >= g.hari, dituntut: this.d.dituntut.includes(g.hari) })); }
   tuntutMisi(id) { const m = this.misi().find(x => x.id === id); if (!m?.siap || m.dituntut) return 0; this.d.hari.dituntut.push(id); this.d.mata += m.mata; this.simpan(); return m.mata; }
   tuntutGanjaran(h) { const g = this.ganjaran().find(x => x.hari === h); if (!g?.siap || g.dituntut) return 0; this.d.dituntut.push(h); this.d.mata += g.mata; this.simpan(); return g.mata; }

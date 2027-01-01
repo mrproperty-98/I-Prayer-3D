@@ -6,6 +6,8 @@ const KAMERA = {
   niat: { az: -22, el: 3 }, takbir: { az: 12, el: 4 }, qiam: { az: 16, el: 7 }, rukuk: { az: -82, el: 5 }, iktidal: { az: -28, el: 4 }, qunut: { az: 14, el: 7 }, bangun: { az: -48, el: 7 },
   sujud: { az: -52, el: 16 }, duduk: { az: -66, el: 9 }, awal: { az: -62, el: 10 }, akhir: { az: -62, el: 10 }, selawat: { az: -44, el: 9 }, kanan: { az: -10, el: 6 }, kiri: { az: 10, el: 6 },
 };
+// wirid dan doa: selang-seli antara depan dan belakang, supaya Kaabah kelihatan di hadapan avatar
+const KAMERA_WIRID = [{ az: -34, el: 8 }, { az: 172, el: 5 }, { az: -30, el: 7 }, { az: 34, el: 8 }, { az: 174, el: 5 }];
 const SERENTAK = new Set(['takbir', 'samia', 'salam']); // dibaca sambil bergerak
 
 export class Solat extends EventTarget {
@@ -14,13 +16,14 @@ export class Solat extends EventTarget {
   siar(n, d) { this.dispatchEvent(new CustomEvent(n, { detail: d })); }
   // niat Melayu ditukar kepada bahasa pengguna; dalam bahasa Arab lafaz Arab sudah memadai
   urutan(o) {
+    if (o.wirid) return o.wirid;
     const L = this.data.urutan[`${o.waktu}_${o.penuh ? 'penuh' : 'ringkas'}`], b = o.bahasa || 'ms';
     if (b === 'ms') return L;
     return L.map((x, i) => (i ? x : [...x.slice(0, 4), x[4].flatMap(k => (!k.startsWith('niat_ms') ? k : b === 'ar' ? [] : k.replace('niat_ms', 'niat_' + b))), x[5]]));
   }
   jumlahRakaat(o) { return this.data.waktu[o.waktu][1]; }
   // anggaran minit berdasarkan panjang teks Arab
-  minit(o) { let s = 0; for (const [, , , , l] of this.urutan(o)) { s += 2.2; for (const k of l) { const h = (this.data.bacaan[k][0].match(/[\u0621-\u064a]/g) || []).length / 8 + 1; s += h + (o.ikut && !SERENTAK.has(k) ? this.masaGiliran(h) : 0.4); } } return Math.max(1, Math.round(s / 60)); }
+  minit(o) { let s = 0; for (const [, , , , l, , x = 1] of this.urutan(o)) { s += o.wirid ? 1 : 2.2; for (const k of l) { const h = (this.data.bacaan[k][0].match(/[\u0621-\u064a]/g) || []).length / 8 + 1; s += x > 1 ? x * (h - 0.5) : h + (o.ikut && !SERENTAK.has(k) ? this.masaGiliran(h) : 0.4); } } return Math.max(1, Math.round(s / 60)); }
   masaGiliran(d) { return Math.max(2.5, d * 1.6 + 0.8); }
 
   // jam sendiri: berhenti apabila dijeda, jadi semua masa tunggu ikut berhenti
@@ -28,14 +31,14 @@ export class Solat extends EventTarget {
   tunggu(s) { return new Promise(y => this.menunggu.push({ t: this.jam + s, y })); }
 
   async mula(o) {
-    const g = ++this.giliran; this.pilihan = o; this.menunggu = []; this.keadaan = 'jalan'; this.badan = null;
+    const g = ++this.giliran; this.pilihan = o; this.menunggu = []; this.keadaan = 'jalan'; this.badan = null; this.duduk = o.duduk;
     await this.suara.buka();
     this.pemain.modSolat = true; this.pemain.laju = 1;
     this.siar('keadaan');
     const L = this.urutan(o); this.panaskan(L, 0, 0);
     try {
       for (let i = 0; i < L.length; i++) { await this.langkah(L, i, g); if (g !== this.giliran) return; }
-      await this.pemain.klip('salam_selesai'); if (g !== this.giliran) return;
+      await this.pemain.klip(o.wirid ? 'turun_doa' : 'salam_selesai'); if (g !== this.giliran) return;
       this.keadaan = 'tamat'; this.siar('keadaan');
     } catch (e) { if (g === this.giliran) { console.error(e); this.tamat(); } }
   }
@@ -50,7 +53,28 @@ export class Solat extends EventTarget {
       duduk: ['duduk_antara_dua_sujud'], awal: ['duduk_awal'], akhir: ['duduk_akhir'], selawat: [], kanan: ['salam_kanan'], kiri: ['salam_tengah', 'salam_kiri'] }[p] || [];
   }
 
+  // satu langkah wirid atau doa. Zikir berulang dikira pada skrin
+  async langkahWirid(L, i, g) {
+    const [, p, tajuk, , baris, nota, kali = 1, kumpulan] = L[i], o = this.pilihan, sah = () => g === this.giliran;
+    this.siar('langkah', { i, jumlah: L.length, p, tajuk, nota, kumpulan }); this.kamera.ke({ ...KAMERA_WIRID[i % KAMERA_WIRID.length], fokus: 'badan', s: 2.2 });
+    if (!this.badan && !this.duduk) { await this.pemain.klip('turun_duduk', 0.4, 1.6); if (!sah()) return; }
+    if (!this.badan && this.duduk !== 'salam') { await this.pemain.klip('turun_doa', 0.6); if (!sah()) return; }
+    if (p === 'doa' && this.badan !== 'doa') { await this.pemain.klip('doa_duduk', 0.3); if (!sah()) return; }
+    this.badan = p;
+    for (let j = 0; j < baris.length; j++) for (let n = 1; n <= kali; n++) {
+      const k = baris[j], teks = this.data.bacaan[k]; if (n === 1) this.panaskan(L, i, j + 1);
+      this.siar('baris', { k, teks, fasa: kali > 1 ? 'kira' : 'dengar', kira: n, kali });
+      const s = await this.suara.main(k, o); if (!sah()) { this.suara.diam(); return; }
+      const d = s.tempoh ?? Math.max(1.5, teks[1].length / 11); if (s.tempoh === null && kali === 1) this.siar('baris', { k, teks, fasa: 'baca', masa: d });
+      await (s.habis ?? this.tunggu(d)); if (!sah()) return;
+      if (o.ikut && kali === 1 && k !== 'amin2') { const m = this.masaGiliran(d); this.siar('baris', { k, teks, fasa: 'giliran', masa: m }); await this.tunggu(m); } else await this.tunggu(kali > 1 ? 0.45 : 0.35);
+      if (!sah()) return;
+    }
+    await this.tunggu(0.4);
+  }
+
   async langkah(L, i, g) {
+    if (this.pilihan.wirid) return this.langkahWirid(L, i, g);
     const [r, p, tajuk, rukun, baris, nota] = L[i], o = this.pilihan, klip = this.klipUntuk(p), sah = () => g === this.giliran;
     const bangun = p === 'iktidal' && this.badan && this.badan !== 'rukuk', kam = KAMERA[!this.badan ? 'niat' : bangun ? 'bangun' : p];
     const niat = !this.badan; // teks niat terus dipaparkan sementara avatar berdiri tegak
@@ -87,5 +111,5 @@ export class Solat extends EventTarget {
 
   jeda() { if (this.keadaan !== 'jalan') return; this.keadaan = 'jeda'; this.pemain.bekuSolat = true; this.suara.jeda(); this.siar('keadaan'); }
   sambung() { if (this.keadaan !== 'jeda') return; this.keadaan = 'jalan'; this.pemain.bekuSolat = false; this.suara.sambung(); this.siar('keadaan'); }
-  tamat() { this.giliran++; this.menunggu = []; this.suara.diam(); this.suara.sambung(); this.keadaan = 'sedia'; this.pemain.modSolat = this.pemain.bekuSolat = false; this.siar('keadaan'); }
+  tamat() { this.giliran++; this.pilihan = null; this.menunggu = []; this.suara.diam(); this.suara.sambung(); this.keadaan = 'sedia'; this.pemain.modSolat = this.pemain.bekuSolat = false; this.siar('keadaan'); }
 }

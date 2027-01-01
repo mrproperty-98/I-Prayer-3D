@@ -94,13 +94,25 @@
 .lSeg{display:flex;flex-wrap:wrap;gap:8px}
 .lSeg button{min-height:46px;padding:0 15px;border-radius:12px;font-size:15px;font-weight:600;box-shadow:inset 0 0 0 1.5px var(--gading)}
 .lSeg [aria-checked=true]{background:var(--sage);color:var(--putih)!important;box-shadow:none}
-.lDoa{border-top:1px solid var(--gading)}.lDoa:first-child{border-top:0}#lIsi:has(.lDoa){gap:0}
+.lDoa{border-top:1px solid var(--gading)}.lDoa:first-child{border-top:0}
 .lDoa summary{list-style:none;min-height:54px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-size:16px}
 .lDoa summary::-webkit-details-marker{display:none}
 .lDoa summary::after{content:"";width:9px;height:9px;margin:0 6px;border:solid var(--sage);border-width:0 2.2px 2.2px 0;transform:rotate(45deg);transition:transform .2s}.lDoa[open] summary::after{transform:rotate(225deg)}
 .lDoa>div{display:grid;gap:6px;padding:2px 0 18px;justify-items:start}
 .lAyat{width:100%;padding:12px;border-radius:12px;display:grid;gap:4px;transition:background .3s}.lAyat.kini{background:var(--gading)}
 .lAyat [lang=ar]{font:400 27px/1.95 "Amiri Quran","Noto Naskh Arabic",serif}.lAyat p:not([lang]){font-size:15px;font-weight:600;line-height:1.4}
+/* wirid dan doa */
+.lLipat .lDoa summary{gap:12px}.lDoa summary b{flex:none;max-width:62%}.lDoa summary small{margin-inline-start:auto;text-align:end;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;color:#7b6433}
+.lDoa>div{justify-items:stretch}.lDoa .lSeg{margin-top:2px}.lDoa h3{margin-top:12px;color:#59605a}
+.lBarisan{display:grid}.lBaris{display:flex;align-items:center;gap:14px;text-align:start;min-height:52px;padding:8px 0}
+.lBaris span{display:grid;gap:2px}.lBaris b{font-size:15.5px;line-height:1.3}
+.lBaris i{width:22px;height:22px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 2px var(--pasir)}.lBaris[aria-checked=true] i{box-shadow:inset 0 0 0 7px var(--sage)}
+.lSatu{border-top:1px solid var(--gading);display:grid;gap:6px}.lSatu:first-of-type{border-top:0}.lSatu>div:first-child{display:flex;align-items:center;gap:10px}
+.lTajukDoa{flex:1;min-width:0;min-height:52px;padding:8px 0;text-align:start;display:grid;gap:2px;align-content:center}.lTajukDoa b{font-size:15.5px;line-height:1.3}
+.lTanda{width:46px;height:46px;flex:none;display:grid;place-items:center}.lTanda svg{width:28px;height:28px;padding:5px;border-radius:9px;color:transparent;box-shadow:inset 0 0 0 2px var(--pasir)}.lTanda[aria-checked=true] svg{background:var(--sage);color:var(--putih);box-shadow:none}
+.lDengar{justify-self:start;margin-bottom:4px}
+.lBawahHelai{position:sticky;bottom:calc(-24px - var(--ab));margin:0 -22px;padding:12px 22px calc(18px + var(--ab));background:linear-gradient(rgba(247,245,239,0),var(--putih) 18%)}
+#mulaWirid{width:100%;min-height:58px;border-radius:16px;background:var(--sage);color:var(--putih)!important;display:grid;place-content:center;justify-items:center;box-shadow:inset 0 0 0 3px var(--sage),inset 0 0 0 4px #d8bd82}#mulaWirid b{font-size:16.5px}#mulaWirid small{color:#e9e3d3;font-size:13px}
 #lNamaMasuk{height:50px;border:0;border-bottom:2px solid var(--champagne);background:none;font-size:22px;font-weight:700;padding:0;color:var(--arang);width:100%;border-radius:0;user-select:text;-webkit-user-select:text}
 #lNamaMasuk::placeholder{color:#7d827b;font-weight:600}
 .lAngka{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.lAngka div{display:flex;flex-direction:column}.lAngka dd{font-size:26px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}.lAngka dt{font-size:13px;line-height:1.3;color:#59605a}
