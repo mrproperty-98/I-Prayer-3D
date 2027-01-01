@@ -42,7 +42,11 @@ def buat(m,seg):
     if w:WW=np.c_[np.ones(len(vs)),np.zeros((len(vs),3))]
     buang=np.isin(K['J'][:,0],[N.index('Head'),N.index('Neck'),N.index('UpperChest')]);Fk=K['F'][~buang[K['F']].any(1)]
     print('segi tiga',len(fs_),'vertex',len(vs),'AO',aa.min().round(2),aa.mean().round(2),'kulit tinggal',len(Fk),'/',len(K['F']),vs.min(0).round(3),vs.max(0).round(3))
+    serb={}
     b=lambda x,t:base64.b64encode(np.ascontiguousarray(x,t).tobytes()).decode()
-    json.dump(dict(P=b(vs,'f4'),N=b(jn,'f4'),C=b(aa,'f4'),J=b(J,'u2'),W=b(WW,'f4'),F=b(fs_,'u4'),K=b(Fk,'u4'),rehat={n:W[n].tolist() for n in N}),open(f'{m}-muka.json','w'))
+    if not w:
+        from serban import serban
+        sv,sn,sf,sa,sw=serban(H);serb={'serban':dict(P=b(sv,'f4'),N=b(sn,'f4'),C=b(sa,'f4'),J=b(np.tile([N.index('Head'),N.index('Neck'),N.index('UpperChest'),0],(len(sv),1)),'u2'),W=b(np.c_[sw,0*sw[:,0]],'f4'),F=b(sf,'u4'))};print('serban',len(sf))
+    json.dump(dict(P=b(vs,'f4'),N=b(jn,'f4'),C=b(aa,'f4'),J=b(J,'u2'),W=b(WW,'f4'),F=b(fs_,'u4'),K=b(Fk,'u4'),**serb,rehat={n:W[n].tolist() for n in N}),open(f'{m}-muka.json','w'))
     return [render(vs,fs_,q,pusat=[0,H[1]+.03,H[2]+.02],lebar=.36,px=400) for q in(0,40,90)]
 if __name__=='__main__':jajar(buat('lelaki',9500)+buat('wanita',6000),'baru.png')

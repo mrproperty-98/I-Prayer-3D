@@ -55,10 +55,10 @@ function sejadah(){
   const w=1.04,h=1.76,P=640/w,c=document.createElement('canvas');c.width=640;c.height=Math.round(h*P);const x=c.getContext('2d');x.setTransform(P,0,0,-P,0,c.height);
   const hijau='#2f2f33',tua='#1c1c1f',emas='#b69a64',gading='#c9ccd3',bata='#858a95';
   x.fillStyle=gading;x.fillRect(0,0,w,h);x.strokeStyle='#a5a9b3';x.lineWidth=.004;for(let a=.006;a<w;a+=.012)for(const[b0,b1]of[[0,.05],[h-.05,h]]){x.beginPath();x.moveTo(a,b0);x.lineTo(a+(Math.sin(a*900)*.002),b1);x.stroke()}
-  const kotak=(m,f)=>{x.fillStyle=f;x.fillRect(m,.05+m,w-2*m,h-.1-2*m)};kotak(0,tua);kotak(.018,emas);kotak(.026,tua);
+  const kotak=(m,f)=>{x.fillStyle=f;x.fillRect(m,.05+m,w-2*m,h-.1-2*m)};kotak(0,tua);kotak(.014,emas);kotak(.020,tua);kotak(.030,'#a88c5c');
   // jalur tepi berbunga
-  x.fillStyle=emas;x.strokeStyle=emas;x.lineWidth=.0035;const m=.078,nx=10,ny=17;for(let i=0;i<=nx;i++)for(const b of[.05+m,h-.05-m]){const a=m+i*(w-2*m)/nx;i%2?(bintang(x,a,b,.026),x.fill()):sulur(x,a,b,.036,8)}for(let i=1;i<ny;i++)for(const a of[m,w-m]){const b=.05+m+i*(h-.1-2*m)/ny;i%2?(bintang(x,a,b,.026),x.fill()):sulur(x,a,b,.036,8)}
-  kotak(.13,emas);kotak(.137,gading);kotak(.150,emas);kotak(.157,hijau);
+  x.fillStyle=x.strokeStyle='#26241f';x.lineWidth=.0035;const m=.078,nx=10,ny=17;for(let i=0;i<=nx;i++)for(const b of[.05+m,h-.05-m]){const a=m+i*(w-2*m)/nx;i%2?(bintang(x,a,b,.026),x.fill()):sulur(x,a,b,.036,8)}for(let i=1;i<ny;i++)for(const a of[m,w-m]){const b=.05+m+i*(h-.1-2*m)/ny;i%2?(bintang(x,a,b,.026),x.fill()):sulur(x,a,b,.036,8)}
+  kotak(.126,tua);kotak(.137,gading);kotak(.150,emas);kotak(.157,hijau);
   // medan mihrab
   const L=.215,R=w-L,B=.29,S=1.13,T=1.44,jalan=(o,isi)=>{x.beginPath();x.moveTo(L-o,B-o);x.lineTo(L-o,S);x.bezierCurveTo(L-o,S+.16+o*.4,w/2-.13,S+.21+o*.6,w/2,T+o*1.5);x.bezierCurveTo(w/2+.13,S+.21+o*.6,R+o,S+.16+o*.4,R+o,S);x.lineTo(R+o,B-o);x.closePath();x.fillStyle=isi;x.fill()};
   // sudut atas: sulur emas

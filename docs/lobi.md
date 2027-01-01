@@ -9,9 +9,13 @@ Tempat avatar ialah di hadapan penjuru Hajar Aswad dan muka pintu, jadi tawaf na
 Warna rasmi ditetapkan sekali sahaja, di bahagian atas `gaya/lobi.css`: perak `#C4C7CE`, grafit `#252832`, obsidian `#17191E`, mutiara `#E6E3DC`, emas champagne `#B69A64`, kelabu `#858A95`. Permukaan gelap, tindakan dan pilihan aktif perak, emas untuk aksen kecil sahaja. Siang dan malam guna warna antara muka yang sama. Teks kecil guna `--halus`, kelabu yang lebih cerah supaya boleh dibaca. Kiswah Kaabah tidak diubah; sejadah ialah grafit, perak dan emas.
 
 ## Susunan lobi
-- Atas: logo, profil dan tahap, tetapan, siang/malam. Di tengah: satu plat waktu solat, kiblat dan tasbih.
-- Kiri: Misi Harian, Ganjaran, Pencapaian. Kanan: Pakaian, Masjid, Tetapan. Setiap sisi ialah satu panji, bukan kad berasingan.
-- `Lobi.gubahan()` mengecilkan atau menganjak babak sehingga seluruh Kaabah bebas daripada plat dan panji. `ujian/uji_lobi.py` menyemaknya pada 11 saiz skrin.
+Ikut dua gambar rujukan pemilik (1 Januari 2027), tegak dan melintang.
+- Gerbang perak bertepi emas dengan kekisi geometri: `src/antara_muka/bingkai.js`. SVG statik yang dikira daripada saiz skrin, dilukis semula hanya apabila saiz berubah.
+- Atas: logo, bar profil dengan tahap dan mata, loceng, tetapan. Di bawahnya plat waktu solat, kemudian suis siang/malam diapit kiblat dan tasbih. Suis menukar siang dan malam terus; pilihan pagi, tengah hari, petang dan ikut waktu ada dalam Tetapan.
+- Kiri: Misi Harian, Ganjaran, Pencapaian. Kanan: Pakaian, Masjid, Tetapan. Bawah: Home, Belajar Solat, Al-Quran, Doa, Profil.
+- Avatar dan Kaabah sebaris di tengah. `Lobi.gubahan()` mengecilkan babak sehingga seluruh Kaabah bebas daripada plat dan lencana. `ujian/uji_lobi.py` menyemaknya pada 11 saiz skrin.
+- Serban ialah pilihan asal avatar lelaki; songkok boleh dipilih dalam Pakaian. Kedua-duanya mesh pada tulang kepala yang sama.
+- Menara jam di latar (`alat/haram/menara_jam.py`) ialah siluet hiasan. Saiz dan sudutnya disesuaikan dengan skrin, bukan ukuran sebenar. Kaabah dan arah kiblat tidak diputar.
 
 ## Jemaah
 Semua susunan ada di bahagian atas `src/teras/jemaah.js`. Dari Kaabah: tawaf (lelaki jejari hingga 19.9 m, wanita 21.5 m ke atas), orang solat sunat (24 hingga 27 m), orang duduk, kemudian kanak-kanak berlari paling belakang. Tiada sesiapa melintas di hadapan orang solat.

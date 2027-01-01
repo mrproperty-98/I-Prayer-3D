@@ -1,0 +1,28 @@
+<!doctype html><meta charset="utf-8"><script>
+// Menara jam di latar Masjidil Haram: siluet ringkas, tiada tulisan. Dua gambar: warna (A) dan cahaya (R langit, G matahari, B lampu malam)
+const W=512,H=768;
+function lukis(c,x){ // x: 'a' warna, 'c' cahaya
+  const a=x==='a',g=c.getContext('2d');g.clearRect(0,0,W,H);
+  const kotak=(X,Y,w,h,f)=>{g.fillStyle=f;g.fillRect(X,Y,w,h)},batu=(w,l)=>a?w:l;
+  const blok=(X,Y,w,h,kol,bar,warna='#b9a48a')=>{ // badan menara dengan tingkap
+    if(a){const q=g.createLinearGradient(X,0,X+w,0);q.addColorStop(0,'#8f7d68');q.addColorStop(.5,warna);q.addColorStop(1,'#a08c74');kotak(X,Y,w,h,q)}else{const q=g.createLinearGradient(X,0,X+w,0);q.addColorStop(0,'rgb(200,120,70)');q.addColorStop(.55,'rgb(225,215,80)');q.addColorStop(1,'rgb(205,235,70)');kotak(X,Y,w,h,q)}
+    const pw=w/kol,ph=h/bar;let r=X*7+Y;for(let i=0;i<kol;i++)for(let j=0;j<bar;j++){r=(r*16807+11)%2147483647;const hidup=r%100<38;kotak(X+i*pw+pw*.28,Y+j*ph+ph*.24,pw*.44,ph*.56,a?'#5d6470':hidup?'rgb(190,140,255)':'rgb(170,120,60)')}
+    for(let i=0;i<=kol;i+=2)kotak(X+i*pw-1,Y,2.4,h,a?'#cdbaa0':'rgb(225,210,80)');for(let j=0;j<=bar;j+=6)kotak(X,Y+j*ph-1,w,2.6,a?'#d2c0a6':'rgb(225,210,95)')};
+  const kubah=(X,Y,r)=>{g.fillStyle=a?'#8d9790':'rgb(215,190,90)';g.beginPath();g.moveTo(X-r,Y);g.bezierCurveTo(X-r,Y-r*.9,X-r*.2,Y-r*1.1,X,Y-r*1.7);g.bezierCurveTo(X+r*.2,Y-r*1.1,X+r,Y-r*.9,X+r,Y);g.fill();kotak(X-1,Y-r*2.3,2,r*.7,a?'#c9a55b':'rgb(230,220,160)')};
+  // menara pengapit
+  blok(20,520,92,248,8,26);kubah(66,520,20);blok(118,470,58,298,6,30);blok(338,462,62,306,6,30);blok(402,505,92,263,8,26);kubah(448,505,20);kubah(147,470,14);kubah(369,462,14);
+  blok(70,600,372,168,30,18,'#ae9a80');
+  // menara utama
+  blok(180,330,152,438,12,48);kotak(172,322,168,12,batu('#d9c8ae','rgb(230,225,120)'));kotak(176,306,160,18,batu('#9b876e','rgb(205,190,80)'));
+  // badan jam
+  kotak(178,196,156,112,batu('#c3b093','rgb(228,220,170)'));kotak(184,202,144,100,batu('#3f5b4c','rgb(215,190,150)'));
+  for(const X of[178,322])kotak(X,188,12,124,batu('#d9c8ae','rgb(230,225,170)'));
+  g.fillStyle=batu('#d3b063','rgb(235,225,235)');g.beginPath();g.arc(256,252,47,0,7);g.fill();g.fillStyle=batu('#f2efe4','rgb(235,225,255)');g.beginPath();g.arc(256,252,42,0,7);g.fill();
+  g.strokeStyle=batu('#2f4a3c','rgb(200,180,160)');g.lineCap='round';for(let i=0;i<12;i++){const t=i*Math.PI/6;g.lineWidth=i%3?2:4;g.beginPath();g.moveTo(256+Math.sin(t)*33,252-Math.cos(t)*33);g.lineTo(256+Math.sin(t)*38,252-Math.cos(t)*38);g.stroke()}g.lineWidth=4.5;g.beginPath();g.moveTo(256,252);g.lineTo(256-15,252-15);g.stroke();g.lineWidth=3.4;g.beginPath();g.moveTo(256,252);g.lineTo(256+13,252-27);g.stroke();
+  // mahkota dan puncak
+  kotak(170,182,172,14,batu('#dccbb0','rgb(232,228,190)'));g.fillStyle=batu('#b7a285','rgb(222,210,170)');g.beginPath();g.moveTo(186,182);g.lineTo(206,138);g.lineTo(306,138);g.lineTo(326,182);g.fill();for(const X of[180,332]){kotak(X-5,150,10,34,batu('#cbb798','rgb(225,215,160)'));g.fillStyle=batu('#c9a55b','rgb(230,220,170)');g.beginPath();g.moveTo(X-6,150);g.lineTo(X,128);g.lineTo(X+6,150);g.fill()}
+  kotak(212,120,88,20,batu('#cbb798','rgb(228,218,190)'));g.fillStyle=batu('#a8916f','rgb(222,208,180)');g.beginPath();g.moveTo(222,120);g.bezierCurveTo(232,92,246,84,250,50);g.lineTo(262,50);g.bezierCurveTo(266,84,280,92,290,120);g.fill();kotak(253,26,6,28,batu('#d3b063','rgb(235,225,220)'));
+  g.strokeStyle=batu('#e0bd6c','rgb(240,230,235)');g.lineWidth=4;g.beginPath();g.arc(256,14,9,-.9,Math.PI+.9);g.stroke();
+}
+window.bina=()=>['a','c'].map(x=>{const c=document.createElement('canvas');c.width=W;c.height=H;lukis(c,x);return c.toDataURL('image/png')});
+</script>

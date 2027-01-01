@@ -1,11 +1,4 @@
 /* Waktu solat, jejak, qada dan azan */
-#lWaktu{grid-column:1/-1;display:grid;gap:3px;justify-items:center;align-content:center;min-height:62px;padding:9px 10px;text-align:center;transition:transform .16s}
-#lWaktu:active{transform:scale(.97)}
-#lWaktu .wBaris{display:flex;flex-wrap:wrap;justify-content:center;gap:0 7px;font-size:16.5px;line-height:1.25;font-variant-numeric:tabular-nums}
-#lWaktu b{font-weight:800;letter-spacing:-.02em}#lWaktu .wBaris b+b{font-weight:700;white-space:nowrap}
-#lWaktu small{font-size:12.8px;line-height:1.3;font-weight:600;color:var(--halus)}
-#lWaktu.kosong>span{display:none}#lWaktu.kosong b{font-size:15.5px}
-.wTitik{display:flex;gap:6px;margin-top:4px}.wTitik i{width:9px;height:9px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--tepi2)}.wTitik .ada{background:var(--emas);box-shadow:none}.wTitik .x{box-shadow:inset 0 0 0 1.5px var(--merah)}
 
 /* helaian */
 .wTab{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--garis);margin:0 -4px}
@@ -48,11 +41,4 @@ select.lMasuk{appearance:none;-webkit-appearance:none;min-height:52px;padding-in
 .wMasuk>span{color:#C4C7CE}.wMasuk svg{width:42px;height:42px}.wMasuk h2{font-size:23px;line-height:1.25;text-wrap:balance}.wMasuk p{font-size:15px;color:var(--halus);margin-bottom:8px;text-wrap:balance}
 .wMasuk button{width:100%;min-height:48px;font-size:15.5px;font-weight:700;color:#C4C7CE;border-radius:14px}.wMasuk .utama{min-height:56px;background:#C4C7CE;color:#17191E;font-size:16.5px}.wMasuk :focus-visible{outline:2.5px solid #B69A64;outline-offset:3px}
 
-@media (max-width:374px){#lWaktu{padding-inline:6px}#lWaktu .wBaris{font-size:15px;gap:0 5px}.wSolat button{padding:0 10px;font-size:13.5px}}
-@media (orientation:landscape){
-  #lWaktu{min-height:0;padding:0 16px 0 20px;display:flex;align-items:center;gap:12px;white-space:nowrap}
-  #lWaktu .wBaris{flex-wrap:nowrap;font-size:15.5px}.wTitik{margin:0}#lWaktu.kosong small{display:none}#lWaktu.kosong>span{display:block}#lWaktu.kosong svg{width:20px;height:20px;color:var(--perak)}
-}
-@media (orientation:landscape) and (max-width:900px){#lWaktu small{display:none}}
-@media (orientation:landscape) and (max-width:700px){#lWaktu .wTitik{display:none}#lWaktu{padding:0 10px 0 14px;gap:8px}}
-@media (min-width:900px) and (min-height:600px){#lWaktu{padding:0 20px 0 26px;gap:16px}#lWaktu .wBaris{font-size:17px}#lWaktu small{font-size:14.5px}}
+@media (max-width:374px){.wSolat button{padding:0 10px;font-size:13.5px}}

@@ -1,5 +1,6 @@
 // Antara muka lobi: navigasi, butang utama dan helaian (misi, ganjaran, pencapaian, pakaian, masjid, tetapan, doa, profil).
-import { IKON } from './ikon.js';
+import { IKON, IKONL } from './ikon.js';
+import { bingkai, TAKRIF } from './bingkai.js';
 import { Bahasa } from '../bahasa/bahasa.js';
 import { HAD } from '../solat/wirid.js';
 
@@ -7,12 +8,12 @@ const t = Bahasa.t, $ = id => document.getElementById(id);
 export const el = (tag, s = {}, ...a) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(s)) { if (v === undefined || v === false) continue; if (k === 'teks') e.textContent = v; else if (k === 'html') e.innerHTML = v; else if (k === 'klik') e.onclick = v; else e.setAttribute(k, v === true ? '' : v); } e.append(...a.filter(Boolean)); return e; };
 // plak berbentuk lengkung mihrab
 const PLAK = '<svg class="plakat" viewBox="0 0 68 78" preserveAspectRatio="none" aria-hidden="true"><path class="isi" d="M1 73V31C1 17 18 12 34 1C50 12 67 17 67 31V73Q67 77 63 77H5Q1 77 1 73Z"/><path class="garis" d="M5 72V32C5 20 20 16 34 6C48 16 63 20 63 32V72Q63 73 62 73H6Q5 73 5 72Z"/></svg>';
-// rel sisi: satu panji dengan puncak lengkung mihrab
-const PANJI = '<svg class="panji" viewBox="0 0 72 228" preserveAspectRatio="none" aria-hidden="true"><path class="isi" d="M1 24C1 14 20 13 36 1C52 13 71 14 71 24V212C71 218 52 217 36 227C20 217 1 218 1 212Z"/><path class="rim" d="M1 24C1 14 20 13 36 1C52 13 71 14 71 24V212C71 218 52 217 36 227C20 217 1 218 1 212Z"/><path class="dalam" d="M5 26C5 18 22 17 36 6C50 17 67 18 67 26V210C67 214 50 213 36 222C22 213 5 214 5 210Z"/></svg>';
+// lencana perak bertepi emas, dan rangka butang utama
+const LENCANA = '<svg class="rangka" viewBox="0 0 68 76" preserveAspectRatio="none" aria-hidden="true"><path class="isi" d="M34 1.500L62 10.500Q66.500 12.300 66.500 17V59Q66.500 63.700 62 65.500L34 74.500L6 65.500Q1.500 63.700 1.500 59V17Q1.500 12.300 6 10.500Z"/><path class="kilau" d="M34 5L61 13.700Q63.300 14.700 63.300 17.500V33Q34 27 4.700 33V17.500Q4.700 14.700 7 13.700Z"/></svg>';
+const MULA = '<svg viewBox="0 0 320 88" preserveAspectRatio="none" aria-hidden="true"><path class="isi" d="M3 41L36 9Q41 5 50 5H148Q156 5 160 2.500Q164 5 172 5H270Q279 5 284 9L317 41L284 73Q279 77 270 77H180Q167 78 160 86Q153 78 140 77H50Q41 77 36 73Z"/><path class="garis" d="M12 41L40 14Q44 11 51 11H269Q276 11 280 14L308 41L280 68Q276 71 269 71H177Q165 72 160 78Q155 72 143 71H51Q44 71 40 68Z"/></svg>';
 const KIRI = [['misi', 'Misi Harian', 'misi'], ['ganjaran', 'Ganjaran', 'ganjaran'], ['pencapaian', 'Pencapaian', 'pencapaian']];
-const KANAN = [['pakaian', 'Pakaian', 'baju'], ['masjid', 'Masjid', 'masjid'], ['tetapan', 'Tetapan', 'gear']];
-const PUSAT = [['kiblat', 'Kiblat', 'kompas'], ['tasbih', 'Tasbih', 'tasbih']];
-const BAWAH = [['laman', 'Utama', 'rumah'], ['solat', 'Belajar Solat', 'sejadah'], ['quran', 'Al-Quran', 'quran'], ['doa', 'Doa', 'doa'], ['profil', 'Profil', 'profil']];
+const KANAN = [['pakaian', 'Pakaian', 'baju'], ['masjid', 'Masjid', 'masjid'], ['tetapan', 'Tetapan', 'gelangsar']];
+const BAWAH = [['laman', 'Home', 'rumah'], ['solat', 'Belajar Solat', 'sejadah'], ['quran', 'Al-Quran', 'quran'], ['doa', 'Doa', 'doa'], ['profil', 'Profil', 'profil']];
 const CAHAYA = [['auto', 'Ikut waktu', 'jam'], ['pagi', 'Pagi', 'terbit'], ['tengah', 'Tengah hari', 'matahari'], ['petang', 'Petang', 'terbenam'], ['malam', 'Malam', 'bulan']];
 const DOA = [['Doa iftitah', ['if1', 'if2', 'if3', 'if4', 'if5', 'if6']], ['Duduk antara dua sujud', ['d1', 'd2', 'd3']], ['Doa qunut', ['q1', 'q2', 'q3', 'q4', 'q5', 'q6', 'q7a', 'q7b', 'q8', 'q9a', 'q9b', 'q10']], ['Selawat', ['s1', 's2', 's3', 's4', 's5', 's6']]];
 
@@ -20,12 +21,14 @@ export class PanelLobi {
   constructor(o) { Object.assign(this, o); this.bina(); this.dengar(); } // { lobi, kemajuan, solat, dataSolat, ingat, model, aksi: { mula, tukarModel, cahaya, tempat, bahasa, mutu } , keadaan() }
 
   bina() {
-    const plak = ([id, nama, i]) => el('button', { class: 'plak', 'data-buka': id }, el('span', { class: 'rupa', html: IKON[i] }), el('span', { class: 'nama', teks: nama }));
-    for (const [id, isi] of [['lKiri', KIRI], ['lKanan', KANAN]]) { $(id).innerHTML = PANJI; $(id).append(...isi.map(plak)); }
-    $('lPusat').append(...PUSAT.map(([id, nama, i]) => el('button', { class: 'lAlat', 'data-buka': id }, el('span', { html: IKON[i], 'aria-hidden': 'true' }), el('span', { class: 'nama', teks: nama }))));
-    $('lGear').innerHTML = IKON.gear;
-    $('lBawah').append(...BAWAH.map(([id, nama, i]) => el('button', { 'data-nav': id, 'aria-current': id === 'laman' ? 'page' : undefined }, el('span', { class: 'rupa', html: IKON[i] }), el('span', { class: 'nama', teks: nama }))));
-    $('lCahayaPilih').append(...CAHAYA.map(([id, nama, i]) => el('button', { role: 'radio', 'data-cahaya': id }, el('span', { html: IKON[i], 'aria-hidden': 'true' }), el('span', { teks: nama }))));
+    document.getElementById('takrif').innerHTML = TAKRIF;
+    const plak = ([id, nama, i]) => el('button', { class: 'plak', 'data-buka': id }, el('span', { class: 'rupa', html: LENCANA + IKONL[i] }), el('span', { class: 'nama', teks: nama }));
+    $('lKiri').append(...KIRI.map(plak)); $('lKanan').append(...KANAN.map(plak));
+    // kiblat dan tasbih mengapit suis siang/malam
+    const alat = (id, nama, i) => el('button', { class: 'lAlatB', 'data-buka': id, 'aria-label': nama, html: IKONL[i] });
+    $('lAlat').append(alat('kiblat', 'Kiblat', 'kompas'), el('button', { id: 'lCahaya', role: 'switch', 'aria-label': 'Malam', html: `<i></i>${IKONL.matahari}${IKONL.bulan}` }), alat('tasbih', 'Tasbih', 'tasbih'));
+    $('lBawah').append(...BAWAH.map(([id, nama, i]) => el('button', { 'data-nav': id, 'aria-current': id === 'laman' ? 'page' : undefined }, el('span', { class: 'rupa', html: IKONL[i] }), el('span', { class: 'nama', teks: nama }))));
+    $('lGear').innerHTML = IKONL.gear; $('lLoceng').innerHTML = IKONL.loceng;
     $('lTutup').innerHTML = IKON.tutup; for (const k of ['waktu', 'tasbih', 'notifikasi']) this[k].sambung(this);
   }
 
@@ -35,11 +38,9 @@ export class PanelLobi {
       if (buka === 'kiblat') this.aksi.kiblat(); else if (buka) this.buka(buka, b); if (nav === 'solat') this.aksi.mula(); else if (nav && nav !== 'laman') this.buka(nav, b); else if (nav) this.tutup();
     });
     $('mulaBelajar').onclick = () => this.aksi.mula(); $('lProfil').onclick = e => this.buka('profil', e.currentTarget); $('lGear').onclick = e => this.buka('tetapan', e.currentTarget);
-    $('lCahaya').onclick = () => this.cahaya($('lCahayaPilih').hidden);
-    $('lCahayaPilih').onclick = e => { const c = e.target.closest('button')?.dataset.cahaya; if (c) { this.aksi.cahaya(c); this.cahaya(false); $('lCahaya').focus({ preventScroll: true }); } };
+    $('lCahaya').onclick = () => this.aksi.siangMalam(); $('lLoceng').onclick = e => this.buka('notifikasi', e.currentTarget);
     $('lTutup').onclick = $('lTirai').onclick = () => this.tutup();
-    $('kanvas').addEventListener('pointerdown', () => this.cahaya(false));
-    addEventListener('keydown', e => { if (!this.lobi.aktif) return; if (e.key === 'Escape') { this.cahaya(false); this.tutup(); } if (e.key === 'Tab' && this.kini) { const f = [...$('lHelai').querySelectorAll('button:not([disabled]),input,select,textarea')], a = document.activeElement; if (e.shiftKey && a === f[0]) { f.at(-1).focus(); e.preventDefault(); } else if (!e.shiftKey && a === f.at(-1)) { f[0].focus(); e.preventDefault(); } } });
+    addEventListener('keydown', e => { if (!this.lobi.aktif) return; if (e.key === 'Escape') this.tutup(); if (e.key === 'Tab' && this.kini) { const f = [...$('lHelai').querySelectorAll('button:not([disabled]),input,select,textarea')], a = document.activeElement; if (e.shiftKey && a === f[0]) { f.at(-1).focus(); e.preventDefault(); } else if (!e.shiftKey && a === f.at(-1)) { f[0].focus(); e.preventDefault(); } } });
     this.pembaca.addEventListener('tutup', () => this.kini === 'quran' && this.isi());
     this.kemajuan.addEventListener('ubah', () => this.lukis()); Bahasa.apabila(() => this.lukis());
     let y0 = null; $('lHelai').addEventListener('touchstart', e => { y0 = e.target.closest('header') ? e.touches[0].clientY : null; }, { passive: true }); $('lHelai').addEventListener('touchend', e => { if (y0 !== null && e.changedTouches[0].clientY - y0 > 40) this.tutup(); y0 = null; }, { passive: true });
@@ -47,25 +48,26 @@ export class PanelLobi {
   }
 
   papar(b) { $('lobi').hidden = !b; if (b) { document.body.classList.add('diLobi'); // dibuang oleh mula.js selepas kamera sampai ke avatar
-       this.lukis(); this.ruang(); } else { this.tutup(false); this.cahaya(false); } }
-  cahaya(b) { $('lCahayaPilih').hidden = !b; $('lCahaya').setAttribute('aria-expanded', b); }
+       this.lukis(); this.ruang(); } else this.tutup(false); }
 
   // kawasan babak yang tidak dilindungi UI, supaya avatar dan Kaabah sentiasa kelihatan
   ruang() {
-    if ($('lobi').hidden) return; const m = $('lMula').getBoundingClientRect(), b = $('lBawah').getBoundingClientRect(), a = $('lAtas').getBoundingClientRect(), k = $('lKiri').getBoundingClientRect(), n = $('lKanan').getBoundingClientRect(), tegak = innerHeight > innerWidth;
-const q = $('lPusat').getBoundingClientRect();
-    this.lobi.ruang = { kiri: k.right, kanan: innerWidth - n.left, pusat: q.left, pusatBawah: q.bottom, relBawah: k.bottom, logo: document.querySelector('#lAtas .jenama').getBoundingClientRect().left + document.querySelector('#lAtas .jenama span').offsetWidth + 40, ...(tegak ? { atas: a.bottom, bawah: innerHeight - m.top + 6 } : { atas: Math.min(a.bottom, 30), bawah: innerHeight - Math.min(b.top, innerWidth < 900 ? b.top : m.top) + 6 }) };
+    if ($('lobi').hidden) return; const R = n => $(n).getBoundingClientRect(), m = R('lMula'), b = R('lBawah'), a = R('lAlat'), q = R('lPusat'), k = R('lKiri'), n = R('lKanan'), w = innerWidth, h = innerHeight, tegak = h > w;
+    this.lobi.ruang = { kiri: k.right, kanan: w - n.left, relAtas: k.top, relBawah: k.bottom, atas: tegak ? Math.max(a.bottom, q.bottom) : q.bottom, bawah: h - m.top - (tegak ? 0 : 8), pinggir: tegak ? w * .035 : 0 };
+    const kunci = [w, h, b.top, b.left].join(); if (kunci !== this.kunciBingkai) { this.kunciBingkai = kunci; const s = $('lBingkai'); s.setAttribute('viewBox', `0 0 ${w} ${h}`); s.innerHTML = bingkai(w, h, { tegak, kepala: tegak ? 0 : R('lPlat').bottom + 1, nav: h - b.top, navKiri: b.left, pendek: tegak && h <= 760 }); }
   }
 
   lukis() {
     const j = this.kemajuan, h = j.tahap(), w = j.menunggu, s = this.keadaan();
-    $('lNama').textContent = j.d.nama || t('Tetamu'); $('lTahap').textContent = t('Tahap {n}', { n: h.n }); $('lProfil').setAttribute('aria-label', t('Profil')); $('lGelang').style.setProperty('--k', h.nisbah * 360 + 'deg'); $('lGelang').firstElementChild.textContent = h.n;
-    $('lCahaya').innerHTML = IKON[{ pagi: 'terbit', tengah: 'matahari', petang: 'terbenam', malam: 'bulan' }[s.mod]]; for (const b of $('lCahayaPilih').children) b.setAttribute('aria-checked', b.dataset.cahaya === s.cahaya);
+    $('lNama').textContent = j.d.nama || t('Tetamu'); $('lTahap').textContent = t('Tahap {n}', { n: h.n }); $('lProfil').setAttribute('aria-label', t('Profil')); $('lXP').style.setProperty('--k', h.nisbah); $('lMata').textContent = `${h.mata} / ${t('{n} mata', { n: h.mata + h.baki })}`;
+    const muka = `aset/profil/${s.jantina === 'wanita' ? 'wanita' : s.kepala === 'songkok' ? 'songkok' : 'serban'}.webp`; if ($('lMuka').getAttribute('src') !== muka) $('lMuka').src = muka;
+    $('lCahaya').setAttribute('aria-checked', String(s.mod === 'malam')); $('lCahaya').setAttribute('aria-label', t('Malam')); $('lCahaya').dataset.siap = '';
+    const mula = t('Mula Belajar Solat'), jarak = mula.indexOf(' '); if (this.teksMula !== mula) { this.teksMula = mula; $('mulaBelajar').innerHTML = MULA + `<i>${IKONL.main}</i>`; $('mulaBelajar').append(el('span', {}, ...(jarak > 0 && ['ms', 'en'].includes(Bahasa.kini) ? [el('b', { teks: mula.slice(0, jarak) }), ' ' + mula.slice(jarak + 1)] : [mula]))); }
     for (const [k, n] of Object.entries(w)) { const b = document.querySelector(`[data-buka=${k}]`); if (b) { n ? b.dataset.titik = n : delete b.dataset.titik; } }
     if (this.kini) this.isi();
   }
 
-  buka(id, dari) { if (this.kini !== id) this.lepas(); this.kini = id; if (id === 'waktu') this.waktu.tab = 'waktu'; if (id === 'tasbih') this.tasbih.buka(); this.doaBuka = this.ayatBuka = this.mesej = null; this.dari = dari; this.cahaya(false); this.isi(); $('lHelai').hidden = $('lTirai').hidden = false; for (const x of ['lAtas', 'lKiri', 'lKanan', 'lMula', 'lBawah']) $(x).inert = true; $('lIsi').scrollTop = 0; $('lTutup').focus({ preventScroll: true }); this.navKini(); }
+  buka(id, dari) { if (this.kini !== id) this.lepas(); this.kini = id; if (id === 'waktu') this.waktu.tab = 'waktu'; if (id === 'tasbih') this.tasbih.buka(); this.doaBuka = this.ayatBuka = this.mesej = null; this.dari = dari; this.isi(); $('lHelai').hidden = $('lTirai').hidden = false; for (const x of ['lAtas', 'lKiri', 'lKanan', 'lMula', 'lBawah']) $(x).inert = true; $('lIsi').scrollTop = 0; $('lTutup').focus({ preventScroll: true }); this.navKini(); }
   lepas() { this.hentiDoa(); if (this.kini === 'waktu') this.waktu.azan.henti(); if (this.kini === 'tasbih') this.tasbih.tutup(); this.waktu.tukar = false; }
   tutup(fokus = true) { if (!this.kini) return; this.lepas(); this.kini = null; $('lHelai').hidden = $('lTirai').hidden = true; for (const x of ['lAtas', 'lKiri', 'lKanan', 'lMula', 'lBawah']) $(x).inert = false; if (fokus) this.dari?.focus({ preventScroll: true }); this.navKini(); }
   navKini() { for (const b of $('lBawah').children) (b.dataset.nav === (this.kini && BAWAH.some(x => x[0] === this.kini) ? this.kini : 'laman')) ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); }
@@ -88,7 +90,7 @@ const q = $('lPusat').getBoundingClientRect();
     el('ul', { class: 'lSenarai' }, ...this.kemajuan.ganjaran().map(g => this.baris(t('Belajar {n} hari berturut-turut', { n: g.hari }), null, this.tuntut(g, g.mata, () => this.kemajuan.tuntutGanjaran(g.hari)))))]]; }
   hPencapaian() { return ['Pencapaian', el('ul', { class: 'lSenarai lLencana' }, ...this.kemajuan.pencapaian().map(p => el('li', { class: p.siap ? 'ada' : '' }, el('span', { class: 'rupa', html: PLAK + IKON[p.siap ? 'pencapaian' : 'kunci'] }), el('div', {}, el('b', { teks: t(p.nama) }), el('small', { teks: t(p.info) }), p.siap ? null : el('span', { class: 'lKira' }, this.bar(p.kini / p.sasar), el('small', { teks: `${p.kini}/${p.sasar}` }))))))]; }
   pilih(senarai, kini, buat) { return el('div', { class: 'lPilih', role: 'radiogroup' }, ...senarai.map(([id, nama, info, gambar]) => el('button', { role: 'radio', 'aria-checked': String(id === kini), klik: () => buat(id) }, gambar && el('img', { src: gambar, alt: '', loading: 'lazy' }), el('b', { teks: t(nama) }), info && el('small', { teks: t(info) })))); }
-  hPakaian() { return ['Pakaian', this.pilih(this.model.map(m => [m.id, m.nama, m.jantina === 'wanita' ? 'Telekung' : 'Baju Melayu dan songkok', `aset/posisi/${m.jantina === 'wanita' ? 'wanita' : 'lelaki'}/berdiri.webp`]), this.keadaan().model, id => this.aksi.tukarModel(id))]; }
+  hPakaian() { return ['Pakaian', [this.pilih(this.model.map(m => [m.id, m.nama, m.jantina === 'wanita' ? 'Telekung' : 'Baju Melayu', `aset/posisi/${m.jantina === 'wanita' ? 'wanita' : 'lelaki'}/berdiri.webp`]), this.keadaan().model, id => this.aksi.tukarModel(id)), this.keadaan().jantina !== 'wanita' && el('div', { class: 'lMedan' }, el('h3', { teks: t('Penutup kepala') }), el('div', { class: 'lSeg', role: 'radiogroup', 'aria-label': t('Penutup kepala') }, ...[['serban', 'Serban'], ['songkok', 'Songkok']].map(([v, n]) => el('button', { role: 'radio', 'data-f': 'kepala-' + v, 'aria-checked': String(this.keadaan().kepala === v), teks: t(n), klik: () => { this.aksi.kepala(v); this.isi(); } }))))]]; }
   hMasjid() { return ['Masjid', [el('p', { class: 'lNota', teks: t('Pilih tempat untuk mod Belajar Solat. Lobi kekal di Masjidil Haram.') }), this.pilih([['haram', 'Masjidil Haram', 'Menghadap Kaabah', 'aset/haram/kecil_haram.webp'], ['dewan', 'Dewan solat', 'Masjid 3D dengan mihrab', 'aset/haram/kecil_dewan.webp']], this.keadaan().tempat, id => { this.aksi.tempat(id); this.isi(); })]]; }
   hTetapan() {
     const s = this.keadaan(), seg = (nama, p, k, buat) => el('div', { class: 'lMedan' }, el('h3', { teks: t(nama) }), el('div', { class: 'lSeg', role: 'radiogroup', 'aria-label': t(nama) }, ...p.map(([v, n]) => el('button', { role: 'radio', 'aria-checked': String(v === k), teks: t(n), klik: () => { buat(v); this.isi(); } }))));

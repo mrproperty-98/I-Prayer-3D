@@ -1,5 +1,5 @@
 // Antara muka waktu solat: kad di lobi, helaian (Waktu, Jejak, Qada, Azan) dan kad masuk waktu.
-import { IKON } from './ikon.js';
+import { IKON, IKONL } from './ikon.js';
 import { el } from './lobi.js';
 import { Bahasa } from '../bahasa/bahasa.js';
 import { WAKTU, ZON } from '../ibadah/waktu.js';
@@ -13,6 +13,7 @@ const KREDIT = [['Ali Ahmed Mullah', [[A + 'IshaAzan14thOct2010ByAliAhmedMullah'
   ['Firas al-Qazzaz: ABO ABD AL RAHMAN', [['https://www.youtube.com/watch?v=-lRKRJT3wUA', 'YouTube'], [CC, 'CC BY 3.0']], 1], ['KLCC: Bryce Fegley', [[A + 'AzanZhurMasjidKlcc', 'archive.org']]], ['Doha dan azan Subuh', [[A + 'adhan.recordings.from.doha.qatar', 'archive.org']]], ['Nisad Efendija: nur-islam', [[A + 'EzanUzivo-NisadEfendija', 'archive.org']]],
   ['Aaqib Azeez: Atcovi', [['https://commons.wikimedia.org/wiki/File:The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3', 'Wikimedia Commons']]], ['Moazzambeg Mirza', [[A + 'IshaAzanByMoazzambegMirza07092013', 'archive.org']]]];
 
+const gerbang = () => el('span', { class: 'wGerbang', html: IKONL.gerbang, 'aria-hidden': 'true' }), anak = () => el('span', { class: 'wAnak', html: IKON.maju, 'aria-hidden': 'true' });
 export class PanelWaktu {
   constructor(o) { // { waktu, jejak, azan, jantina(), aksi: { solat(w), senyap() } }, panel lobi dipasang kemudian melalui sambung()
     Object.assign(this, o); this.tab = 'waktu'; this.hari = kodHari(); const d = new Date(); this.b = [d.getFullYear(), d.getMonth()];
@@ -34,7 +35,7 @@ export class PanelWaktu {
 
   pil() {
     const p = $('lWaktu'), n = this.waktu.seterusnya(); if (!p) return; p.classList.toggle('kosong', !n);
-    p.replaceChildren(...(n ? [el('span', { class: 'wBaris' }, el('b', { teks: t(WAKTU[n.w]) }), el('b', { teks: this.jam(n.t) })), el('small', { 'data-lagi': '', teks: this.lagi(n.t) }), this.titik(kodHari())] : [el('span', { html: IKON.jam, 'aria-hidden': 'true' }), el('b', { teks: t('Waktu solat') }), el('small', { teks: t('Tetapkan tempat anda') })]));
+    p.replaceChildren(...(n ? [gerbang(), el('span', { class: 'wUtama' }, el('small', { dir: 'auto', teks: `${t('Waktu solat')} (${this.waktu.namaTempat.split(',')[0]})` }), el('span', { class: 'wBaris' }, el('b', { teks: t(WAKTU[n.w]) }), el('b', { teks: this.jam(n.t) }))), el('span', { class: 'wSisa' }, el('small', { 'data-lagi': '', teks: this.lagi(n.t) }), this.titik(kodHari())), anak()] : [gerbang(), el('span', { class: 'wUtama' }, el('b', { teks: t('Waktu solat') }), el('small', { teks: t('Tetapkan tempat anda') })), anak()]));
   }
 
   // ---------- helaian ----------

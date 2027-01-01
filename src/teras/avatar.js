@@ -8,7 +8,7 @@ const _v = new THREE.Vector3(), _q = new THREE.Quaternion(), _p = new THREE.Quat
 
 // Rupa clayman: tanah liat halus dan porselin. Warna seragam, kilauan lembut, alun tangan yang sangat halus pada permukaan.
 // Tekstur asal kulit hanya dipakai untuk garis buku jari, kuku dan tapak tangan. Tiada kos tekstur tambahan.
-const LIAT = { Kulit: [.66, .475, .36, .46], Muka: [.66, .475, .36, .44], Songkok: [.022, .024, .032, .62], Rambut: [.040, .034, .032, .66] }; // merah, hijau, biru (linear), kekasaran
+const LIAT = { Kulit: [.66, .475, .36, .46], Muka: [.66, .475, .36, .44], Songkok: [.022, .024, .032, .62], Serban: [.80, .775, .73, .62], Rambut: [.040, .034, .032, .66] }; // merah, hijau, biru (linear), kekasaran
 function tanahLiat(b, o) {
   const [r, g, c, k] = LIAT[b.name], ada = !!b.map, kulit = b.name === 'Kulit' || b.name === 'Muka'; b.color.setRGB(r, g, c); b.roughness = k; b.roughnessMap = null; b.metalnessMap = null; b.sheen = 0; if (b.normalMap) b.normalScale.setScalar(.7);
   const skala = o.skeleton?.boneInverses[0]?.elements[0] || 1;
@@ -66,6 +66,7 @@ export class Avatar {
       if (o.material.name === 'BayangLantai') { o.renderOrder = 2; o.castShadow = o.receiveShadow = false; } else { o.castShadow = true; o.receiveShadow = true; }
     });
     // kain: bentuk campuran yang kesannya bawah 1.6 mm dilangkau supaya GPU telefon tidak dibebani
+    if (m.akar.getObjectByName('Serban')) m.akar.getObjectByName('Serban').visible = false; // asal: songkok. Lihat tutupKepala
     m.kain = [];
     let puncak = null;
     m.akar.traverse(o => { if (o.isMesh || o.isGroup) puncak ||= o.userData.puncak; });
@@ -79,7 +80,7 @@ export class Avatar {
   kemasBahan(b, o, m) {
     for (const t of [b.map, b.normalMap]) if (t) t.anisotropy = 4;
     if (b.name === 'BayangLantai') { b.depthWrite = false; b.transparent = true; b.toneMapped = false; return; }
-    if (b.name === 'Kulit' || b.name === 'Muka' || b.name === 'Songkok' || b.name === 'Rambut') return tanahLiat(b, o);
+    if (b.name === 'Kulit' || b.name === 'Muka' || b.name === 'Songkok' || b.name === 'Serban' || b.name === 'Rambut') return tanahLiat(b, o);
     if (b.name === 'KainAtas' || b.name === 'KainBawah') {
       b.normalScale.setScalar(0.2); b.roughness = .6; b.envMapIntensity = 1.05;
       const bawah = b.name === 'KainBawah';
@@ -115,7 +116,7 @@ export class Avatar {
   async pakai(m, sumber) {
     if (this.kini) this.akar.remove(this.kini.akar);
     this.pandu?.lepas(); this.pandu = null;
-    this.kini = m; this.simpanNafas?.clear();
+    this.kini = m; this.simpanNafas?.clear(); this.tutupKepala();
     if (!m.lengkap && sumber) { this.pandu = new Sasaran(sumber, m); this.akar.add(sumber.akar); this.pemacu = sumber; } else this.pemacu = m;
     this.akar.add(m.akar);
     this.akar.updateMatrixWorld(true);
@@ -156,6 +157,9 @@ export class Avatar {
     }
     if (n < .002) { for (const [t, s] of S) if (t.quaternion.equals(s.tulis)) t.quaternion.copy(s.asal); S.clear(); }
   }
+
+  // serban atau songkok: dua mesh pada tulang kepala yang sama, satu sahaja dilukis
+  tutupKepala(k = this.kepala) { this.kepala = k || 'songkok'; for (const m of [this.kini, this.pemacu]) { const s = m?.akar.getObjectByName('Serban'), g = m?.akar.getObjectByName('Songkok'); if (s) { s.visible = this.kepala === 'serban'; if (g) g.visible = !s.visible; const r = m.akar.getObjectByName('Rambut'); if (r) r.visible = !s.visible; } } }
 
   titik(nama, sasar = new THREE.Vector3()) { const t = this.pemacu?.tulang[nama]; return t ? sasar.setFromMatrixPosition(t.matrixWorld) : sasar.set(0, 1, 0); }
 

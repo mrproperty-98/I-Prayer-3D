@@ -45,6 +45,13 @@ try:
     semak('Tanda solat hari ini, titik pada kad lobi bertambah',e("return J.siap('2027-01-01').join()")=='subuh,zuhur' and g.locator('#lWaktu .ada').count()==2)
     buka(g);semak('Kekal selepas aplikasi dibuka semula',g.locator('#lWaktu .ada').count()==2 and '4:42' in g.locator('#lWaktu').inner_text())
     # ---------- jejak dan qada ----------
+    asalSaiz=g.viewport_size;buruk=[]
+    for w_,h_ in((300,620),(360,640),(360,780),(412,915),(640,360),(915,412),(1366,768)):
+        g.set_viewport_size({'width':w_,'height':h_});g.wait_for_timeout(250)
+        for bhs in('ms','ta','ar'):
+            r=g.evaluate("async b=>{await iprayer3d.Bahasa.pilih(b);const q=x=>document.querySelector(x).getBoundingClientRect(),W=q('#lWaktu'),out=[];for(const s of ['#lPlat','[data-buka=kiblat]','#lCahaya','[data-buka=tasbih]']){const r=q(s);if(Math.min(W.right,r.right)-Math.max(W.left,r.left)>1&&Math.min(W.bottom,r.bottom)-Math.max(W.top,r.top)>1)out.push(s)}const a=q('#lWaktu .wBaris b:last-child'),s=q('#lWaktu .wSisa');if(Math.min(a.right,s.right)-Math.max(a.left,s.left)>1)out.push('masa');return out}",bhs)
+            if r:buruk.append((w_,h_,bhs,r))
+    g.evaluate("iprayer3d.Bahasa.pilih('ms')");g.set_viewport_size(asalSaiz);semak('Plat waktu solat muat pada semua saiz dan bahasa',not buruk,str(buruk[:6]))
     g.locator('#lWaktu').tap();tab('jejak');g.locator('[data-f=x-subuh]').tap();semak('Tertinggal menggantikan tanda Dah solat',e("return J.hari('2027-01-01').sort().join()")=='xsubuh,zuhur')
     semak('Solat yang belum masuk waktu tidak boleh ditanda tertinggal',g.locator('[data-f=x-asar]').is_disabled() and not g.locator('[data-f=x-zuhur]').is_disabled())
     semak('Hari akan datang tidak boleh dipilih',g.locator('[data-f="h-2027-01-02"]').is_disabled() and g.locator('[data-f=selepas]').is_disabled())
