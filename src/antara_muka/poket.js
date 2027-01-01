@@ -17,10 +17,10 @@ export class PanelPoket {
     Object.assign(this, { lokasi, waktu, panelWaktu, poket, pentas, aksi }); this.buka = this.sejajar = this.kamera = false; this.hala = null; this.getar = this.teksPada = 0;
     lokasi.addEventListener('ubah', () => this.kira()); waktu.addEventListener('ubah', () => this.kira()); Bahasa.apabila(() => this.buka && this.bina());
     document.addEventListener('visibilitychange', () => { if (document.hidden) this.tutupKamera(); }); addEventListener('resize', () => this.buka && this.ruang());
-    $('poket').addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (this.kamera) this.tutupKamera(); else if (!$('pKalibrasi').hidden) this.kalibrasi(false); else this.aksi.keluar(); });
+    $('poket').addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (this.kamera) this.tutupKamera(); else if (!$('pKalibrasi').hidden) this.kalibrasi(false); else if (!$('pTempatLain').hidden) this.tukarLokasi(false); else this.aksi.keluar(); });
   }
   // mesti dipanggil dari satu tekanan butang, supaya iPhone boleh meminta kebenaran sensor
-  papar() { this.buka = true; this.hala = null; this.sejajar = false; Kompas.minta(); this.bina(); $('poket').hidden = false; document.body.classList.add('diPoket'); this.kira(); this.lokasi.cari(); this.ruang(); $('pKeluar').focus({ preventScroll: true }); }
+  papar() { this.buka = true; this.hala = null; this.sejajar = false; Kompas.minta(); this.bina(); $('poket').hidden = false; document.body.classList.add('diPoket'); this.kira(); this.lokasi.mula(); this.ruang(); $('pKeluar').focus({ preventScroll: true }); }
   sorok() { this.tutupKamera(); this.buka = false; $('poket').hidden = true; document.body.classList.remove('diPoket'); Kompas.lepas(); this.lokasi.lupa(); }
 
   bina() {
@@ -29,14 +29,23 @@ export class PanelPoket {
       el('header', {}, el('button', { id: 'pKeluar', 'aria-label': t('Kembali ke lobi'), html: IKON.undur, klik: () => this.aksi.keluar() }), el('h1', { teks: t('Kompas Kiblat') }), el('button', { id: 'pStatus', klik: () => this.kalibrasi(true) }, el('i', { 'aria-hidden': 'true' }), el('span', { class: 'sr', teks: t('Status sensor') }), el('b'))),
       el('section', { id: 'pKad' }, el('div', { class: 'pArah', role: 'status' }, el('b', { id: 'pTajuk' }), el('p', { id: 'pNota' })), el('button', { class: 'lTuntut', id: 'pIzin', hidden: true, teks: t('Benarkan sensor'), klik: () => { Kompas.cubaSemula(); } }),
         el('dl', { class: 'pNilai' }, nilai('pKiblat', 'Arah kiblat'), nilai('pHala', 'Hala telefon'), nilai('pBeza', 'Beza'), nilai('pJarak', 'Jarak ke Kaabah')),
-        el('div', { class: 'pTempat' }, el('p', { id: 'pLokasi', role: 'status' }), el('button', { class: 'wPaut', id: 'pCari', teks: t('Cari semula'), klik: () => this.lokasi.cari() })), el('div', { id: 'pZon', hidden: true }),
+        el('div', { class: 'pTempat' }, el('p', { id: 'pLokasi', role: 'status' }), el('button', { class: 'wPaut', id: 'pCari', hidden: true, teks: t('Cuba lagi'), klik: () => this.lokasi.gunaGps() }), el('button', { class: 'wPaut', id: 'pTukar', teks: t('Tukar lokasi'), klik: () => this.tukarLokasi(true) })), el('div', { id: 'pZon', hidden: true }),
         el('div', { class: 'pButang' }, el('button', { id: 'pBetul', teks: t('Kalibrasi'), klik: () => this.kalibrasi(true) }), el('button', { id: 'pKamera', teks: t('Guna kamera'), klik: () => this.bukaKamera() }))),
-      el('div', { id: 'pKalibrasi', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'pKTajuk', hidden: true }, el('div', {}, el('div', { class: 'pLapan', html: '<svg viewBox="0 0 240 120" aria-hidden="true"><path d="M120 60C150 15 215 15 215 60S150 105 120 60 25 15 25 60 90 105 120 60Z"/><g><rect x="-11" y="-20" width="22" height="40" rx="5"/><path d="M-3 15H3"/><animateMotion dur="3.6s" repeatCount="indefinite" path="M120 60C150 15 215 15 215 60S150 105 120 60 25 15 25 60 90 105 120 60Z"/></g></svg>' }),
+      el('div', { id: 'pKalibrasi', class: 'pDialog', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'pKTajuk', hidden: true }, el('div', {}, el('div', { class: 'pLapan', html: '<svg viewBox="0 0 240 120" aria-hidden="true"><path d="M120 60C150 15 215 15 215 60S150 105 120 60 25 15 25 60 90 105 120 60Z"/><g><rect x="-11" y="-20" width="22" height="40" rx="5"/><path d="M-3 15H3"/><animateMotion dur="3.6s" repeatCount="indefinite" path="M120 60C150 15 215 15 215 60S150 105 120 60 25 15 25 60 90 105 120 60Z"/></g></svg>' }),
         el('h2', { id: 'pKTajuk', teks: t('Kalibrasi kompas') }), el('p', { teks: t('Gerakkan telefon membentuk angka 8 beberapa kali, perlahan-lahan. Jauhkan daripada besi, magnet, kereta dan sarung telefon bermagnet.') }), el('p', { class: 'pKStatus', id: 'pKStatus', role: 'status' }),
-        el('button', { class: 'lTuntut', id: 'pCubaSensor', teks: t('Cuba semula sensor'), klik: () => { Kompas.cubaSemula(); this.hala = null; } }), el('button', { class: 'wPaut', id: 'pSiap', teks: t('Siap'), klik: () => this.kalibrasi(false) }))));
+        el('button', { class: 'lTuntut', id: 'pCubaSensor', teks: t('Cuba semula sensor'), klik: () => { Kompas.cubaSemula(); this.hala = null; } }), el('button', { class: 'wPaut', id: 'pSiap', teks: t('Siap'), klik: () => this.kalibrasi(false) }))),
+      el('div', { id: 'pTempatLain', class: 'pDialog', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'pTTajuk', hidden: true }));
     this.ruang(); this.teksPada = 0; if (this.buka) this.kira();
   }
   kalibrasi(b) { $('pKalibrasi').hidden = !b; $(b ? 'pCubaSensor' : 'pBetul').focus({ preventScroll: true }); }
+
+  // tukar lokasi: GPS telefon, atau zon JAKIM (zon yang sama dipakai untuk waktu solat)
+  tukarLokasi(b) {
+    const d = $('pTempatLain'); d.hidden = !b; if (!b) { d.replaceChildren(); return $('pTukar').focus({ preventScroll: true }); }
+    const s = this.panelWaktu.senaraiZon(), guna = el('button', { class: 'lTuntut pKedua', id: 'pGunaZon', teks: t('Guna zon ini'), klik: () => { const z = s.value; if (!z) return; this.tukarLokasi(false); if (z !== this.waktu.d.zon) this.waktu.tetap({ zon: z }); this.lokasi.gunaZon(); } }); s.id = 'pSenaraiZon'; guna.disabled = !s.value; s.onchange = () => { guna.disabled = !s.value; };
+    d.replaceChildren(el('div', {}, el('h2', { id: 'pTTajuk', teks: t('Tukar lokasi') }), el('p', { teks: t('Arah kiblat dikira daripada tempat anda.') }), el('button', { class: 'lTuntut', id: 'pGunaGps', teks: t('Guna GPS telefon'), klik: () => { this.tukarLokasi(false); this.lokasi.gunaGps(); } }),
+      el('label', { class: 'lMedan' }, el('b', { teks: t('Atau pilih zon JAKIM (Malaysia)') }), s), guna, el('p', { class: 'pKecil', teks: t('Zon ini juga dipakai untuk waktu solat.') }), el('button', { class: 'wPaut', id: 'pTBatal', teks: t('Batal'), klik: () => this.tukarLokasi(false) }))); $('pGunaGps').focus({ preventScroll: true });
+  }
 
   // kawasan yang tidak dilindungi kad: kompas diletakkan di tengahnya
   ruang() { const h = $('poket').querySelector('header')?.getBoundingClientRect(), k = $('pKad')?.getBoundingClientRect(); if (!h || !k.width) return; const r = this.poket.ruang, kiri = k.left < 20; if (innerHeight > innerWidth) Object.assign(r, { atas: h.bottom, bawah: innerHeight - k.top, kiri: 0, kanan: 0 }); else Object.assign(r, { atas: 20, bawah: 0, kiri: kiri ? k.right : 0, kanan: kiri ? 0 : innerWidth - k.left }); }
@@ -45,8 +54,8 @@ export class PanelPoket {
     if (!this.buka) return; const p = this.titik = this.lokasi.titik, L = this.lokasi.keadaan, d = new Date(); this.kiblat = p ? arah(p.lat, p.lon) : null; this.magnet = p ? sudutMagnet(p.lat, p.lon, d.getFullYear() + d.getMonth() / 12) : 0; this.km = p ? jarak(p.lat, p.lon) : null;
     const nombor = (n, o) => new Intl.NumberFormat(Bahasa.kini === 'ar' ? 'en' : undefined, o).format(n); tulis($('pKiblat'), p ? `${Math.round(pusing(this.kiblat)) % 360}°` : '–'); tulis($('pJarak'), p ? `${nombor(this.km, { maximumFractionDigits: this.km < 20 ? 1 : 0 })} km` : '–');
     let n = ''; if (L === 'mencari') n = t('Mencari lokasi'); else if (p?.jenis === 'gps') { const lari = p.ralat ? Math.atan2(p.ralat / 1e3, Math.max(.01, this.km)) / R : 0, r = p.ralat === null ? '' : p.ralat < 1000 ? `± ${Math.round(p.ralat)} m` : `± ${nombor(p.ralat / 1e3, { maximumFractionDigits: 1 })} km`; n = lari > 2 ? t('Lokasi kurang tepat ({r}). Arah kiblat boleh lari {n}°.', { r, n: Math.round(lari) }) : p.ralat > 5000 ? t('Lokasi kurang tepat ({r}), tapi arah kiblat hampir sama.', { r }) : `${t('Lokasi semasa')} ${r}`; } else n = `${t(LOKASI[L] || '')}${p ? ` ${t('Arah ini anggaran dari zon {z}.', { z: this.waktu.namaTempat })}` : ''}`;
-    tulis($('pLokasi'), n.trim()); $('pCari').disabled = L === 'mencari'; $('pCari').textContent = t(p?.jenis === 'gps' ? 'Cari semula' : 'Cuba lagi');
-    const z = $('pZon'), perlu = !p && L !== 'mencari' && L !== 'kosong'; z.hidden = !perlu; if (perlu && !z.firstChild) z.append(el('label', { class: 'lMedan' }, el('b', { teks: t('Atau pilih zon JAKIM (Malaysia)') }), this.panelWaktu.senaraiZon())); if (!perlu) z.replaceChildren(); this.teksPada = 0; this.ruang();
+    tulis($('pLokasi'), n.trim()); $('pCari').hidden = !LOKASI[L];
+    const z = $('pZon'), perlu = !p && !!LOKASI[L]; z.hidden = !perlu; $('pTukar').hidden = perlu; if (perlu && !z.firstChild) z.append(el('label', { class: 'lMedan' }, el('b', { teks: t('Atau pilih zon JAKIM (Malaysia)') }), this.panelWaktu.senaraiZon())); if (!perlu) z.replaceChildren(); this.teksPada = 0; this.ruang();
   }
 
   // dipanggil setiap bingkai. Pulangkan bacaan untuk kompas 3D

@@ -11,6 +11,8 @@
 ## Arah
 Koordinat Kaabah 21.422487, 39.826206. Arah awal bulatan besar, dinormalkan 0 hingga 360°. Tiada arah tetap: jika lokasi tidak diketahui, tiada arah dipaparkan. Jika pengguna telah memilih zon JAKIM, pusat zon dipakai dan ditanda sebagai anggaran.
 
+**Tukar lokasi** (pada kad kompas) menukar sumber kepada GPS telefon atau zon JAKIM. Zon yang dipilih juga menjadi zon waktu solat. Hanya pilihan sumber (`gps` atau `zon`) diingat; koordinat GPS tidak disimpan. Di Semenanjung, arah kiblat hanya antara 291° dan 293° bagi semua zon, jadi arah yang lari jauh biasanya berpunca daripada sensor, bukan lokasi.
+
 ## Sensor
 | Peranti | Sumber | Ketepatan |
 |---|---|---|
