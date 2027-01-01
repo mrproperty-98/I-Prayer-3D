@@ -73,7 +73,7 @@ try:
     g.locator('#wPenuh').tap();g.wait_for_timeout(200);g.locator('#wTutup').tap();semak('Tutup menghentikan azan',g.locator('#wKad').is_hidden() and e("return Z.suara.paused"));ke('1T19:16:40');g.wait_for_timeout(200);semak('Sekali sahaja bagi setiap waktu',g.locator('#wKad').is_hidden())
     semak('Kad lobi bertukar kepada Isyak, suasana ikut waktu sebenar','Isyak' in g.locator('#lWaktu').inner_text())
     e("i.solat.keadaan='jalan';return 0");ke('1T20:31:10');g.wait_for_timeout(200);a=g.locator('#wKad').is_hidden();e("i.solat.keadaan='sedia';return 0");ke('1T20:33:10');semak('Tidak mengganggu semasa solat, dan tidak berbunyi lewat',a and g.locator('#wKad').is_hidden())
-    ke('2T06:06:08');g.wait_for_timeout(300);semak('Subuh: dua takbir sahaja, azan penuh tidak ditawarkan (tiada rakaman azan Subuh)',g.locator('#wKad').is_visible() and g.locator('#wPenuh').count()==0)
+    ke('2T06:06:08');g.wait_for_timeout(300);a=g.locator('#wKad').is_visible();g.locator('#wPenuh').tap();g.wait_for_timeout(300);semak('Subuh: azan penuh guna rakaman azan Subuh',a and g.evaluate('__bunyi.at(-1)')=='subuh.mp3',str(g.evaluate('__bunyi')))
     g.locator('#wMula').tap();g.wait_for_function("!iprayer3d.lobi.aktif&&document.body.classList.contains('modSolat')",timeout=30000);semak('Mula solat membuka Solat penuh dengan waktu itu',e("return i.panelSolat.o.waktu+','+i.solat.keadaan")=='subuh,sedia' and 'Subuh' in g.locator('#sMula').inner_text())
     c.close()
     # ---------- suasana ----------

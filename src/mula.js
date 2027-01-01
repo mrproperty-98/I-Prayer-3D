@@ -17,7 +17,14 @@ import { Lobi } from './lobi/lobi.js';
 import { Kemajuan } from './lobi/kemajuan.js';
 import { PanelLobi } from './antara_muka/lobi.js';
 import { PanelWaktu } from './antara_muka/waktu.js';
-import { Waktu } from './ibadah/waktu.js';
+import { PanelPoket, MATA } from './antara_muka/poket.js';
+import { Lokasi } from './ibadah/lokasi.js';
+import { Poket } from './poket/poket.js';
+import { PanelTasbih } from './antara_muka/tasbih.js';
+import { PanelNotifikasi } from './antara_muka/notifikasi.js';
+import { Tasbih } from './ibadah/tasbih.js';
+import { Notifikasi } from './ibadah/notifikasi.js';
+import { Waktu, WAKTU } from './ibadah/waktu.js';
 import { JejakSolat } from './ibadah/jejak.js';
 import { Azan } from './ibadah/azan.js';
 import { Pembaca } from './quran/pembaca.js';
@@ -67,6 +74,8 @@ async function mula() {
   const pembaca = new Pembaca({ ingat, imam: dataSolat.imam }), azan = new Azan({ ingat, waktu, sibuk: () => ['jalan', 'jeda'].includes(solat.keadaan) });
   const panelWaktu = new PanelWaktu({ waktu, jejak: jejakSolat, azan, jantina: () => (panel.kiniModel?.jantina === 'wanita' ? 'wanita' : 'lelaki'), aksi: { senyap: () => { pembaca.bacaan.henti(); panelLobi?.hentiDoa(); }, solat: w => bukaSolat(w) } });
 
+  const poket = new Poket({ pentas, avatar, pemain, lobi }), lokasi = new Lokasi(waktu), panelPoket = new PanelPoket({ lokasi, waktu, panelWaktu, poket, pentas, aksi: { keluar: () => tutupPoket() } }), tasbih = new Tasbih(ingat), noti = new Notifikasi({ ingat, waktu, jejak: jejakSolat, nama: () => kemajuan.d.nama || '', bahasa: () => Bahasa.kini }); Bahasa.apabila(() => noti.segar());
+
   // ---------- lobi ----------
   let panelLobi = null, pilihTempat = ingat.baca('tempat', 'haram') === 'dewan' ? 'dewan' : 'haram';
   const tabir = document.getElementById('tabir'), rehat = ms => new Promise(y => setTimeout(y, ms));
@@ -85,15 +94,25 @@ async function mula() {
     if (pilihTempat !== 'haram') { jemaah.papar(false); await tukarTempat(pilihTempat); }
     panelSolat.mod('solat'); panelSolat.mulaWirid('doa'); panel.ruang(); document.body.classList.remove('diLobi');
   };
+  // Pocket Qibla: antara muka lobi disorok, avatar mengeluarkan kompas, jemaah berehat semasa kompas dipakai
+  const bukaPoket = async () => {
+    if (!lobi.aktif || lobi.gerak || poket.aktif) return; pentas.abai(5000); lobi.cuti = true; lobi.seretKe = lobi.seret = 0; panelLobi.papar(false); panelPoket.papar();
+    await poket.buka(MATA[Bahasa.kini] || MATA.ms, { segera: matchMedia('(prefers-reduced-motion:reduce)').matches }); if (poket.fasa === 'guna') jemaah.papar(false);
+  };
+  const tutupPoket = async () => {
+    if (!poket.aktif || poket.fasa === 'tutup') return; panelPoket.sorok(); pentas.abai(4000); jemaah.papar(true);
+    if (poket.fasa === 'buka') { tabir.className = ''; tabir.hidden = false; await rehat(300); poket.buang(); lobi.pose(true); tabir.classList.add('buka'); setTimeout(() => { tabir.hidden = true; }, 500); } else await poket.tutup(); // ditutup sebelum kompas sempat keluar: terus kembali
+    lobi.cuti = false; panelLobi.papar(true); document.querySelector('[data-buka=kiblat]').focus({ preventScroll: true });
+  };
   // dari kad masuk waktu: terus ke Solat penuh dengan waktu itu dipilih. Pengguna masih menekan Mula sendiri
-  const bukaSolat = async w => { pembaca.tutup(); if (lobi.aktif) await mulaBelajar(); panelSolat.mod('solat'); panelSolat.o.waktu = w; panelSolat.lukis(); panel.ruang(); };
+  const bukaSolat = async w => { pembaca.tutup(); if (poket.aktif) await tutupPoket(); if (lobi.aktif) await mulaBelajar(); panelSolat.mod('solat'); panelSolat.o.waktu = w; panelSolat.lukis(); panel.ruang(); };
   const keLobi = async () => {
     if (lobi.aktif || lobi.gerak) return; pentas.abai(3500); if (solat.keadaan !== 'sedia') solat.tamat(); panelSolat.mod('posisi'); panel.tutup(); panel.penerangan(false); pemain.berturut = pemain.ulang = false;
     if (tempat.kini !== 'haram') { await tukarTempat('haram'); lobi.masuk({ segera: true }); } else lobi.masuk(); panelLobi.papar(true);
   };
   const kembali = document.getElementById('kembali'); kembali.innerHTML = IKON.undur + '<span>iPrayer<b>3D</b></span>'; kembali.onclick = keLobi;
-  panelLobi = new PanelLobi({ pembaca, waktu: panelWaktu, lobi, kemajuan, solat, dataSolat, ingat, model, wirid, minitWirid: () => panelSolat.minitWirid(), keadaan: () => ({ mod: tempat.mod, cahaya, tempat: pilihTempat, model: panel.kiniModel?.id, jantina: panel.kiniModel?.jantina === 'wanita' ? 'wanita' : 'lelaki', mutu: ingat.baca('ringan') ? 'ringan' : 'auto' }),
-    aksi: { mula: mulaBelajar, mulaWirid, bacaQuran: (h, x) => pembaca.bukaDi(h, x), tukarModel, cahaya: pilihCahaya, bahasa: panel.tukarBahasa, tempat: t => { pilihTempat = t; ingat.tulis('tempat', t); }, mutu: v => { const r = v === 'ringan'; ingat.tulis('ringan', r ? '1' : ''); ingat.tulis('mutu2', r ? 3 : 0); pentas.siling = r ? 3 : 0; pentas.tukarMutu(r ? Math.max(3, pentas.mutu) : pentas.mutuAsal); } } });
+  panelLobi = new PanelLobi({ pembaca, waktu: panelWaktu, tasbih: new PanelTasbih({ tasbih, bacaan: dataSolat.bacaan }), notifikasi: new PanelNotifikasi({ noti }), lobi, kemajuan, solat, dataSolat, ingat, model, wirid, minitWirid: () => panelSolat.minitWirid(), keadaan: () => ({ mod: tempat.mod, cahaya, tempat: pilihTempat, model: panel.kiniModel?.id, jantina: panel.kiniModel?.jantina === 'wanita' ? 'wanita' : 'lelaki', mutu: ingat.baca('ringan') ? 'ringan' : 'auto' }),
+    aksi: { kiblat: () => bukaPoket(), mula: mulaBelajar, mulaWirid, bacaQuran: (h, x) => pembaca.bukaDi(h, x), tukarModel, cahaya: pilihCahaya, bahasa: panel.tukarBahasa, tempat: t => { pilihTempat = t; ingat.tulis('tempat', t); }, mutu: v => { const r = v === 'ringan'; ingat.tulis('ringan', r ? '1' : ''); ingat.tulis('mutu2', r ? 3 : 0); pentas.siling = r ? 3 : 0; pentas.tukarMutu(r ? Math.max(3, pentas.mutu) : pentas.mutuAsal); } } });
   // jejak belajar: hanya apa yang benar-benar dibuat di mod belajar
   pemain.addEventListener('keadaan', () => { if (pemain.tamat && !pemain.modSolat && !lobi.aktif && pemain.kini) kemajuan.tontonPosisi(pemain.kini.id); });
   for (const i of ['baca', 'tarik']) document.getElementById(i).addEventListener('click', () => { if (document.body.classList.contains('buka')) kemajuan.bacaPenerangan(); });
@@ -119,12 +138,12 @@ async function mula() {
   const jimat = matchMedia('(pointer:coarse)').matches; let sela = false, lalu = performance.now(), masa = 0, berjalan = true, n = 0;
   const bingkai = kini => {
     if (!berjalan || document.hidden || pembaca.buka || !pentas.giliran(kini)) return;
-    if ((jimat || pentas.mutu >= 2) && lobi.tenang && !haram.peralihan && (sela = !sela)) return; // lobi yang tenang: 30 bingkai/s pada telefon dan laptop biasa
-    const dt = Math.min(0.1, Math.max(0, (kini - lalu) / 1000)); lalu = kini; masa += dt;
+    if ((jimat || pentas.mutu >= 2) && (poket.aktif ? poket.diam : lobi.tenang) && !haram.peralihan && (sela = !sela)) return; // lobi yang tenang: 30 bingkai/s pada telefon dan laptop biasa
+    const dt = Math.min(0.1, Math.max(0, (kini - lalu) / 1000)); lalu = kini; masa += dt; if (panelPoket.kamera) return panelPoket.lukisKamera(kini);
     const t0 = performance.now();
     solat.kemaskini(dt); avatar.kemaskini(pemain.kemaskini(dt), masa);
-    haram.sasarDepan = lobi.aktif ? 0 : 1; tempat.kemaskini(dt, pentas.mutu); tempat.ikut(avatar.titik('Hips'));
-    if (!lobi.kemaskini(dt)) kamera.kemaskini(dt);
+    haram.sasarDepan = lobi.aktif ? 0 : 1; tempat.kemaskini(dt, poket.dekat ? Math.max(3, pentas.mutu) : pentas.mutu); tempat.ikut(avatar.titik('Hips'));
+    if (!(poket.aktif && poket.kemaskini(dt, panelPoket.kemaskini(dt, kini))) && !lobi.kemaskini(dt)) kamera.kemaskini(dt);
     jemaah.cermin = panel.kiniModel?.jantina === 'wanita' ? -1 : 1; jemaah.kemaskini(dt, pentas.mutu);
     if (n++ % 6 === 0) panel.bingkai(); // panel tidak perlu dilukis semula setiap bingkai
     pentas.lukis();
@@ -143,8 +162,13 @@ async function mula() {
   // ambil avatar satu lagi ke cache pelayar semasa lapang, supaya tukar avatar lebih cepat
   if (!navigator.connection?.saveData) setTimeout(() => { for (const x of model) if (x.id !== m.info.id) fetch(x.url, { priority: 'low' }).then(r => r.arrayBuffer()).catch(() => {}); }, 6000);
 
+  // dari notifikasi: kad azan, atau senarai qada
+  const dariNoti = d => { if (['jalan', 'jeda'].includes(solat.keadaan)) return; if (WAKTU[d.azan] && d.azan !== 'syuruk') panelWaktu.masuk({ w: d.azan, nama: WAKTU[d.azan], t: +d.m || Date.now() }); else if (d.buka === 'qada') { pembaca.tutup(); if (lobi.aktif) panelWaktu.bukaTab('qada'); } };
+  navigator.serviceWorker?.addEventListener('message', e => dariNoti(e.data || {}));
+  const soal = new URLSearchParams(location.search); if (soal.has('azan') || soal.has('buka')) { history.replaceState(null, '', location.pathname); setTimeout(() => dariNoti({ azan: soal.get('azan'), m: soal.get('m'), buka: soal.get('buka') }), 700); }
+
   // untuk ujian automatik dan pembangunan
-  window.iprayer3d = { Bahasa, pembaca, pentas, masjid, haram, tempat, jemaah, lobi, kemajuan, wirid, panelSolat, waktu, jejakSolat, azan, panelWaktu, bukaSolat, mulaWirid, panelLobi, mulaBelajar, keLobi, avatar, pemain, kamera, panel, solat, panelSolat, suasana, tukarModel, bingkai, henti() { berjalan = false; }, siap: true };
+  window.iprayer3d = { Bahasa, pembaca, pentas, masjid, haram, tempat, jemaah, lobi, kemajuan, wirid, panelSolat, waktu, jejakSolat, azan, panelWaktu, poket, panelPoket, lokasi, bukaPoket, tutupPoket, tasbih, noti, dariNoti, bukaSolat, mulaWirid, panelLobi, mulaBelajar, keLobi, avatar, pemain, kamera, panel, solat, panelSolat, suasana, tukarModel, bingkai, henti() { berjalan = false; }, siap: true };
 }
 
 mula().catch(e => { console.error(e); gagal('Aplikasi tidak dapat dimuatkan. Semak sambungan internet, kemudian muat semula halaman.'); });

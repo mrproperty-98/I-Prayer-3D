@@ -17,6 +17,9 @@ export class Waktu extends EventTarget {
   simpan() { this.ingat.tulis('tempat2', JSON.stringify(this.d)); }
   get tz() { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch { return ''; } }
   get ada() { return !!this.d.zon || this.d.lat != null; }
+  get koordinat() { const z = ZON[this.d.zon]; return z ? [z[2], z[3]] : this.d.lat != null ? [this.d.lat, this.d.lon] : null; }
+  // untuk pelayan notifikasi: kod zon, atau koordinat yang dibundarkan kepada 0.1 darjah
+  get tempat() { const d = this.d; return d.zon ? { zon: d.zon } : d.lat != null ? { lat: +d.lat.toFixed(1), lon: +d.lon.toFixed(1), hanafi: !!d.hanafi } : null; }
   get zonMasa() { return this.d.zon ? 'Asia/Kuala_Lumpur' : undefined; }
 
   // zon JAKIM sentiasa ikut tarikh Malaysia; tempat lain ikut tarikh telefon
@@ -49,8 +52,8 @@ export class Waktu extends EventTarget {
 
   // mesti dipanggil dari satu tekanan butang. Koordinat dibundarkan (kira-kira 1 km) dan hanya dipakai untuk mencari zon
   lokasi() {
-    if (this.sibuk) return this.sibuk; this.nota = 'Mencari lokasi'; this.siar();
-    return this.sibuk = (async () => {
+    if (this.sibuk) return this.sibuk; this.nota = 'Mencari lokasi';
+    this.sibuk = (async () => {
       const p = await new Promise((y, x) => { if (!navigator.geolocation) return x({ code: 2 }); navigator.geolocation.getCurrentPosition(y, x, { timeout: 15000, maximumAge: 6e5, enableHighAccuracy: false }); }).catch(e => ({ e }));
       if (p.e) { this.nota = p.e.code === 1 ? 'Lokasi tak dibenarkan. Pilih zon di bawah, atau benarkan lokasi dalam tetapan telefon.' : 'Lokasi tak dapat dicari. Pilih zon di bawah.'; this.siar(); return false; }
       const la = +p.coords.latitude.toFixed(2), lo = +p.coords.longitude.toFixed(2);
@@ -60,7 +63,7 @@ export class Waktu extends EventTarget {
         if (z) { await this.tetap({ zon: z }); return true; }
       }
       await this.tetap({ lat: +la.toFixed(1), lon: +lo.toFixed(1) }); return true;
-    })().finally(() => { this.sibuk = null; });
+    })().finally(() => { this.sibuk = null; }); this.siar(); return this.sibuk;
   }
 
   // ---------- paparan ----------

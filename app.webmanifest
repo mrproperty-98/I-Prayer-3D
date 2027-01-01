@@ -1,0 +1,10 @@
+{
+  "name": "iPrayer 3D", "short_name": "iPrayer 3D", "lang": "ms",
+  "description": "Belajar solat dengan avatar 3D menghadap Kaabah, waktu solat, kiblat, tasbih, al-Quran dan doa.",
+  "id": "./", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#242B29", "theme_color": "#242B29",
+  "icons": [
+    { "src": "aset/ikon/192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "aset/ikon/512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "aset/ikon/topeng-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
