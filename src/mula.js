@@ -34,11 +34,11 @@ async function mula() {
 
   // suasana: 'auto' ikut jam telefon, atau pilihan tetap. Tetapan lama (siang/malam) masih difahami
   let cahaya = ingat.baca('cahaya') ?? { siang: 'tengah', malam: 'malam' }[ingat.baca('suasana')] ?? 'auto';
-  const suasana = (mod, p) => { if (mod === 'siang') mod = 'tengah'; tempat.suasana(mod, p); panel.suasanaKini(tempat.siang ? 'siang' : 'malam'); panelLobi?.lukis(); };
+  const suasana = (mod, p) => { if (mod === 'siang') mod = 'tengah'; pentas.abai(2600); tempat.suasana(mod, p); panel.suasanaKini(tempat.siang ? 'siang' : 'malam'); panelLobi?.lukis(); };
   const pilihCahaya = c => { cahaya = c; ingat.tulis('cahaya', c); suasana(c === 'auto' ? ikutWaktu() : c); };
   let giliran = 0;
   const tukarModel = async (id, info = peta.get(id)) => {
-    const g = ++giliran; panel.sibuk(true);
+    const g = ++giliran; panel.sibuk(true); pentas.abai(6000);
     try {
       const m = await avatar.muat(info);
       // model tanpa klip dipandu oleh avatar kita yang sama jantina
@@ -62,17 +62,17 @@ async function mula() {
     try { await tempat.pilih(t); suasana(tempat.mod, { segera: true }); } catch (e) { console.error(e); panel.maklum('Aplikasi tidak dapat dimuatkan. Semak sambungan internet, kemudian muat semula halaman.'); } finally { tabir.classList.add('buka'); setTimeout(() => { tabir.hidden = true; }, 500); }
   };
   const mulaBelajar = async () => {
-    if (!lobi.aktif || lobi.gerak) return; panelLobi.papar(false); if (!await lobi.keluar(data.posisi[0].kamera)) return;
+    if (!lobi.aktif || lobi.gerak) return; pentas.abai(3500); panelLobi.papar(false); if (!await lobi.keluar(data.posisi[0].kamera)) return;
     if (pilihTempat !== 'haram') await tukarTempat(pilihTempat);
     pemain.pergi(data.urutan[0]); panel.ruang(); panel.keadaan(); document.body.classList.remove('diLobi');
   };
   const keLobi = async () => {
-    if (lobi.aktif || lobi.gerak) return; if (solat.keadaan !== 'sedia') solat.tamat(); panelSolat.mod('posisi'); panel.tutup(); panel.penerangan(false); pemain.berturut = pemain.ulang = false;
+    if (lobi.aktif || lobi.gerak) return; pentas.abai(3500); if (solat.keadaan !== 'sedia') solat.tamat(); panelSolat.mod('posisi'); panel.tutup(); panel.penerangan(false); pemain.berturut = pemain.ulang = false;
     if (tempat.kini !== 'haram') { await tukarTempat('haram'); lobi.masuk({ segera: true }); } else lobi.masuk(); panelLobi.papar(true);
   };
   const kembali = document.getElementById('kembali'); kembali.innerHTML = IKON.undur + '<span>iPrayer<b>3D</b></span>'; kembali.onclick = keLobi;
   panelLobi = new PanelLobi({ lobi, kemajuan, solat, dataSolat, ingat, model, keadaan: () => ({ mod: tempat.mod, cahaya, tempat: pilihTempat, model: panel.kiniModel?.id, jantina: panel.kiniModel?.jantina === 'wanita' ? 'wanita' : 'lelaki', mutu: ingat.baca('ringan') ? 'ringan' : 'auto' }),
-    aksi: { mula: mulaBelajar, tukarModel, cahaya: pilihCahaya, bahasa: panel.tukarBahasa, tempat: t => { pilihTempat = t; ingat.tulis('tempat', t); }, mutu: v => { ingat.tulis('ringan', v === 'ringan' ? '1' : ''); ingat.tulis('mutu', v === 'ringan' ? 3 : 0); pentas.mutu = v === 'ringan' ? 3 : pentas.mutuAsal; pentas.pasangMutu(); } } });
+    aksi: { mula: mulaBelajar, tukarModel, cahaya: pilihCahaya, bahasa: panel.tukarBahasa, tempat: t => { pilihTempat = t; ingat.tulis('tempat', t); }, mutu: v => { const r = v === 'ringan'; ingat.tulis('ringan', r ? '1' : ''); ingat.tulis('mutu2', r ? 3 : 0); pentas.siling = r ? 3 : 0; pentas.tukarMutu(r ? Math.max(3, pentas.mutu) : pentas.mutuAsal); } } });
   // jejak belajar: hanya apa yang benar-benar dibuat di mod belajar
   pemain.addEventListener('keadaan', () => { if (pemain.tamat && !pemain.modSolat && !lobi.aktif && pemain.kini) kemajuan.tontonPosisi(pemain.kini.id); });
   for (const i of ['baca', 'tarik']) document.getElementById(i).addEventListener('click', () => { if (document.body.classList.contains('buka')) kemajuan.bacaPenerangan(); });
@@ -88,13 +88,16 @@ async function mula() {
   if (terus) { pemain.pergi(data.urutan[0], { segera: true }); panel.modelKini(m); panel.ruang(); kamera.ke({ ...pemain.kini.kamera, segera: true }); } else { lobi.masuk({ segera: true }); panel.modelKini(m); panelLobi.papar(true); }
 
   // gelung lukisan
-  pentas.mutuAsal = pentas.mutu; const mudah = +ingat.baca('mutu', pentas.mutu); if (mudah > pentas.mutu) { pentas.mutu = Math.min(3, mudah); pentas.pasangMutu(); }
-  pentas.selepasMutu = q => ingat.tulis('mutu', q);
+  // mutu yang dipelajari untuk peranti ini. "Ringan" ditetapkan oleh pengguna dan tidak naik semula
+  const mudah = ingat.baca('ringan') ? 3 : +ingat.baca('mutu2', pentas.mutu); if (mudah > pentas.mutu) { pentas.mutu = Math.min(4, mudah); pentas.pasangMutu(); }
+  if (ingat.baca('ringan')) pentas.siling = 3;
+  pentas.selepasMutu = q => { if (!ingat.baca('ringan')) ingat.tulis('mutu2', q); }; pentas.abai(4000);
+  if (pentas.kad === 'tiada' && !matchMedia('(pointer:coarse)').matches) setTimeout(() => panel.maklum('Pelayar ini melukis 3D tanpa kad grafik, jadi pergerakan mungkin perlahan. Hidupkan "graphics acceleration" dalam tetapan pelayar, kemudian buka semula pelayar.', 12000), 1500);
   const meter = new URLSearchParams(location.search).has('ukur') ? Object.assign(document.body.appendChild(document.createElement('output')), { id: 'meter' }) : null;
   const jimat = matchMedia('(pointer:coarse)').matches; let sela = false, lalu = performance.now(), masa = 0, berjalan = true, n = 0;
   const bingkai = kini => {
     if (!berjalan || document.hidden || !pentas.giliran(kini)) return;
-    if (jimat && lobi.tenang && !haram.peralihan && (sela = !sela)) return; // lobi yang tenang: 30 bingkai/s pada telefon
+    if ((jimat || pentas.mutu >= 2) && lobi.tenang && !haram.peralihan && (sela = !sela)) return; // lobi yang tenang: 30 bingkai/s pada telefon dan laptop biasa
     const dt = Math.min(0.1, Math.max(0, (kini - lalu) / 1000)); lalu = kini; masa += dt;
     const t0 = performance.now();
     solat.kemaskini(dt); avatar.kemaskini(pemain.kemaskini(dt), masa);
@@ -111,7 +114,7 @@ async function mula() {
   pentas.kanvas.addEventListener('webglcontextlost', e => { e.preventDefault(); panel.maklum('Paparan 3D terhenti seketika. Muat semula halaman jika tidak kembali.', 0); });
   panel.kemajuan(1); requestAnimationFrame(() => panel.siap());
   // jemaah latar dimuat selepas lobi kelihatan, kemudian muncul perlahan-lahan
-  const muatJemaah = () => jemaah.muat().catch(e => console.warn('Jemaah latar tidak dimuat:', e.message));
+  const muatJemaah = () => jemaah.muat().then(() => pentas.abai(1500)).catch(e => console.warn('Jemaah latar tidak dimuat:', e.message));
   if (terus) lobi.addEventListener('masuk', muatJemaah, { once: true }); else muatJemaah();
   // suasana automatik disemak setiap minit
   setInterval(() => { if (cahaya === 'auto' && !document.hidden && ikutWaktu() !== tempat.mod) suasana(ikutWaktu()); }, 60000);

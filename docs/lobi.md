@@ -15,6 +15,8 @@ Setiap gambar bangunan ada dua fail: `nama.webp` (warna) dan `nama_c.webp` (R ca
 - Pose doa menggunakan hujung klip `qunut`. Nafas dan bukaan lengan ditambah di atas klip di lobi sahaja (`Avatar.bernafas`); klip solat tidak diubah.
 
 ## Prestasi
+Mutu permulaan ikut kad grafik (`kadGrafik` dalam `src/teras/pentas.js`): telefon dan laptop tidak dikenali 1, laptop grafik kongsi 2, kad grafik berasingan 0, tiada kad grafik 4. Ia turun sendiri apabila perlahan, dan naik semula sehingga mutu permulaan selepas lama lancar. Jumlah piksel dihadkan supaya skrin besar tidak membebankan laptop.
+
 Tahap mutu 0 hingga 2: pantulan marmar dan semua jemaah. Tahap 3 ke atas: tiada pantulan, separuh jemaah. Lobi yang tenang dilukis 30 bingkai/s pada telefon. Tambah `?ukur=1` pada alamat untuk melihat kelajuan sebenar.
 
 ## Bina semula aset
