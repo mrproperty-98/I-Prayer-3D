@@ -9,7 +9,7 @@ export class Lobi extends EventTarget {
   constructor({ pentas, avatar, pemain, kamera, jemaah }) {
     super(); Object.assign(this, { p: pentas, avatar, pemain, kamera, jemaah }); this.aktif = false; this.gerak = null; this.masa = 0; this.seret = 0; this.ruang = { atas: 70, bawah: 190, kiri: 0, kanan: 0 };
     let x0 = null, s0 = 0; const k = pentas.kanvas;
-    k.addEventListener('pointerdown', e => { if (this.aktif && !this.gerak) { x0 = e.clientX; s0 = this.seret; } });
+    k.addEventListener('pointerdown', e => { if (this.aktif && !this.gerak && !this.cuti) { x0 = e.clientX; s0 = this.seret; } });
     addEventListener('pointermove', e => { if (x0 !== null) { this.seretKe = THREE.MathUtils.clamp(s0 + (e.clientX - x0) / pentas.lebar * 3.2, -1, 1); this.sentuh = true; } });
     for (const n of ['pointerup', 'pointercancel']) addEventListener(n, () => { x0 = null; this.seretKe = 0; });
     this.seretKe = 0;
@@ -25,6 +25,7 @@ export class Lobi extends EventTarget {
     const x = THREE.MathUtils.clamp((tegak ? w * .25 : Math.min(W * .30, A * .95)) / beza, .5, 1.75), xa = f * x / d, xk = f * x / jarak, tengah = r.kiri + W / 2 - (tegak ? xk + w * .045 : xk * .62 + xa * .38), y = h - r.bawah - A * .05 - f * MATA / d;
     return { x, d, fov: 2 * Math.atan(h / 2 / f) * D, ox: w / 2 - tengah, oy: h / 2 - y, f };
   }
+  get mata() { return MATA; }
   pasang(fov, ox, oy) { const c = this.p.kamera; c.fov = fov; c.setViewOffset(this.p.lebar, this.p.tinggi, ox, oy, this.p.lebar, this.p.tinggi); }
 
   pose(segera) { // duduk menadah doa, kekal di hujung klip

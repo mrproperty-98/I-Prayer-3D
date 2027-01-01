@@ -1,5 +1,5 @@
-"""Ujian automatik kiblat, tasbih dan notifikasi. Guna: python3 ujian/uji_alat.py [url]   (perlu Playwright + Chrome)
-Kompas, kamera dan pelayan notifikasi ditiru. Enjin kompas diuji berasingan: node ujian/uji_kompas.mjs"""
+"""Ujian automatik tasbih dan notifikasi. Guna: python3 ujian/uji_alat.py [url]   (perlu Playwright + Chrome)
+Pelayan notifikasi ditiru. Kiblat: uji_poket.py dan uji_kompas.mjs"""
 import os,subprocess,sys,time,json
 from playwright.sync_api import sync_playwright
 H=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));URL=sys.argv[1] if len(sys.argv)>1 else 'http://localhost:8895/';P=None
@@ -28,22 +28,6 @@ try:
     def buka(g,q=''):g.goto(URL+q);g.wait_for_function('window.iprayer3d?.siap',timeout=180000);g.wait_for_selector('#muat',state='detached',timeout=60000)
     def e(s):return g.evaluate('()=>{const i=iprayer3d,T=i.tasbih,N=i.noti;'+s+'}')
     S={'tempat2':json.dumps({'zon':'SGR01'})}
-    # ---------- kiblat ----------
-    c,g=halaman();g.locator('[data-buka=kiblat]').tap();semak('Kiblat tanpa tempat: minta lokasi atau zon dahulu',g.locator('#wZon').is_visible() and g.locator('.kDail').count()==0)
-    g.locator('#wZon').select_option('SGR01');g.wait_for_selector('.kDail',timeout=5000);a=e("return i.panelKiblat.kiblat");semak('Pilih zon terus memaparkan dail, arah betul untuk Shah Alam',292<a<293.2,f'{a:.1f}°')
-    g.wait_for_timeout(2800);semak('Tanpa sensor: sudut dari utara dipaparkan, kamera tidak ditawarkan','293° dari utara' in g.locator('#kTajuk').inner_text() and g.locator('#kKamera').is_hidden(),g.locator('#kTajuk').inner_text())
-    m=e("return i.panelKiblat.magnet")
-    for h,s in((a-m-43,'kanan 43'),(a-m+60,'kiri 60')):
-        g.evaluate("h=>__hala(h)",h);g.wait_for_timeout(2200);x=g.locator('#kTajuk').inner_text();semak(f'Arahan pusing ke {s}°',s in x,x)
-    g.evaluate("h=>__hala(h)",a-m+1);g.wait_for_timeout(1800);r=g.evaluate("()=>{const b=document.querySelector('.kBulat').getBoundingClientRect(),d=document.querySelector('.kLuar').getBoundingClientRect();return [b.left+b.width/2-d.left-d.width/2,b.top<d.top]}")
-    semak('Menghadap kiblat: Kaabah di atas dail, tanda hijau, bergetar sekali',g.locator('.kDail.tepat').count()==1 and abs(r[0])<6 and r[1] and g.evaluate('__getar.filter(x=>x===35).length')==1,str([r,g.evaluate('__getar')]))
-    g.evaluate("()=>{window.__beta=88}");g.locator('#kKamera').tap();g.wait_for_selector('.kKamera canvas',timeout=9000);g.wait_for_function("iprayer3d.panelKiblat.G&&document.querySelector('.kKamera video').videoWidth>0",timeout=15000);g.wait_for_timeout(1500)
-    k=e("const G=i.panelKiblat.G,v=G.q.getWorldPosition(new G.T.Vector3()).project(G.c);return [v.x,v.y,v.z,G.K.visible]");semak('Kamera: Kaabah 3D muncul di tengah skrin apabila menghadap kiblat',abs(k[0])<.15 and abs(k[1])<.5 and k[2]<1 and k[3],str([round(float(v),2) for v in k]))
-    if os.environ.get('GAMBAR'):g.screenshot(path=os.environ['GAMBAR'])
-    g.evaluate("h=>__hala(h)",a-m-30);g.wait_for_timeout(1500);k=e("const G=i.panelKiblat.G,v=G.q.getWorldPosition(new G.T.Vector3()).project(G.c);return v.x");semak('Kamera: kiblat di kanan bila telefon menghala ke kiri',k>.5 and g.locator('.kArah').get_attribute('data-ke')=='r',f'{k:.2f}')
-    n=e("return i.pentas.r.info.render.frame");g.wait_for_timeout(500);semak('Babak lobi berhenti dilukis semasa kamera',e("return i.pentas.r.info.render.frame")==n)
-    g.evaluate("window.__t=iprayer3d.panelKiblat.aliran.getTracks()");g.locator('.kTutup').tap();semak('Tutup kamera mematikan kamera',g.locator('.kKamera').count()==0 and g.evaluate("__t.every(t=>t.readyState==='ended')"))
-    g.locator('#lTutup').tap();g.wait_for_timeout(200);semak('Menutup helaian menghentikan kompas',e("return !i.panelKiblat.hidup"));c.close()
     # ---------- tasbih ----------
     c,g=halaman(S);g.locator('[data-buka=tasbih]').tap();w=json.load(open(H+'/data/wirid.json'))['bacaan'];ar=lambda:g.locator('.tBaca [lang=ar]').first.inner_text()
     semak('Teks zikir sama dengan data wirid',ar()==w['z1'][0]);

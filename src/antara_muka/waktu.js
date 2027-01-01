@@ -44,9 +44,12 @@ export class PanelWaktu {
   }
   nota(s, x) { return el('p', { class: 'lNota', ...x, teks: t(s) }); }
 
-  pilihTempat(sebab = 'Beritahu tempat anda supaya waktu solat dapat dipaparkan.') {
+  senaraiZon() {
     const W = this.waktu, negeri = {}, s = el('select', { class: 'lMasuk', id: 'wZon', 'data-f': 'zon', 'aria-label': t('Pilih zon') }, el('option', { value: '', teks: t('Pilih zon') })); for (const [k, [n, d]] of Object.entries(ZON)) (negeri[n] ||= []).push(el('option', { value: k, teks: d }));
-    for (const [n, a] of Object.entries(negeri)) s.append(el('optgroup', { label: n }, ...a)); s.value = W.d.zon || ''; s.onchange = () => { if (s.value) { this.tukar = false; s.blur(); W.tetap({ zon: s.value }); } };
+    for (const [n, a] of Object.entries(negeri)) s.append(el('optgroup', { label: n }, ...a)); s.value = W.d.zon || ''; s.onchange = () => { if (s.value) { this.tukar = false; s.blur(); W.tetap({ zon: s.value }); } }; return s;
+  }
+  pilihTempat(sebab = 'Beritahu tempat anda supaya waktu solat dapat dipaparkan.') {
+    const W = this.waktu, s = this.senaraiZon();
     return [this.nota(sebab), el('button', { class: 'lTuntut wLebar', id: 'wLokasi', 'data-f': 'lokasi', disabled: !!W.sibuk, teks: t(W.sibuk ? 'Mencari lokasi' : 'Guna lokasi telefon'), klik: () => W.lokasi().then(ok => { if (ok) this.tukar = false; this.pil(); if (this.panel.kini) this.panel.isi(); }) }), !W.sibuk && W.nota && el('p', { class: 'lKata', role: 'status', teks: t(W.nota) }),
       el('label', { class: 'lMedan' }, el('h3', { teks: t('Atau pilih zon JAKIM (Malaysia)') }), s), this.nota('Lokasi dibundarkan kepada kira-kira 1 km dan dihantar ke waktusolat.app untuk mencari zon sahaja. Pilihan anda disimpan dalam telefon ini.'), this.tukar && el('div', { class: 'lSeg' }, el('button', { teks: t('Batal'), 'data-f': 'batal', klik: () => { this.tukar = false; W.nota = ''; this.panel.isi(); } }))];
   }

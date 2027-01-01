@@ -21,13 +21,13 @@ export class PanelLobi {
     $('lKiri').append(...KIRI.map(plak)); $('lKanan').append(...KANAN.map(plak));
     $('lBawah').append(...BAWAH.map(([id, nama, i]) => el('button', { 'data-nav': id, 'aria-current': id === 'laman' ? 'page' : undefined }, el('span', { class: 'rupa', html: IKON[i] }), el('span', { class: 'nama', teks: nama }))));
     $('lCahayaPilih').append(...CAHAYA.map(([id, nama, i]) => el('button', { role: 'radio', 'data-cahaya': id }, el('span', { html: IKON[i], 'aria-hidden': 'true' }), el('span', { teks: nama }))));
-    $('lTutup').innerHTML = IKON.tutup; for (const k of ['waktu', 'kiblat', 'tasbih', 'notifikasi']) this[k].sambung(this);
+    $('lTutup').innerHTML = IKON.tutup; for (const k of ['waktu', 'tasbih', 'notifikasi']) this[k].sambung(this);
   }
 
   dengar() {
     $('lobi').addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b) return; const { buka, nav } = b.dataset;
-      if (buka) this.buka(buka, b); if (nav === 'solat') this.aksi.mula(); else if (nav && nav !== 'laman') this.buka(nav, b); else if (nav) this.tutup();
+      if (buka === 'kiblat') this.aksi.kiblat(); else if (buka) this.buka(buka, b); if (nav === 'solat') this.aksi.mula(); else if (nav && nav !== 'laman') this.buka(nav, b); else if (nav) this.tutup();
     });
     $('mulaBelajar').onclick = () => this.aksi.mula(); $('lProfil').onclick = e => this.buka('profil', e.currentTarget);
     $('lCahaya').onclick = () => this.cahaya($('lCahayaPilih').hidden);
@@ -59,13 +59,13 @@ export class PanelLobi {
     if (this.kini) this.isi();
   }
 
-  buka(id, dari) { if (this.kini !== id) this.lepas(); this.kini = id; if (id === 'waktu') this.waktu.tab = 'waktu'; if (id === 'kiblat' || id === 'tasbih') this[id].buka(); this.doaBuka = this.ayatBuka = this.mesej = null; this.dari = dari; this.cahaya(false); this.isi(); $('lHelai').hidden = $('lTirai').hidden = false; for (const x of ['lAtas', 'lKiri', 'lKanan', 'lMula', 'lBawah']) $(x).inert = true; $('lIsi').scrollTop = 0; $('lTutup').focus({ preventScroll: true }); this.navKini(); }
-  lepas() { this.hentiDoa(); if (this.kini === 'waktu') this.waktu.azan.henti(); if (this.kini === 'kiblat' || this.kini === 'tasbih') this[this.kini].tutup(); this.waktu.tukar = false; }
+  buka(id, dari) { if (this.kini !== id) this.lepas(); this.kini = id; if (id === 'waktu') this.waktu.tab = 'waktu'; if (id === 'tasbih') this.tasbih.buka(); this.doaBuka = this.ayatBuka = this.mesej = null; this.dari = dari; this.cahaya(false); this.isi(); $('lHelai').hidden = $('lTirai').hidden = false; for (const x of ['lAtas', 'lKiri', 'lKanan', 'lMula', 'lBawah']) $(x).inert = true; $('lIsi').scrollTop = 0; $('lTutup').focus({ preventScroll: true }); this.navKini(); }
+  lepas() { this.hentiDoa(); if (this.kini === 'waktu') this.waktu.azan.henti(); if (this.kini === 'tasbih') this.tasbih.tutup(); this.waktu.tukar = false; }
   tutup(fokus = true) { if (!this.kini) return; this.lepas(); this.kini = null; $('lHelai').hidden = $('lTirai').hidden = true; for (const x of ['lAtas', 'lKiri', 'lKanan', 'lMula', 'lBawah']) $(x).inert = false; if (fokus) this.dari?.focus({ preventScroll: true }); this.navKini(); }
   navKini() { for (const b of $('lBawah').children) (b.dataset.nav === (this.kini && BAWAH.some(x => x[0] === this.kini) ? this.kini : 'laman')) ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); }
 
   isi() {
-    const [tajuk, isi] = this[{ misi: 'hMisi', ganjaran: 'hGanjaran', pencapaian: 'hPencapaian', pakaian: 'hPakaian', masjid: 'hMasjid', tetapan: 'hTetapan', quran: 'hQuran', doa: 'hDoa', profil: 'hProfil', waktu: 'hWaktu', kiblat: 'hKiblat', tasbih: 'hTasbih', notifikasi: 'hNotifikasi' }[this.kini]]();
+    const [tajuk, isi] = this[{ misi: 'hMisi', ganjaran: 'hGanjaran', pencapaian: 'hPencapaian', pakaian: 'hPakaian', masjid: 'hMasjid', tetapan: 'hTetapan', quran: 'hQuran', doa: 'hDoa', profil: 'hProfil', waktu: 'hWaktu', tasbih: 'hTasbih', notifikasi: 'hNotifikasi' }[this.kini]]();
     const y = $('lIsi').scrollTop, a = $('lIsi').contains(document.activeElement) ? document.activeElement : null, f = a?.dataset.f, p = a?.selectionStart; $('lTajuk').textContent = t(tajuk); $('lIsi').replaceChildren(...[].concat(isi).filter(Boolean)); $('lIsi').scrollTop = y;
     // kembalikan fokus kepada butang atau ruang yang sama. Anak panah di hujung senarai: guna anak panah sebelahnya
     let e = f && $('lIsi').querySelector(`[data-f="${f}"]`); if (e?.disabled) e = e.parentNode.querySelector('button:not([disabled])'); if (e) { e.focus({ preventScroll: true }); if (p != null) e.setSelectionRange(p, p); }
@@ -160,7 +160,6 @@ export class PanelLobi {
     this.doaMain = 0; if (this.kini === 'doa') this.isi();
   }
   hWaktu() { return this.waktu.helaian(); }
-  hKiblat() { return this.kiblat.helaian(); }
   hTasbih() { return this.tasbih.helaian(); }
   hNotifikasi() { return this.notifikasi.helaian(); }
   hProfil() {

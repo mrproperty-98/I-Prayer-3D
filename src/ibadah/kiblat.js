@@ -23,7 +23,13 @@ export function sudutMagnet(la, lo, tahun) {
 }
 
 // ---------- sensor ----------
-let M = null, lari = null, baru = 0, mutu = null, mutlak = false, izin = '', dengar = false;
+let M = null, lari = null, baru = 0, mutu = null, mutlak = false, izin = '', dengar = false, mula = 0, pertama = 0;
+// penapis ikut kelajuan (One Euro): goyangan semasa diam ditapis kuat, tetapi pusingan sebenar diikut terus. Dikira pada setiap bacaan sensor, jadi telefon yang perlahan pun tidak bergoyang
+let licin = null, lajuL = 0, licinPada = 0;
+function tapis(h, t) { if (licin === null || t - licinPada > 1000) { licin = h; lajuL = 0; licinPada = t; return; } const dt = Math.max(.002, (t - licinPada) / 1e3), a = f => 1 / (1 + 1 / (2 * Math.PI * f * dt)), b = beza(h - licin); licinPada = t; lajuL += (b / dt - lajuL) * a(1); licin += b * a(1 + .022 * Math.abs(lajuL)); }
+// gangguan magnet: kompas dibandingkan dengan giroskop, yang tidak terkesan oleh besi dan magnet. Jika kompas lari sedangkan giroskop tidak, bacaan disyaki terganggu
+let relatif = null, relatifPada = 0, asas = null, lariSejak = 0, ganggu = 0;
+function banding(d, t) { if (asas === null) { asas = d; return; } const b = beza(d - asas); if (Math.abs(b) > 12) { lariSejak ||= t; if (t - lariSejak > 300) { ganggu = t; asas = beza(asas + b * .05); } } else { lariSejak = 0; asas = beza(asas + b * .01); } }
 const matriks = (a, b, g) => { const A = a * R, B = b * R, G = g * R, cA = Math.cos(A), sA = Math.sin(A), cB = Math.cos(B), sB = Math.sin(B), cG = Math.cos(G), sG = Math.sin(G); return [cA * cG - sA * sB * sG, -cB * sA, cA * sG + cG * sA * sB, cG * sA + cA * sB * sG, cA * cB, sA * sG - cA * cG * sB, -cB * sG, sB, cB * cG]; };
 // window.orientation dahulu: di iPad, screen.orientation.angle dikira dari kedudukan melintang, jadi iPad tegak memberi 90 dan bukan 0
 export const skrin = () => (window.orientation ?? screen.orientation?.angle ?? 0) * R;
@@ -42,13 +48,13 @@ function sukat(e, m) {
   const d = beza(e.webkitCompassHeading - (rata ? a : k));
   if (lari === null) { lari = d; kira = ganjil = 0; return; }
   /* semasa tegak, bacaan yang tiba-tiba lari jauh tidak dipercayai melainkan ia kekal. Terbalik separuh pusingan ialah telefon yang condong melepasi tegak, jadi ia diabaikan. */
-  const b = Math.abs(beza(d - lari)); if (rata || kira < 60 || b < 25) ganjil = 0; else { ganjil = ganjil || t; if (b > 120 || t - ganjil < 1500) return; }
+  const b = Math.abs(beza(d - lari)); if (rata || kira < 60 || b < 25) ganjil = 0; else { ganjil = ganjil || t; if (t - ganjil > 300) ganggu = t; if (b > 120 || t - ganjil < 1500) return; }
   kira++; lari = beza(lari + beza(d - lari) * (kira < 60 ? .15 : laju > 25 ? .015 : .06));
 }
 function terima(e) {
   if (e.alpha == null || e.beta == null || e.gamma == null) return;
   const ios = typeof e.webkitCompassHeading === 'number' && !isNaN(e.webkitCompassHeading);
-  if (e.type === 'deviceorientationabsolute' || (e.absolute && !ios)) mutlak = true; else if (mutlak || !ios) return;
+  if (e.type === 'deviceorientationabsolute' || (e.absolute && !ios)) mutlak = true; else if (mutlak || !ios) { relatif = matriks(e.alpha, e.beta, e.gamma); relatifPada = performance.now(); return; }
   const m = matriks(e.alpha, e.beta, e.gamma);
   if (ios) {
     /* iPhone: alpha licin tetapi tiada utara. Utara diambil daripada kompas. */
@@ -56,20 +62,31 @@ function terima(e) {
     else sukat(e, m);
     if (lari === null) return;
   }
-  M = m; baru = performance.now();
+  M = m; baru = performance.now(); pertama ||= baru; if (!ios && relatif && baru - relatifPada < 250) banding(beza(hala(m) - hala(relatif)), baru); tapis(hala(m) + (lari || 0), baru);
 }
 function sedia() { if (dengar) return; dengar = true; addEventListener('deviceorientationabsolute', terima); addEventListener('deviceorientation', terima); }
 
 export const Kompas = {
   // mesti dipanggil dari satu tekanan butang (iPhone meminta kebenaran)
   async minta() {
-    izin = ''; try { const O = window.DeviceOrientationEvent; if (O?.requestPermission && await O.requestPermission() !== 'granted') izin = 'tolak'; } catch { izin = 'tolak'; }
+    izin = ''; mula = performance.now(); try { const O = window.DeviceOrientationEvent; if (O?.requestPermission && await O.requestPermission() !== 'granted') izin = 'tolak'; } catch { izin = 'tolak'; }
     if (!izin) sedia(); return !izin;
   },
   sedia, terima,
-  lepas() { dengar = false; removeEventListener('deviceorientationabsolute', terima); removeEventListener('deviceorientation', terima); M = null; lari = null; akhirA = null; mutlak = false; mutu = null; },
+  lepas() { dengar = false; removeEventListener('deviceorientationabsolute', terima); removeEventListener('deviceorientation', terima); M = null; lari = null; akhirA = null; mutlak = false; mutu = null; relatif = asas = licin = null; pertama = lariSejak = ganggu = relatifPada = 0; },
+  cubaSemula() { this.lepas(); return this.minta(); },
   // arah dari utara magnet, atau null jika tiada bacaan dalam 4 saat
   baca() { return M && performance.now() - baru < 4000 ? hala(M) + (lari || 0) : null; },
+  // bacaan yang sama, selepas goyangan ditapis
+  halus() { return this.baca() === null ? null : licin; },
   get matriks() { return M; }, get lari() { return lari || 0; }, get ditolak() { return !!izin; },
-  get kurangTepat() { return mutu !== null && (mutu < 0 || mutu > 25); },
+  get gangguan() { return ganggu > 0 && performance.now() - ganggu < 5000; },
+  // ketepatan dalam darjah, hanya jika telefon sendiri memberitahunya (iPhone dan iPad)
+  get ralat() { return mutu !== null && mutu >= 0 ? mutu : null; },
+  // mula, kalibrasi, sedia, rendah, ditolak, relatif (tiada utara), tiada
+  get status() {
+    const t = performance.now(); if (izin) return 'ditolak';
+    if (this.baca() === null) return t - mula < 2500 ? 'mula' : t - relatifPada < 4000 && relatifPada ? 'relatif' : 'tiada';
+    if (mutu !== null && mutu < 0 || t - pertama < 900) return 'kalibrasi'; return this.gangguan || mutu > 25 ? 'rendah' : 'sedia';
+  },
 };

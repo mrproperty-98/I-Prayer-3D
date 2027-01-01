@@ -90,7 +90,9 @@ export class Avatar {
     this.akar.updateMatrixWorld(true);
   }
 
+  // tambahan: gerakan lengan sementara di atas klip (Pocket Qibla). Dipulihkan sebelum klip dikira semula, jadi klip asal tidak berubah
   kemaskini(dt, masa) {
+    this.tambahan?.pulih();
     const kain = this.pemacu.kain;
     for (const k of kain) for (let i = 0; i < k.asal.length; i++) k.o.morphTargetInfluences[i] = k.asal[i];
     this.pemacu.adun.update(dt);
@@ -98,7 +100,7 @@ export class Avatar {
       const w = k.o.morphTargetInfluences;
       for (let i = 0; i < w.length; i++) { const x = k.asal[i] = w[i], h = k.had[i]; w[i] = x > h ? x - h : x < -h ? x + h : 0; } // ambang lembut: tiada lompatan
     }
-    this.bernafas(masa);
+    this.bernafas(masa); this.tambahan?.guna();
     // ayunan badan yang sangat halus supaya tidak nampak seperti patung
     const h = Math.min(1, Math.max(0, (this.titik('Head').y - 0.7) / 0.6)) * 0.7 + 0.3;
     this.akar.rotation.set((Math.sin(masa * .61) * .5 + Math.sin(masa * 1.07 + 1) * .3) * .005 * h, 0, (Math.sin(masa * .43 + 2) * .6 + Math.sin(masa * .89) * .3) * .005 * h);

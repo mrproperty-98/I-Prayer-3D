@@ -1,15 +1,6 @@
 /* Kiblat, tasbih dan notifikasi */
 #lIsi{grid-auto-rows:max-content}
-.kDail{justify-self:center;width:min(300px,76vw,46vh);width:min(300px,76vw,46dvh);margin:-4px 0 -6px}.kDail svg{width:100%;height:auto;overflow:visible}
-.kLuar{fill:#fff;stroke:var(--gading);stroke-width:1.5}.kGaris{fill:none;stroke:var(--champagne);stroke-width:1.2;transition:stroke .3s,stroke-width .3s}
-.kDail line{stroke:var(--pasir);stroke-width:1.3;stroke-linecap:round}.kDail .b{stroke:#857b68;stroke-width:1.7}.kDail .a{stroke:var(--arang);stroke-width:2.4}
-.kMata{font-size:17px;font-weight:700;text-anchor:middle;fill:#6c726b}.kMata.u{fill:#a3523c;font-weight:800}
-.kJarum{fill:var(--sage)}.kEkor{fill:var(--gading)}.kPusat{fill:var(--putih);stroke:var(--champagne);stroke-width:2.5}.kBulat{fill:var(--putih);stroke:var(--champagne);stroke-width:2;transition:fill .3s}
-.kAtas{fill:var(--champagne)}.kDail.tepat .kAtas{fill:var(--sage)}.kDail.tepat .kGaris{stroke:var(--sage);stroke-width:5}.kDail.tepat .kBulat{fill:#dfe8df;stroke:var(--sage);stroke-width:3}
-.kTeks{text-align:center;display:grid;gap:2px;min-height:64px}.kTeks b{font-size:22px;font-weight:800;letter-spacing:-.02em;line-height:1.25;font-variant-numeric:tabular-nums}.kTeks p{font-size:14.5px;line-height:1.4;color:#59605a;text-wrap:balance}
-.kButang{justify-content:center}.kButang .lTuntut{box-shadow:none}.kButang button[hidden]{display:none}.kButang:not(:has(button:not([hidden]))){display:none}#kSilap[hidden]{display:none}
-
-.kKamera{position:fixed;inset:0;z-index:25;background:#14181a;overflow:hidden;color:#fff}.kKamera video,.kKamera canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.kKamera{position:absolute;inset:0;z-index:4;overflow:hidden;color:#fff}.diPoket:has(.kKamera) #poket>:not(.kKamera){visibility:hidden}
 .kTutup{position:absolute;top:calc(14px + var(--at));right:calc(14px + var(--ar));width:50px;height:50px;border-radius:50%;display:grid;place-items:center;background:rgba(36,43,41,.72);color:#fff}.kTutup svg{width:24px;height:24px}
 .kArah{position:absolute;left:50%;bottom:calc(34px + var(--ab));transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:10px;min-height:60px;padding:0 20px;border-radius:30px;width:max-content;max-width:calc(100% - 32px);background:#F7F5EF;color:#242B29;font-size:18px;text-align:center;box-shadow:0 10px 28px rgba(0,0,0,.3)}
 .kArah i{display:none;color:#536B5C}.kArah svg{width:26px;height:26px;display:block}.kArah[data-ke=l] .kiri,.kArah[data-ke=r] .kanan{display:block}.kArah[data-ke=y]{background:#536B5C;color:#F7F5EF}

@@ -52,6 +52,11 @@
 - Solat penuh yang dibaca bersama sampai selesai ditanda sendiri, hanya jika waktunya sama dengan waktu sebenar.
 - Azan: 11 rakaman berlesen. Dua takbir bila masuk waktu, semasa aplikasi terbuka sahaja. Azan penuh Subuh sentiasa guna rakaman azan Subuh dari Doha. Butiran: `docs/waktu.md`.
 
+## Pocket Qibla: siap, sensor belum disahkan pada telefon sebenar
+- Avatar mengeluarkan kompas 3D dari poket, kamera mendekat, jarum mengikut sensor telefon. Keluar: kompas disimpan semula dan lobi sambung.
+- Arah bulatan besar dari lokasi sebenar pengguna ke Kaabah, dibetulkan dari utara magnet ke utara sebenar. Butiran dan had: `docs/poket-kiblat.md`.
+- Cara kamera: Kaabah dan anak panah di atas video, dengan renderer yang sama.
+
 ## Tasbih dan notifikasi: siap
 - Tasbih: zikir selepas solat bersambung (33, 33, 33, tahlil), istighfar, selawat, kiraan bebas, sasaran 33 atau 100, getaran, undur dan jumlah harian. Teks diambil daripada data wirid.
 - Notifikasi bila aplikasi ditutup: masuk waktu, peringatan dua kali sehari, qada dan tahajud. Guna pelayan I Prayer (Supabase) tanpa mengubahnya. iPhone perlu ditambah ke Skrin Utama dahulu. Penghantaran sebenar belum disahkan pada telefon.

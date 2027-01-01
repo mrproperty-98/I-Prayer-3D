@@ -52,8 +52,8 @@ export class Waktu extends EventTarget {
 
   // mesti dipanggil dari satu tekanan butang. Koordinat dibundarkan (kira-kira 1 km) dan hanya dipakai untuk mencari zon
   lokasi() {
-    if (this.sibuk) return this.sibuk; this.nota = 'Mencari lokasi'; this.siar();
-    return this.sibuk = (async () => {
+    if (this.sibuk) return this.sibuk; this.nota = 'Mencari lokasi';
+    this.sibuk = (async () => {
       const p = await new Promise((y, x) => { if (!navigator.geolocation) return x({ code: 2 }); navigator.geolocation.getCurrentPosition(y, x, { timeout: 15000, maximumAge: 6e5, enableHighAccuracy: false }); }).catch(e => ({ e }));
       if (p.e) { this.nota = p.e.code === 1 ? 'Lokasi tak dibenarkan. Pilih zon di bawah, atau benarkan lokasi dalam tetapan telefon.' : 'Lokasi tak dapat dicari. Pilih zon di bawah.'; this.siar(); return false; }
       const la = +p.coords.latitude.toFixed(2), lo = +p.coords.longitude.toFixed(2);
@@ -63,7 +63,7 @@ export class Waktu extends EventTarget {
         if (z) { await this.tetap({ zon: z }); return true; }
       }
       await this.tetap({ lat: +la.toFixed(1), lon: +lo.toFixed(1) }); return true;
-    })().finally(() => { this.sibuk = null; });
+    })().finally(() => { this.sibuk = null; }); this.siar(); return this.sibuk;
   }
 
   // ---------- paparan ----------
