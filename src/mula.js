@@ -29,7 +29,7 @@ async function mula() {
   let pentas;
   try { pentas = new Pentas(document.getElementById('kanvas')); } catch { return gagal('Pelayar ini tidak menyokong paparan 3D (WebGL 2). Cuba Chrome versi terkini.'); }
   const [data, senaraiModel, dataSolat, dataWirid] = await Promise.all(['posisi', 'model', 'solat', 'wirid'].map(n => muatJSON(`data/${n}.json`)));
-  Object.assign(dataSolat.bacaan, dataWirid.bacaan); dataSolat.kursi = dataWirid.kursi; const wirid = new Wirid(dataWirid, ingat);
+  Object.assign(dataSolat.bacaan, dataWirid.bacaan); dataSolat.kursi = dataWirid.kursi; const wirid = new Wirid(dataWirid, ingat, dataSolat.bacaan);
   const model = senaraiModel.model, masjid = new Masjid(pentas), haram = new Haram(pentas), tempat = new Tempat({ haram, masjid }), avatar = new Avatar(pentas.babak, data.posisi.map(p => p.klip));
   const pemain = new Pemain(avatar, data.posisi, data.urutan), kamera = new Kamera(pentas, avatar), jemaah = new Jemaah(pentas, haram), lobi = new Lobi({ pentas, avatar, pemain, kamera, jemaah }), kemajuan = new Kemajuan(ingat);
   const peta = new Map(model.map(m => [m.id, m]));

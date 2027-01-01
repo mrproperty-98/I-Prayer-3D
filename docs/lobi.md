@@ -31,3 +31,5 @@ python3 jemaah.py                                                      # sprite 
 
 ## Wirid
 `data/wirid.json` dan suaranya dijana oleh `python3 alat/wirid/bina.py <repo i-prayer> kamus.json`, kemudian `python3 alat/bahasa/kamus.py kamus.json`. Jangan sunting teks bacaan terus dalam JSON.
+
+Surah pilihan dan masa rakaman setiap imam dijana oleh `python3 alat/solat/surah.py <repo i-prayer>`. Pilihan, susunan dan doa pengguna disimpan dalam `iprayer3d.wirid`; draf borang dalam `iprayer3d.draf`.

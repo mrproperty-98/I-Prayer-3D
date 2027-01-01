@@ -1,6 +1,7 @@
 // Antara muka lobi: navigasi, butang utama dan helaian (misi, ganjaran, pencapaian, pakaian, masjid, tetapan, doa, profil).
 import { IKON } from './ikon.js';
 import { Bahasa } from '../bahasa/bahasa.js';
+import { HAD } from '../solat/wirid.js';
 
 const t = Bahasa.t, $ = id => document.getElementById(id);
 const el = (tag, s = {}, ...a) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(s)) { if (v === undefined || v === false) continue; if (k === 'teks') e.textContent = v; else if (k === 'html') e.innerHTML = v; else if (k === 'klik') e.onclick = v; else e.setAttribute(k, v === true ? '' : v); } e.append(...a.filter(Boolean)); return e; };
@@ -33,7 +34,7 @@ export class PanelLobi {
     $('lCahayaPilih').onclick = e => { const c = e.target.closest('button')?.dataset.cahaya; if (c) { this.aksi.cahaya(c); this.cahaya(false); $('lCahaya').focus({ preventScroll: true }); } };
     $('lTutup').onclick = $('lTirai').onclick = () => this.tutup();
     $('kanvas').addEventListener('pointerdown', () => this.cahaya(false));
-    addEventListener('keydown', e => { if (!this.lobi.aktif) return; if (e.key === 'Escape') { this.cahaya(false); this.tutup(); } if (e.key === 'Tab' && this.kini) { const f = [...$('lHelai').querySelectorAll('button:not([disabled]),input,select')], a = document.activeElement; if (e.shiftKey && a === f[0]) { f.at(-1).focus(); e.preventDefault(); } else if (!e.shiftKey && a === f.at(-1)) { f[0].focus(); e.preventDefault(); } } });
+    addEventListener('keydown', e => { if (!this.lobi.aktif) return; if (e.key === 'Escape') { this.cahaya(false); this.tutup(); } if (e.key === 'Tab' && this.kini) { const f = [...$('lHelai').querySelectorAll('button:not([disabled]),input,select,textarea')], a = document.activeElement; if (e.shiftKey && a === f[0]) { f.at(-1).focus(); e.preventDefault(); } else if (!e.shiftKey && a === f.at(-1)) { f[0].focus(); e.preventDefault(); } } });
     this.kemajuan.addEventListener('ubah', () => this.lukis()); Bahasa.apabila(() => this.lukis());
     let y0 = null; $('lHelai').addEventListener('touchstart', e => { y0 = e.target.closest('header') ? e.touches[0].clientY : null; }, { passive: true }); $('lHelai').addEventListener('touchend', e => { if (y0 !== null && e.changedTouches[0].clientY - y0 > 40) this.tutup(); y0 = null; }, { passive: true });
     addEventListener('resize', () => this.ruang()); new ResizeObserver(() => this.ruang()).observe($('lobi'));
@@ -57,13 +58,15 @@ export class PanelLobi {
     if (this.kini) this.isi();
   }
 
-  buka(id, dari) { this.kini = id; this.doaBuka = this.ayatBuka = null; this.dari = dari; this.cahaya(false); this.isi(); $('lHelai').hidden = $('lTirai').hidden = false; for (const x of ['lAtas', 'lKiri', 'lKanan', 'lMula', 'lBawah']) $(x).inert = true; $('lIsi').scrollTop = 0; $('lTutup').focus({ preventScroll: true }); this.navKini(); }
+  buka(id, dari) { this.kini = id; this.doaBuka = this.ayatBuka = this.mesej = null; this.dari = dari; this.cahaya(false); this.isi(); $('lHelai').hidden = $('lTirai').hidden = false; for (const x of ['lAtas', 'lKiri', 'lKanan', 'lMula', 'lBawah']) $(x).inert = true; $('lIsi').scrollTop = 0; $('lTutup').focus({ preventScroll: true }); this.navKini(); }
   tutup(fokus = true) { if (!this.kini) return; this.hentiDoa(); this.kini = null; $('lHelai').hidden = $('lTirai').hidden = true; for (const x of ['lAtas', 'lKiri', 'lKanan', 'lMula', 'lBawah']) $(x).inert = false; if (fokus) this.dari?.focus({ preventScroll: true }); this.navKini(); }
   navKini() { for (const b of $('lBawah').children) (b.dataset.nav === (this.kini && BAWAH.some(x => x[0] === this.kini) ? this.kini : 'laman')) ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); }
 
   isi() {
     const [tajuk, isi] = this[{ misi: 'hMisi', ganjaran: 'hGanjaran', pencapaian: 'hPencapaian', pakaian: 'hPakaian', masjid: 'hMasjid', tetapan: 'hTetapan', quran: 'hQuran', doa: 'hDoa', profil: 'hProfil' }[this.kini]]();
-    const y = $('lIsi').scrollTop; $('lTajuk').textContent = t(tajuk); $('lIsi').replaceChildren(...[].concat(isi).filter(Boolean)); $('lIsi').scrollTop = y;
+    const y = $('lIsi').scrollTop, a = $('lIsi').contains(document.activeElement) ? document.activeElement : null, f = a?.dataset.f, p = a?.selectionStart; $('lTajuk').textContent = t(tajuk); $('lIsi').replaceChildren(...[].concat(isi).filter(Boolean)); $('lIsi').scrollTop = y;
+    // kembalikan fokus kepada butang atau ruang yang sama. Anak panah di hujung senarai: guna anak panah sebelahnya
+    let e = f && $('lIsi').querySelector(`[data-f="${f}"]`); if (e?.disabled) e = e.parentNode.querySelector('button:not([disabled])'); if (e) { e.focus({ preventScroll: true }); if (p != null) e.setSelectionRange(p, p); }
   }
 
   // ---------- helaian ----------
@@ -87,17 +90,52 @@ export class PanelLobi {
   }
   hQuran() { return ['Al-Quran', el('p', { class: 'lNota', teks: t('Bahagian al-Quran belum dibuka dalam versi ini.') })]; }
   // tajuk sahaja; tekan untuk buka. Butang mula sentiasa di bawah
-  lipat(id, nama, info, isi) { const b = this.doaBuka === id; return el('details', { class: 'lDoa', open: b, 'data-doa': id }, el('summary', { klik: e => { e.preventDefault(); this.hentiDoa(); this.ayatBuka = null; this.doaBuka = b ? null : id; this.isi(); } }, el('b', { teks: t(nama) }), info && el('small', { teks: info })), b && el('div', { 'data-siap': '' }, ...[].concat(isi()).filter(Boolean))); }
-  ayat(k) { const b = this.dataSolat.bacaan; return [el('button', { class: 'lTuntut lDengar', html: (this.doaMain ? IKON.henti : IKON.main) + `<span>${t(this.doaMain ? 'Berhenti' : 'Dengar')}</span>`, klik: () => (this.doaMain ? (this.hentiDoa(), this.isi()) : this.mainDoa(k)) }), ...k.map(x => el('div', { class: 'lAyat', 'data-k': x }, el('p', { lang: 'ar', dir: 'rtl', teks: b[x][0] }), el('p', { teks: b[x][1] }), el('small', { teks: t(b[x][2]) })))]; }
+  lipat(id, nama, info, isi) { const b = this.doaBuka === id; return el('details', { class: 'lDoa', open: b, 'data-doa': id }, el('summary', { 'data-f': 'bahagian-' + id, klik: e => { e.preventDefault(); this.hentiDoa(); this.ayatBuka = this.mesej = null; this.doaBuka = b ? null : id; this.isi(); } }, el('b', { teks: t(nama) }), info && el('small', { teks: info })), b && el('div', { 'data-siap': '' }, ...[].concat(isi()).filter(Boolean))); }
+  ayat(k) { const b = this.dataSolat.bacaan; return [k[0][0] !== '@' && el('button', { class: 'lTuntut lDengar', html: (this.doaMain ? IKON.henti : IKON.main) + `<span>${t(this.doaMain ? 'Berhenti' : 'Dengar')}</span>`, klik: () => (this.doaMain ? (this.hentiDoa(), this.isi()) : this.mainDoa(k)) }), ...k.map(x => el('div', { class: 'lAyat', 'data-k': x }, b[x][0] && el('p', { lang: 'ar', dir: 'rtl', teks: b[x][0] }), b[x][1] && el('p', { dir: 'auto', teks: b[x][1] }), b[x][2] && el('small', { teks: t(b[x][2]) })))]; }
   hDoa() {
     const w = this.wirid, D = w.data, o = w.o, pilih = (id, kini, buat, nama, info) => el('button', { class: 'lBaris', role: 'radio', 'aria-checked': String(id === kini), klik: () => { buat(id); this.isi(); } }, el('i', { 'aria-hidden': 'true' }), el('span', {}, el('b', { teks: t(nama) }), info && el('small', { teks: t(info) })));
-    const kumpul = [...new Set(D.doa.map(d => d.kumpulan))], dipilih = w.doa;
+    const kumpul = [...new Set(D.doa.map(d => d.kumpulan))], dipilih = w.doa, auto = w.cara === 'auto';
+    const satu = d => { const ada = dipilih.includes(d.id), buka = this.ayatBuka === d.id; return el('div', { class: 'lSatu' }, el('div', {}, el('button', { class: 'lTajukDoa', 'data-f': 'buka-' + d.id, 'aria-expanded': String(buka), klik: () => { this.hentiDoa(); this.ayatBuka = buka ? null : d.id; this.isi(); } }, el('b', { teks: t(d.tajuk) }), d.sumber && el('small', { teks: t(d.sumber) })), el('button', { class: 'lTanda', role: 'checkbox', 'data-f': 'tanda-' + d.id, 'aria-checked': String(ada), 'aria-label': t(d.tajuk), html: IKON.tanda, klik: () => { w.togol(d.id); this.isi(); } })), ...(buka ? this.ayat(d.baris).filter(Boolean) : []), buka && d.sendiri && el('div', { class: 'lSeg' }, el('button', { teks: t('Ubah doa ini'), klik: () => this.sunting(d.id) }), el('button', { teks: t('Padam doa ini'), klik: () => this.padamDoa(d.id) }))); };
     return ['Wirid dan doa', [el('p', { class: 'lNota', teks: t('Istighfar, wirid, al-Fatihah, ayat Kursi, kemudian doa.') }), el('div', { class: 'lLipat' },
-      this.lipat('susun', 'Susunan doa', t(w.nama), () => el('div', { role: 'radiogroup', class: 'lBarisan', 'aria-label': t('Susunan doa') }, ...D.susunan.map(s => pilih(s.id, o.set, set => w.ubah({ set }), s.nama, s.info)), o.milik && pilih('milik', o.set, set => w.ubah({ set }), 'Susunan anda', null))),
-      this.lipat('pilih', 'Pilih doa sendiri', t('{n} doa', { n: dipilih.length }), () => [el('p', { class: 'lNota', teks: t('Tanda doa yang anda mahu. Susunannya diatur sendiri: Allahumma, Rabbi, kemudian Rabbana.') }), ...kumpul.flatMap(g => [el('h3', { teks: t(g) }), ...D.doa.filter(d => d.kumpulan === g).map(d => { const ada = dipilih.includes(d.id), buka = this.ayatBuka === d.id; return el('div', { class: 'lSatu' }, el('div', {}, el('button', { class: 'lTajukDoa', 'aria-expanded': String(buka), klik: () => { this.hentiDoa(); this.ayatBuka = buka ? null : d.id; this.isi(); } }, el('b', { teks: t(d.tajuk) }), el('small', { teks: t(d.sumber) })), el('button', { class: 'lTanda', role: 'checkbox', 'aria-checked': String(ada), 'aria-label': t(d.tajuk), html: IKON.tanda, klik: () => { w.togol(d.id); this.isi(); } })), ...(buka ? this.ayat(d.baris) : [])); })])]),
-      this.lipat('hujung', 'Pembuka, penutup dan zikir', null, () => [['Pembuka doa', D.pembuka, 'pb'], ['Penutup doa', D.penutup, 'pn']].flatMap(([n, l, k]) => [el('h3', { teks: t(n) }), el('div', { role: 'radiogroup', class: 'lBarisan', 'aria-label': t(n) }, ...l.map(([x], i) => pilih(i, o[k], v => w.ubah({ [k]: v }), x)))]).concat(el('h3', { teks: t('Bilangan zikir') }), el('div', { class: 'lSeg', role: 'radiogroup', 'aria-label': t('Bilangan zikir') }, ...[10, 33].map(v => el('button', { role: 'radio', 'aria-checked': String(o.kira === v), teks: t('{n} kali', { n: v }), klik: () => { w.ubah({ kira: v }); this.isi(); } }))))),
+      this.lipat('susun', 'Susunan doa', t(w.nama), () => el('div', { role: 'radiogroup', class: 'lBarisan', 'aria-label': t('Susunan doa') }, ...D.susunan.map(s => pilih(s.id, o.set, x => w.pilih(x), s.nama, s.info)), ...o.simpanan.map(s => pilih(s.id, o.set, x => w.pilih(x), s.nama, 'Susunan yang anda simpan.')), o.milik && pilih('milik', o.set, x => w.pilih(x), 'Susunan anda', 'Belum disimpan. Buka Ubah susunan untuk simpan.'))),
+      this.lipat('pilih', 'Pilih doa sendiri', t('{n} doa', { n: dipilih.length }), () => [el('p', { class: 'lNota', teks: t(auto ? 'Tanda doa yang anda mahu. Susunannya diatur sendiri: Allahumma, Rabbi, kemudian Rabbana.' : 'Tanda doa yang anda mahu. Ubah turutannya dalam Ubah susunan.') }), ...(o.sendiri.length ? [el('h3', { teks: t('Doa anda sendiri') }), ...o.sendiri.map(x => satu(w.peta.get(x.id)))] : []), ...kumpul.flatMap(g => [el('h3', { teks: t(g) }), ...D.doa.filter(d => d.kumpulan === g).map(satu)])]),
+      this.lipat('ubah', 'Ubah susunan', t(auto ? 'Susun automatik' : 'Susun sendiri'), () => this.ubahSusunan(dipilih, auto)),
+      this.lipat('tulis', 'Tulis doa sendiri', null, () => this.borangDoa()),
+      this.lipat('hujung', 'Pembuka, penutup dan zikir', null, () => [['Pembuka doa', D.pembuka, 'pb'], ['Penutup doa', D.penutup, 'pn']].flatMap(([n, l, k]) => [el('h3', { teks: t(n) }), el('div', { role: 'radiogroup', class: 'lBarisan', 'aria-label': t(n) }, ...l.map(([x], i) => pilih(i, o[k], v => w.hujung(k, v), x)))]).concat(el('h3', { teks: t('Bilangan zikir') }), el('div', { class: 'lSeg', role: 'radiogroup', 'aria-label': t('Bilangan zikir') }, ...[10, 33].map(v => el('button', { role: 'radio', 'aria-checked': String(o.kira === v), teks: t('{n} kali', { n: v }), klik: () => { w.ubah({ kira: v }); this.isi(); } }))))),
       this.lipat('solat', 'Doa dalam solat', null, () => DOA.map(([nama, k], i) => el('div', { class: 'lSatu' }, el('div', {}, el('button', { class: 'lTajukDoa', 'aria-expanded': String(this.ayatBuka === i), klik: () => { this.hentiDoa(); this.ayatBuka = this.ayatBuka === i ? null : i; this.isi(); } }, el('b', { teks: t(nama) }))), ...(this.ayatBuka === i ? this.ayat(k) : []))))),
       el('div', { class: 'lBawahHelai' }, el('button', { id: 'mulaWirid', klik: () => { this.aksi.mulaWirid(); } }, el('b', { teks: t('Mula wirid dan doa') }), el('small', { teks: t('kira-kira {m} minit', { m: this.minitWirid() }) })))]];
+  }
+  kata(tempat) { return el('p', { class: 'lKata', role: 'status', teks: this.mesej?.[0] === tempat ? this.mesej[1] : '' }); }
+  ubahSusunan(d, auto) {
+    const w = this.wirid, satu = (id, i) => { const n = t(w.peta.get(id).tajuk), b = (f, ikon, label, buat, mati) => el('button', { 'data-f': `${f}-${id}`, 'aria-label': t(label, { t: n }), html: IKON[ikon], disabled: mati, klik: () => { this.mesej = null; buat(); this.isi(); } });
+      return el('li', {}, el('span', { teks: n }), !auto && b('naik', 'naik', 'Naikkan {t}', () => w.alih(id, -1), i === 0), !auto && b('turun', 'turun', 'Turunkan {t}', () => w.alih(id, 1), i === d.length - 1), b('buang', 'tutup', 'Buang {t}', () => w.togol(id))); };
+    const kumpulan = ['Allahumma', 'Doa lain dan Rabbi', 'Rabbana'], senarai = []; let k = -1; d.forEach((id, i) => { const j = w.jenis(id); if (auto && j !== k) senarai.push(el('li', { class: 'lKumpul', teks: t(kumpulan[k = j]) })); senarai.push(satu(id, i)); });
+    const nama = el('input', { class: 'lMasuk', 'data-f': 'nama', maxlength: HAD.nama, placeholder: t('Contoh: Doa Subuh saya'), 'aria-label': t('Simpan susunan ini'), autocomplete: 'off', enterkeyhint: 'done' }); nama.value = this.namaSusunan || ''; nama.oninput = () => { this.namaSusunan = nama.value; };
+    const borang = el('form', { class: 'lSimpan' }, nama, el('button', { class: 'lTuntut', teks: t('Simpan') })); borang.onsubmit = e => { e.preventDefault(); w.simpan(nama.value.trim() || `${t('Susunan anda')} ${w.o.simpanan.length + 1}`); this.namaSusunan = ''; this.mesej = ['ubah', t('Susunan disimpan. Ada dalam Susunan doa.')]; this.isi(); };
+    return [el('div', { class: 'lSeg', role: 'radiogroup', 'aria-label': t('Ubah susunan') }, ...[['auto', 'Susun automatik'], ['sendiri', 'Susun sendiri']].map(([v, n]) => el('button', { role: 'radio', 'data-f': 'cara-' + v, 'aria-checked': String((v === 'auto') === auto), teks: t(n), klik: () => { if ((v === 'auto') !== auto) w.tukarCara(v); this.mesej = null; this.isi(); } }))),
+      el('p', { class: 'lNota', teks: t(auto ? 'Pembuka, Allahumma, doa lain dan Rabbi, Rabbana, kemudian penutup.' : 'Guna anak panah untuk ubah turutan.') }),
+      d.length ? el('ol', { class: 'lTurutan' }, ...senarai) : el('p', { class: 'lNota', teks: t('Belum ada doa. Tanda doa dalam Pilih doa sendiri.') }),
+      w.o.set === 'milik' && el('h3', { teks: t('Simpan susunan ini') }), w.o.set === 'milik' && borang,
+      w.simpanan(w.o.set) && el('div', { class: 'lSeg' }, el('button', { teks: t('Padam susunan ini'), klik: () => { this.namaSusunan = w.padamSusunan().nama; this.mesej = ['ubah', t('Dipadam. Tekan Simpan kalau nak kembalikan.')]; this.isi(); } })), this.kata('ubah')];
+  }
+  // draf disimpan semasa menaip, supaya tidak hilang jika telefon terkunci atau aplikasi tertutup
+  get draf() { let d = null; try { d = JSON.parse(this.ingat.baca('draf', 'null')); } catch { /* data rosak */ } return { id: this.wirid.o.sendiri.some(x => x.id === d?.id) ? d.id : null, ...Object.fromEntries(['tajuk', 'd', 'a'].map(k => [k, typeof d?.[k] === 'string' ? d[k] : ''])) }; }
+  set draf(d) { this.ingat.tulis('draf', JSON.stringify(d)); }
+  bukaBorang() { this.hentiDoa(); this.doaBuka = 'tulis'; this.ayatBuka = null; this.isi(); $('lIsi').querySelector('[data-doa=tulis]').scrollIntoView({ block: 'start' }); $('lIsi').querySelector('[data-f=d]').focus({ preventScroll: true }); }
+  sunting(id) { this.draf = this.wirid.o.sendiri.find(x => x.id === id); this.mesej = null; this.bukaBorang(); }
+  padamDoa(id) { this.draf = { ...this.wirid.padam(id), id: null }; this.mesej = ['tulis', t('Doa dipadam. Teksnya masih dalam borang kalau nak tambah semula.')]; this.bukaBorang(); }
+  borangDoa() {
+    const w = this.wirid, D = this.draf, kosong = { id: null, tajuk: '', d: '', a: '' };
+    const ruang = (k, label, sifat, kecil) => { const i = el(k === 'tajuk' ? 'input' : 'textarea', { class: 'lMasuk', 'data-f': k, name: k, autocomplete: 'off', ...sifat }); i.value = D[k]; return el('label', {}, el('span', {}, el('b', { teks: t(label) }), kecil && el('small', { teks: ' ' + t(kecil) })), i); };
+    const f = el('form', { class: 'lBorang' }, el('p', { class: 'lNota', teks: t('Boleh dalam bahasa Melayu atau apa-apa bahasa. App kesan sendiri tempatnya: doa yang bermula dengan “Allahumma” atau “Ya Allah” masuk bahagian pertama, “Rabbana” masuk bahagian akhir. Doa ini tiada suara.') }),
+      ruang('tajuk', 'Tajuk', { maxlength: HAD.tajuk, placeholder: t('Contoh: Doa untuk mak') }), ruang('d', 'Doa', { maxlength: HAD.teks, rows: 4, dir: 'auto' }), ruang('a', 'Tulisan Arab', { maxlength: HAD.teks, rows: 3, dir: 'rtl', lang: 'ar' }, '(kalau ada)'),
+      el('div', { class: 'lSeg' }, el('button', { class: 'lTuntut', type: 'submit', teks: t(D.id ? 'Simpan perubahan' : 'Tambah doa') }), D.id && el('button', { type: 'button', teks: t('Batal'), klik: () => { this.draf = kosong; this.mesej = null; this.isi(); } })), this.kata('tulis'), el('p', { class: 'lNota', teks: t('Doa anda disimpan dalam telefon ini sahaja.') }));
+    const nilai = () => ({ id: D.id, ...Object.fromEntries(new FormData(f)) }); f.oninput = () => { this.draf = nilai(); };
+    f.onsubmit = e => {
+      e.preventDefault(); const x = nilai(); if (!x.d.trim() && !x.a.trim()) { this.mesej = ['tulis', t('Tulis doa dulu, dalam ruang Doa atau Tulisan Arab.')]; this.isi(); $('lIsi').querySelector('[data-f=d]').focus(); return; }
+      const y = w.tulis(x); this.draf = kosong; this.mesej = ['tulis', x.id ? t('Doa dikemas kini.') : t('Doa ditambah, dalam bahagian {k}.', { k: ['Allahumma', 'Doa lain dan Rabbi', 'Rabbana'][w.jenis(y.id)] })]; document.activeElement?.blur(); this.isi();
+    };
+    return f;
   }
   hentiDoa() { if (!this.doaMain) return; this.doaMain = 0; this.solat.suara.diam(); }
   async mainDoa(k) {
