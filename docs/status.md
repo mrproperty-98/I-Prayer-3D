@@ -14,6 +14,7 @@
 ## Fasa 2: siap
 - Solat penuh lima waktu, dari niat hingga salam, bersambung tanpa langkau. Boleh dijeda.
 - Bacaan ringkas atau penuh (iftitah, surah, qunut Subuh, selawat), dengan teks Arab, rumi dan maksud. Teks dan suara disalin daripada I Prayer tanpa diubah.
+- Surah rakaat 1 dan 2 boleh dipilih dalam bacaan penuh: al-Ikhlas, al-Kauthar, al-Asr, an-Nasr, asy-Syarh. Asal: al-Kauthar, kemudian al-Ikhlas.
 - Ikut selepas suara (ada masa giliran membaca) atau dengar sahaja.
 - Ayat al-Quran ialah rakaman imam sebenar melalui EveryAyah; tujuh pilihan imam. Perlu internet. Tanpa internet, teks tetap dipaparkan mengikut masa.
 - Gerakan tambahan: qunut, telunjuk semasa syahadah, bangun dari tahiyat awal, salam kanan dan kiri.
@@ -33,17 +34,17 @@
 
 ## Wirid dan doa: siap
 - Istighfar, wirid, zikir berkira, al-Fatihah, ayat Kursi, kemudian doa. Teks, turutan dan suara lelaki/wanita daripada I Prayer, tidak diubah.
+- Doa sendiri: tulis, sunting dan padam. Tiada suara, jadi dipaparkan sebahagian demi sebahagian dengan masa membaca. Draf disimpan semasa menaip.
+- Turutan automatik (Allahumma, doa lain dan Rabbi, Rabbana) atau susun sendiri dengan anak panah. Susunan boleh dinamakan dan disimpan.
 - Lima susunan doa, 29 doa boleh dipilih sendiri, tiga pembuka dan tiga penutup, zikir 10 atau 33 kali.
 - Bermula dari **Doa** di lobi, atau terus selepas salam.
 - Duduk berdoa ialah rakaman asal (`doa_duduk` dalam `alat/avatar/klip.py`). Model dibina semula; gerakan sendi klip lama tidak berubah (0 mm).
 
 ## Belum siap
-- Wirid: menulis doa sendiri dan mengubah turutan doa secara manual (ada dalam I Prayer, belum di sini).
 - Al-Quran: navigasi sahaja, belum ada isi.
 - Seni bina serambi dan menara ialah tafsiran ringkas, bukan ukuran tepat Masjidil Haram.
 - Fasa 3 belum diuji pada telefon Android sebenar (Fasa 2 sudah diuji pemilik pada Infinix Note 60 Pro dan lancar).
 - Avatar masih buatan projek ini, bukan model studio. Model studio berbayar biasanya tidak boleh diletakkan dalam repo umum; semak lesen dahulu (`docs/model-glb.md`).
-- Pilihan surah selain al-Kauthar dan al-Ikhlas.
 
 ## Lesen aset
 - three.js: MIT. Plus Jakarta Sans dan Amiri Quran: SIL OFL.

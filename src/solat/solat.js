@@ -10,6 +10,10 @@ const KAMERA = {
 const KAMERA_WIRID = [{ az: -34, el: 8 }, { az: 172, el: 5 }, { az: -30, el: 7 }, { az: 34, el: 8 }, { az: 174, el: 5 }];
 const SERENTAK = new Set(['takbir', 'samia', 'salam']); // dibaca sambil bergerak
 
+const SURAH = { 1: 'k', 2: 'i' }; // surah asal rakaat 1 dan 2: al-Kauthar, al-Ikhlas
+// doa yang ditulis sendiri tiada rakaman: masa membaca mengikut panjang teks, cukup perlahan untuk dibaca kuat
+export const masaBaca = ([arab, rumi]) => Math.max(4, (arab.match(/[\u0621-\u064a]/g) || []).length / 5 + (arab ? 0 : rumi.length / 9) + 2);
+
 export class Solat extends EventTarget {
   constructor({ data, pemain, kamera }) { super(); Object.assign(this, { data, pemain, kamera }); this.suara = new Suara(data); this.giliran = 0; this.jam = 0; this.menunggu = []; this.keadaan = 'sedia'; }
 
@@ -17,13 +21,15 @@ export class Solat extends EventTarget {
   // niat Melayu ditukar kepada bahasa pengguna; dalam bahasa Arab lafaz Arab sudah memadai
   urutan(o) {
     if (o.wirid) return o.wirid;
-    const L = this.data.urutan[`${o.waktu}_${o.penuh ? 'penuh' : 'ringkas'}`], b = o.bahasa || 'ms';
+    const b = o.bahasa || 'ms', S = this.data.surah; let L = this.data.urutan[`${o.waktu}_${o.penuh ? 'penuh' : 'ringkas'}`];
+    // surah pilihan pengguna bagi rakaat 1 dan 2
+    if (o.penuh) L = L.map(x => { const s = x[2] === 'Surah ' + S[SURAH[x[0]]]?.[0] && S[o['surah' + x[0]]]; return s ? [...x.slice(0, 2), 'Surah ' + s[0], x[3], s[1], ...x.slice(5)] : x; });
     if (b === 'ms') return L;
     return L.map((x, i) => (i ? x : [...x.slice(0, 4), x[4].flatMap(k => (!k.startsWith('niat_ms') ? k : b === 'ar' ? [] : k.replace('niat_ms', 'niat_' + b))), x[5]]));
   }
   jumlahRakaat(o) { return this.data.waktu[o.waktu][1]; }
   // anggaran minit berdasarkan panjang teks Arab
-  minit(o) { let s = 0; for (const [, , , , l, , x = 1] of this.urutan(o)) { s += o.wirid ? 1 : 2.2; for (const k of l) { const h = (this.data.bacaan[k][0].match(/[\u0621-\u064a]/g) || []).length / 8 + 1; s += x > 1 ? x * (h - 0.5) : h + (o.ikut && !SERENTAK.has(k) ? this.masaGiliran(h) : 0.4); } } return Math.max(1, Math.round(s / 60)); }
+  minit(o) { let s = 0; for (const [, , , , l, , x = 1] of this.urutan(o)) { s += o.wirid ? 1 : 2.2; for (const k of l) { if (k[0] === '@') { s += masaBaca(this.data.bacaan[k]); continue; } const h = (this.data.bacaan[k][0].match(/[\u0621-\u064a]/g) || []).length / 8 + 1; s += x > 1 ? x * (h - 0.5) : h + (o.ikut && !SERENTAK.has(k) ? this.masaGiliran(h) : 0.4); } } return Math.max(1, Math.round(s / 60)); }
   masaGiliran(d) { return Math.max(2.5, d * 1.6 + 0.8); }
 
   // jam sendiri: berhenti apabila dijeda, jadi semua masa tunggu ikut berhenti
@@ -44,7 +50,7 @@ export class Solat extends EventTarget {
   }
 
   // muat beberapa bacaan di hadapan supaya tiada jeda
-  panaskan(L, i, j) { let n = 0; for (; i < L.length && n < 5; i++, j = 0) for (; j < L[i][4].length && n < 5; j++, n++) this.suara.ambil(L[i][4][j], this.pilihan).catch(() => {}); }
+  panaskan(L, i, j) { let n = 0; for (; i < L.length && n < 5; i++, j = 0) for (; j < L[i][4].length && n < 5; j++, n++) if (L[i][4][j][0] !== '@') this.suara.ambil(L[i][4][j], this.pilihan).catch(() => {}); }
 
   klipUntuk(p) {
     const d = this.badan;
@@ -63,6 +69,7 @@ export class Solat extends EventTarget {
     this.badan = p;
     for (let j = 0; j < baris.length; j++) for (let n = 1; n <= kali; n++) {
       const k = baris[j], teks = this.data.bacaan[k]; if (n === 1) this.panaskan(L, i, j + 1);
+      if (k[0] === '@') { const m = masaBaca(teks); this.siar('baris', { k, teks, fasa: 'baca', masa: m }); await this.tunggu(m + 0.35); if (!sah()) return; continue; }
       this.siar('baris', { k, teks, fasa: kali > 1 ? 'kira' : 'dengar', kira: n, kali });
       const s = await this.suara.main(k, o); if (!sah()) { this.suara.diam(); return; }
       const d = s.tempoh ?? Math.max(1.5, teks[1].length / 11); if (s.tempoh === null && kali === 1) this.siar('baris', { k, teks, fasa: 'baca', masa: d });
