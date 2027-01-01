@@ -39,7 +39,7 @@ alat/avatar/mampat.sh mentah.glb siap.glb && gzip -9 siap.glb
 python3 alat/gambar_posisi.py
 ```
 
-Sumber `avatar.json` tidak ada dalam repo ini.
+Sumber: `media/avatar/lelaki-7.json` dan `perempuan-8.json` dalam repo I Prayer (private). Tukar nombor pada nama fail model setiap kali isinya berubah, supaya telefon tidak guna salinan lama.
 
 ## Bina semula masjid
 

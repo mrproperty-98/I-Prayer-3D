@@ -31,8 +31,14 @@
 - Misi harian, ganjaran, pencapaian dan profil dikira daripada perbuatan sebenar, disimpan dalam telefon sahaja.
 - Peralihan lobi ke mod belajar sudah berfungsi. Dewan solat asal boleh dipilih di **Masjid**.
 
+## Wirid dan doa: siap
+- Istighfar, wirid, zikir berkira, al-Fatihah, ayat Kursi, kemudian doa. Teks, turutan dan suara lelaki/wanita daripada I Prayer, tidak diubah.
+- Lima susunan doa, 29 doa boleh dipilih sendiri, tiga pembuka dan tiga penutup, zikir 10 atau 33 kali.
+- Bermula dari **Doa** di lobi, atau terus selepas salam.
+- Duduk berdoa ialah rakaman asal (`doa_duduk` dalam `alat/avatar/klip.py`). Model dibina semula; gerakan sendi klip lama tidak berubah (0 mm).
+
 ## Belum siap
-- Lobi belum diuji pada telefon Android sebenar.
+- Wirid: menulis doa sendiri dan mengubah turutan doa secara manual (ada dalam I Prayer, belum di sini).
 - Al-Quran: navigasi sahaja, belum ada isi.
 - Seni bina serambi dan menara ialah tafsiran ringkas, bukan ukuran tepat Masjidil Haram.
 - Fasa 3 belum diuji pada telefon Android sebenar (Fasa 2 sudah diuji pemilik pada Infinix Note 60 Pro dan lancar).

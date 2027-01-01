@@ -37,11 +37,11 @@ export class Kamera {
     return { c, jarak: THREE.MathUtils.clamp(jarak, this.o.minDistance, this.o.maxDistance) };
   }
 
-  ke({ az, el, fokus = 'badan', segera = false }) {
+  ke({ az, el, fokus = 'badan', segera = false, s: lama = 1.5 }) {
     this.fokus = fokus; this.disentuh = false; this.a.lutsinar = fokus === 'kaki';
     _v.copy(this.p.kamera.position).sub(this.o.target); const s = new THREE.Spherical().setFromVector3(_v);
     const az0 = s.theta / D, e = ((az - az0 + 540) % 360) - 180;
-    this.auto = { t: segera ? 1 : 0, az0, el0: 90 - s.phi / D, j0: s.radius, az1: az0 + e, el1: el, c0: this.o.target.clone(), s: 1.5 };
+    this.auto = { t: segera ? 1 : 0, az0, el0: 90 - s.phi / D, j0: s.radius, az1: az0 + e, el1: el, c0: this.o.target.clone(), s: lama };
   }
 
   kemaskini(dt) {

@@ -6,7 +6,7 @@ const r=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer
 r.localClippingEnabled=true;const potong=[new THREE.Plane(new THREE.Vector3(0,1,0),-.66),new THREE.Plane(new THREE.Vector3(0,-1,0),.095)];
 const b=new THREE.Scene(),SS=4;b.add(new THREE.HemisphereLight(0xffffff,0xb9b4aa,1.75));const l=new THREE.DirectionalLight(0xffffff,1.7);l.castShadow=true;l.shadow.mapSize.set(1024,1024);Object.assign(l.shadow.camera,{left:-1.3,right:1.3,top:1.6,bottom:-1.2,near:.1,far:8});l.shadow.normalBias=.02;b.add(l,l.target);
 const av=new Avatar(b,['berdiri']);const X=new THREE.Vector3(1,0,0),Y=new THREE.Vector3(0,1,0),Q=()=>new THREE.Quaternion(),V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
-const M={l:await av.muat({id:'lelaki',url:'/aset/model/lelaki.glb.gz'}),w:await av.muat({id:'wanita',url:'/aset/model/wanita.glb.gz'})};
+const M={l:await av.muat({id:'lelaki',url:'/aset/model/lelaki-2.glb.gz'}),w:await av.muat({id:'wanita',url:'/aset/model/wanita-2.glb.gz'})};
 // watak: badan, baju, kain, kopiah, lebar
 const W={m1:['l',0xffffff,0xffffff,0xf4f2ec,1],m2:['l',0xe0d2b4,0xe0d2b4,0xf4f2ec,1.06],m3:['l',0x7c8b95,0x59656e,0x26282c,.97],m4:['l',0x8a7660,0x5f5042,0xf4f2ec,1.03],w1:['w',0x2b2c31,0x232428,0,1],w2:['w',0x42546d,0x34445a,0,1.05],w3:['w',0xf3ead9,0xefe4d0,0,.96],w4:['w',0x93a490,0x7d8f7b,0,1.02],w5:['w',0xa9827a,0x8f6a63,0,1]};
 const buku=new THREE.Group();{const k=new THREE.MeshStandardMaterial({color:0xfbf6e8,side:2}),c=new THREE.MeshStandardMaterial({color:0x2f5a44,side:2});for(const s of[-1,1]){const p=new THREE.Mesh(new THREE.BoxGeometry(.145,.012,.205),k),q=new THREE.Mesh(new THREE.BoxGeometry(.155,.006,.22),c);p.position.set(s*.073,.012,0);q.position.set(s*.076,.002,0);const g=new THREE.Group();g.add(p,q);g.rotation.z=s*.22;buku.add(g)}}
@@ -24,7 +24,7 @@ const GAYA={
   qiam(){pose('bersedekap')},rukuk(){pose('rukuk')},sujud(){pose('sujud')},tahiyat(){pose('tahiyat_akhir')},
   quran(){pose('tahiyat_akhir');px('Head',16);px('Neck',8);const d=P('Chest');for(const[s,k]of[['Left',1],['Right',-1]]){capai(s,V(k*.125,d.y+.02,d.z+.33),V(k*.8,-1,-.2));tapak(s,V(-k*.5,.7,-.3))}buku.position.set(0,d.y+.085,d.z+.37);buku.rotation.set(-.75+Math.PI,0,0);buku.rotation.set(.85,Math.PI,0,'YXZ');b.add(buku)},
   zikir(){pose('tahiyat_akhir');px('Head',14);px('Neck',6);const d=P('Chest'),k=P('Hips');capai('Right',V(-.13,k.y+.12,d.z+.34),V(-.9,-1,0));tapak('Right',V(0,1,-.2))},
-  doa(){pose('tahiyat_akhir');const d=P('Chest');for(const[s,k]of[['Left',1],['Right',-1]]){capai(s,V(k*.135,d.y+.12,d.z+.27),V(k*.8,-1,-.2));tapak(s,V(-k*.15,.55,-.8))}px('Head',5)},
+  doa(){pose('doa_duduk')}, // rakaman asal: duduk menadah tangan
   jalan(f){pose('berdiri');const a=f*2*Math.PI,H=tl('Hips');for(const[s,o]of[['Left',0],['Right',Math.PI]]){const u=Math.sin(a+o),pe=-13*u-2,lt=4+20*Math.max(0,Math.cos(a+o))**1.5;px(s+'UpperLeg',pe);px(s+'LowerLeg',lt);px(s+'Foot',-(pe+lt)*.72)}
     for(const[s,o]of[['Left',Math.PI],['Right',0]]){const w=m===M.w?5:10;px(s+'UpperArm',-w*Math.sin(a+o));if(m===M.l)px(s+'LowerArm',4-5*Math.max(0,Math.sin(a+o)))}px('Spine',1);px('Chest',3.2*Math.sin(a),Y);av.akar.updateMatrixWorld(true);av.akar.position.y=-Math.min(P('LeftToes').y,P('RightToes').y,P('LeftFoot').y-.055,P('RightFoot').y-.055)+.02;av.akar.updateMatrixWorld(true)},
 };
@@ -36,10 +36,10 @@ function gambar(x,cx,cy,w,h,S,az,bayang){ // satu sel w x h px, S px per meter; 
   x.save();x.beginPath();x.rect(cx,cy,w,h);x.clip();const g=x.createRadialGradient(0,0,0,0,0,1),R=Math.abs(Math.cos(z))*bayang[0]+Math.abs(Math.sin(z))*bayang[1];g.addColorStop(0,'rgba(12,12,16,.62)');g.addColorStop(.55,'rgba(12,12,16,.34)');g.addColorStop(1,'rgba(12,12,16,0)');x.save();x.translate(cx+w/2,cy+h-6);x.scale(R*S,5);x.fillStyle=g;x.beginPath();x.arc(0,0,1,0,7);x.fill();x.restore();
   x.imageSmoothingQuality='high';kecil.width=w*2;kecil.height=h*2;const y=kecil.getContext('2d');y.imageSmoothingQuality='high';y.drawImage(r.domElement,0,0,w*2,h*2);x.drawImage(kecil,cx,cy,w,h);x.restore()}
 const helai=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return[c,c.getContext('2d')]};
-window.duduk=async()=>{const S=[['qiam','m1'],['qiam','w1'],['qiam','m3'],['rukuk','m2'],['sujud','m1'],['sujud','w3'],['tahiyat','m4'],['tahiyat','w2'],['quran','m2'],['quran','w4'],['quran','m3'],['quran','w1'],['zikir','m1'],['zikir','w5'],['doa','m4'],['doa','w3']],Z=[180,145,100],w=128,h=184,[c,x]=helai(w*16,h*3);
-  for(const[i,[g,k]]of S.entries()){await pakai(k);GAYA[g]();const sj=g==='sujud',rk=g==='rukuk',by=g==='qiam'?[.34,.26,.02]:rk?[.36,.55,.2]:sj?[.36,.72,.52]:[.36,.52,.3];for(const[j,z]of Z.entries())gambar(x,i*w,j*h,w,h,100,z,by);b.remove(buku)}
-  return[c.toDataURL('image/png'),{lebar:w,tinggi:h,skala:100,kaki:6,lajur:16,sudut:Z,isi:S}]};
-window.jalan=async()=>{const S=['m1','w1','m2','w2','m3','w4'],Z=[180,135,90,45,0],n=8,w=80,h=150,k=25,[c,x]=helai(w*k,h*Math.ceil(S.length*Z.length*n/k));let q=0;for(const s of S){await pakai(s,true);for(const z of Z)for(let f=0;f<n;f++,q++){GAYA.jalan(f/n);gambar(x,q%k*w,Math.floor(q/k)*h,w,h,76,z,[.3,.34,0])}}
+window.duduk=async()=>{const S=[['doa','m1'],['doa','w1'],['doa','m2'],['doa','w2'],['doa','m3'],['doa','w3'],['doa','m4'],['doa','w4'],['doa','w5'],['rukuk','m2'],['sujud','m1'],['sujud','w3'],['tahiyat','m4'],['tahiyat','w2'],['quran','m2'],['quran','w4'],['quran','m3'],['quran','w1'],['zikir','m1'],['zikir','w5']],Z=[180,145,100],w=128,h=150,k=16,[c,x]=helai(w*k,h*Math.ceil(S.length*Z.length/k));let q=0;
+  for(const[g,o]of S){await pakai(o);GAYA[g]();const sj=g==='sujud',rk=g==='rukuk',by=rk?[.36,.55,.2]:sj?[.36,.72,.52]:[.36,.52,.3];for(const z of Z){gambar(x,q%k*w,Math.floor(q/k)*h,w,h,100,z,by);q++}b.remove(buku)}
+  return[c.toDataURL('image/png'),{lebar:w,tinggi:h,skala:100,kaki:6,lajur:k,sudut:Z,bingkai:1,isi:S}]};
+window.jalan=async()=>{const S=['m1','w1','m2','w2','m3','w4','m4','w5'],Z=[180,135,90,45,0],n=8,w=80,h=150,k=25,[c,x]=helai(w*k,h*Math.ceil(S.length*Z.length*n/k));let q=0;for(const s of S){await pakai(s,true);for(const z of Z)for(let f=0;f<n;f++,q++){GAYA.jalan(f/n);gambar(x,q%k*w,Math.floor(q/k)*h,w,h,76,z,[.3,.34,0])}}
   return[c.toDataURL('image/png'),{lebar:w,tinggi:h,skala:76,kaki:6,lajur:k,sudut:Z,bingkai:n,isi:S}]};
 window.siap=true;
 </script>

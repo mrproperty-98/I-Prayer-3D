@@ -28,4 +28,6 @@ KLIP = [
  ('salam_tengah',          [('akhir','salamKa1','tahiyat31')]),
  ('salam_kiri',            [('akhir','tahiyat31','salamKi1')]),
  ('salam_selesai',         [('akhir','salamKi1','tahiyat41')]),
+ # --- selepas solat: angkat tangan berdoa sambil duduk (rakaman asal) ---
+ ('doa_duduk',             [('akhir','tahiyat41','doa1')]),
 ]

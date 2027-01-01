@@ -7,8 +7,8 @@ const $ = id => document.getElementById(id);
 const el = (tag, s = {}, ...a) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(s)) if (k === 'teks') e.textContent = v; else e.setAttribute(k, v); e.append(...a); return e; };
 
 export class PanelSolat {
-  constructor({ solat, pemain, data, ingat, panel }) {
-    Object.assign(this, { solat, pemain, data, ingat, panel });
+  constructor({ solat, pemain, data, ingat, panel, wirid, aksi }) {
+    Object.assign(this, { solat, pemain, data, ingat, panel, wirid, aksi }); // aksi: { keLobi }
     const j = new Date().getHours() + new Date().getMinutes() / 60;
     this.o = { waktu: j < 11 ? 'subuh' : j < 16.4 ? 'zuhur' : j < 19.2 ? 'asar' : j < 20.4 ? 'maghrib' : 'isyak', penuh: ingat.baca('penuh', '0') === '1', ikut: ingat.baca('ikut', '1') === '1', imam: data.imam[ingat.baca('imam', 's')] ? ingat.baca('imam', 's') : 's', jantina: 'lelaki' };
     this.bina(); this.dengar(); this.lukis();
@@ -31,41 +31,52 @@ export class PanelSolat {
     $('mod').onclick = e => { const m = e.target.closest('button')?.dataset.mod; if (m) this.mod(m); };
     $('solatPilih').onclick = e => { const b = e.target.closest('.seg button'); if (!b) return; const k = b.parentNode.dataset.k; this.o[k] = k === 'waktu' ? b.dataset.v : b.dataset.v === '1'; if (k !== 'waktu') this.ingat.tulis(k, b.dataset.v); this.lukis(); };
     $('imam').onchange = e => { this.o.imam = e.target.value; this.ingat.tulis('imam', e.target.value); };
-    $('sMula').onclick = () => { const s = this.solat.keadaan; if (s === 'jalan') this.solat.jeda(); else if (s === 'jeda') this.solat.sambung(); else this.mula(); };
-    $('sTamat').onclick = () => { this.solat.tamat(); this.pemain.pergi('berdiri', { t: 1, main: false }); };
+    $('sMula').onclick = () => { const s = this.solat.keadaan; if (s === 'jalan') this.solat.jeda(); else if (s === 'jeda') this.solat.sambung(); else if (s === 'tamat') this.diWirid ? this.aksi.keLobi() : this.mulaWirid('salam'); else this.mula(); };
+    $('sTamat').onclick = () => {
+      if (this.solat.keadaan === 'tamat') return this.diWirid ? this.mulaWirid('salam') : this.mula(); // ulang
+      if (this.diWirid) return this.aksi.keLobi();
+      this.solat.tamat(); this.pemain.pergi('berdiri', { t: 1, main: false });
+    };
     this.solat.addEventListener('keadaan', () => this.lukis());
-    this.solat.addEventListener('langkah', e => { const d = this.langkahKini = e.detail; $('sLangkah').textContent = `${t('Rakaat {r} daripada {n}', { r: d.r, n: this.solat.jumlahRakaat(this.o) })} · ${t(d.tajuk)}`; $('sKemajuan').firstChild.style.transform = `scaleX(${(d.i + 1) / d.jumlah})`; });
+    this.solat.addEventListener('langkah', e => { const d = this.langkahKini = e.detail; $('sLangkah').textContent = `${d.kumpulan ? t(d.kumpulan) : t('Rakaat {r} daripada {n}', { r: d.r, n: this.solat.jumlahRakaat(this.o) })} · ${t(d.tajuk)}`; $('sKemajuan').firstChild.style.transform = `scaleX(${(d.i + 1) / d.jumlah})`; });
     this.solat.addEventListener('baris', e => this.baris(e.detail));
     Bahasa.apabila(() => { this.lukis(); if (this.solat.keadaan === 'jalan' || this.solat.keadaan === 'jeda') { this.solat.siar('langkah', this.langkahKini); if (this.barisKini) $('sMaksud').textContent = t(this.barisKini.teks[2]); } });
     document.addEventListener('visibilitychange', () => { if (document.hidden) this.solat.jeda(); });
   }
 
-  async mula() {
+  get diWirid() { return !!this.solat.pilihan?.wirid; }
+
+  // duduk: 'salam' jika tangan sudah di paha, 'doa' jika sedang menadah tangan
+  async mulaWirid(duduk) { await this.mula({ wirid: this.wirid.urutan(), duduk }); }
+
+  async mula(tambah = {}) {
     this.o.jantina = this.panel.kiniModel?.jantina === 'wanita' ? 'wanita' : 'lelaki';
     try { this.kunci = await navigator.wakeLock?.request('screen'); } catch { /* tidak disokong */ }
-    this.solat.mula({ ...this.o, bahasa: Bahasa.kini });
+    this.solat.mula({ ...this.o, ...tambah, bahasa: Bahasa.kini });
   }
 
   mod(m) { if (m !== 'solat' && this.solat.keadaan !== 'sedia') { this.solat.tamat(); this.pemain.pergi('berdiri', { t: 1, main: false }); } document.body.classList.toggle('modSolat', m === 'solat'); for (const b of $('mod').children) b.setAttribute('aria-selected', b.dataset.mod === m); if (m === 'solat') { this.panel.penerangan(false); this.pemain.berturut = this.pemain.ulang = false; this.pemain.henti(); this.panel.keadaan(); } this.lukis(); }
 
+  minitWirid() { return this.solat.minit({ ...this.o, wirid: this.wirid.urutan() }); }
+
   baris(d) {
-    this.barisKini = d; const { teks: [arab, rumi, maksud], fasa, masa } = d;
+    this.barisKini = d; const { teks: [arab, rumi, maksud], fasa, masa, kira, kali } = d;
     const a = $('sArab'), tiadaRumi = !rumi; // niat bahasa Melayu: teks utama ialah ayat Melayu itu sendiri
     a.textContent = tiadaRumi ? '' : arab; $('sRumi').textContent = tiadaRumi ? arab : rumi; $('sMaksud').textContent = t(maksud);
     a.style.fontSize = ''; const p = $('sBaca'); let s = 34; while (p.scrollHeight > p.clientHeight + 1 && s > 20) { s -= 2; a.style.fontSize = s + 'px'; }
-    const g = $('sGiliran'), i = g.querySelector('i'); g.dataset.fasa = fasa; g.firstChild.textContent = { dengar: 'Dengar', giliran: 'Giliran anda membaca', baca: 'Baca sekarang' }[fasa];
-    i.style.animation = 'none'; if (masa) { void i.offsetWidth; i.style.animation = `isi ${masa}s linear forwards`; }
+    const g = $('sGiliran'), i = g.querySelector('i'); g.dataset.fasa = fasa; g.firstChild.textContent = { dengar: 'Dengar', giliran: 'Giliran anda membaca', baca: 'Baca sekarang', kira: kira && `${kira} / ${kali}` }[fasa]; g.firstChild.toggleAttribute('data-siap', fasa === 'kira');
+    i.style.animation = 'none'; i.style.transform = fasa === 'kira' ? `scaleX(${kira / kali})` : ''; if (masa) { void i.offsetWidth; i.style.animation = `isi ${masa}s linear forwards`; }
   }
 
   lukis() {
-    const s = this.solat.keadaan, jalan = s === 'jalan' || s === 'jeda', n = this.data.waktu[this.o.waktu];
-    document.body.classList.toggle('solatJalan', jalan); document.body.classList.toggle('solatJeda', s === 'jeda');
+    const s = this.solat.keadaan, jalan = s === 'jalan' || s === 'jeda', n = this.data.waktu[this.o.waktu], tamat = s === 'tamat', w = this.diWirid && s !== 'sedia';
+    document.body.classList.toggle('solatJalan', jalan); document.body.classList.toggle('solatJeda', s === 'jeda'); document.body.classList.toggle('solatTamat', tamat);
     $('jantina').inert = jalan; $('bukaModel').disabled = jalan; $('mod').inert = jalan;
     for (const g of document.querySelectorAll('#solatPilih .seg')) for (const b of g.children) { const v = this.o[g.dataset.k]; b.setAttribute('aria-checked', String(v === true ? '1' : v === false ? '0' : v) === b.dataset.v); }
     $('imam').value = this.o.imam;
-    $('solatPilih').hidden = jalan; $('solatJalan').hidden = !jalan; $('sTamat').hidden = !jalan;
-    $('sMula').innerHTML = s === 'jalan' ? IKON.henti + t('Jeda') : s === 'jeda' ? IKON.main + t('Sambung') : IKON.main + t(s === 'tamat' ? 'Ulang solat {w}' : 'Mula solat {w}', { w: n[0] });
-    $('sNota').hidden = jalan; $('sNota').textContent = s === 'tamat' ? t('Solat {w} selesai.', { w: n[0] }) : [t('{r} rakaat, kira-kira {m} minit.', { r: n[1], m: this.solat.minit({ ...this.o, bahasa: Bahasa.kini }) }), t(!this.o.penuh ? 'Bacaan wajib dan sunat yang pendek.' : this.o.waktu === 'subuh' ? 'Dengan iftitah, surah, qunut dan selawat penuh.' : 'Dengan iftitah, surah dan selawat penuh.'), ...(this.data.dalam_semakan || []).map(x => t('Gerakan {x} masih dalam semakan.', { x }))].join(' ');
+    $('solatPilih').hidden = jalan || tamat; $('solatJalan').hidden = !jalan; $('sTamat').hidden = !jalan && !tamat; $('sTamat').textContent = t(tamat ? 'Ulang' : 'Tamat'); $('sTamat').dataset.siap = '';
+    $('sMula').innerHTML = s === 'jalan' ? IKON.henti + t('Jeda') : s === 'jeda' ? IKON.main + t('Sambung') : tamat ? (w ? IKON.rumah + t('Kembali ke lobi') : IKON.doa + t('Wirid dan doa')) : IKON.main + t('Mula solat {w}', { w: n[0] });
+    $('sNota').hidden = jalan; $('sNota').textContent = tamat ? (w ? `${t('Alhamdulillah, selesai')}. ${t('Semoga Allah terima ibadah dan doa anda.')}` : `${t('Solat {w} selesai.', { w: n[0] })} ${t('Teruskan dengan {s}, kira-kira {m} minit.', { s: t(this.wirid.nama), m: this.minitWirid() })}`) : [t('{r} rakaat, kira-kira {m} minit.', { r: n[1], m: this.solat.minit({ ...this.o, bahasa: Bahasa.kini }) }), t(!this.o.penuh ? 'Bacaan wajib dan sunat yang pendek.' : this.o.waktu === 'subuh' ? 'Dengan iftitah, surah, qunut dan selawat penuh.' : 'Dengan iftitah, surah dan selawat penuh.'), ...(this.data.dalam_semakan || []).map(x => t('Gerakan {x} masih dalam semakan.', { x }))].join(' ');
     if (!jalan) { this.kunci?.release?.(); this.kunci = this.barisKini = null; for (const x of ['sLangkah', 'sArab', 'sRumi', 'sMaksud']) $(x).textContent = ''; }
     this.panel.ruang();
   }

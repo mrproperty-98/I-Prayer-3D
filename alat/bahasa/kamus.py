@@ -1,8 +1,14 @@
 """Bina data/bahasa.json. Teks Melayu ialah asal; susunan terjemahan: Inggeris, Mandarin, Tamil, Arab.
 Guna: python3 alat/bahasa/kamus.py [kamus_i_prayer.json]   (fail pilihan: maksud bacaan dan tajuk langkah daripada I Prayer)"""
-import json,os,sys
+import re,json,os,sys
 H=os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 T={
+# ---------- wirid dan doa ----------
+'Habiskan wirid dan doa selepas solat':['Finish the wirid and dua after prayer','完成礼拜后的赞念和祈祷','தொழுகைக்குப் பின் திக்ர், துஆவை முடிக்கவும்','أكمل أذكار وأدعية ما بعد الصلاة'],'Ulang':['Repeat','重复','மீண்டும்','إعادة'],
+'Teruskan dengan {s}, kira-kira {m} minit.':['Continue with {s}, about {m} minutes.','接着做{s}，约 {m} 分钟。','{s} உடன் தொடரவும், சுமார் {m} நிமிடங்கள்.','تابع مع {s}، نحو {m} دقائق.'],'kira-kira {m} minit':['about {m} minutes','约 {m} 分钟','சுமார் {m} நிமிடங்கள்','نحو {m} دقائق'],
+'Pilih doa sendiri':['Choose your own duas','自选祈祷词','துஆக்களை நீங்களே தேர்வு செய்யுங்கள்','اختر أدعيتك'],'Tanda doa yang anda mahu. Susunannya diatur sendiri: Allahumma, Rabbi, kemudian Rabbana.':['Tick the duas you want. They are arranged for you: Allahumma, Rabbi, then Rabbana.','勾选您想要的祈祷词。顺序会自动安排：Allahumma、Rabbi，然后 Rabbana。','நீங்கள் விரும்பும் துஆக்களைக் குறியுங்கள். வரிசை தானாக அமையும்: அல்லாஹும்ம, ரப்பி, பிறகு ரப்பனா.','حدّد الأدعية التي تريدها، وترتَّب تلقائيًا: اللهم، ثم ربِّ، ثم ربنا.'],
+'Pembuka, penutup dan zikir':['Opening, closing and dhikr','开头、结尾和赞念','தொடக்கம், முடிவு, திக்ர்','الافتتاح والختام والذكر'],'Bilangan zikir':['Dhikr count','赞念次数','திக்ர் எண்ணிக்கை','عدد الأذكار'],'{n} kali':['{n} times','{n} 次','{n} முறை','{n} مرة'],'{n} doa':['{n} duas','{n} 个祈祷词','{n} துஆக்கள்','{n} أدعية'],
+'Subhanallah':['Subhanallah','赞主清净','ஸுப்ஹானல்லாஹ்','سبحان الله'],'Alhamdulillah':['Alhamdulillah','赞美真主','அல்ஹம்துலில்லாஹ்','الحمد لله'],'Allahu akbar':['Allahu akbar','真主至大','அல்லாஹு அக்பர்','الله أكبر'],
 # ---------- lobi ----------
 'Memuatkan Masjidil Haram':['Loading Masjid al-Haram','正在加载禁寺','மஸ்ஜிதுல் ஹராம் ஏற்றப்படுகிறது','جارٍ تحميل المسجد الحرام'],
 'Mula Belajar Solat':['Start learning to pray','开始学习礼拜','தொழுகை கற்கத் தொடங்கு','ابدأ تعلّم الصلاة'],'Belajar Solat':['Learn Prayer','学习礼拜','தொழுகை','تعلّم الصلاة'],'Kembali ke lobi':['Back to the lobby','返回大厅','முகப்புக்குத் திரும்பு','العودة إلى الرئيسية'],
@@ -132,8 +138,11 @@ if __name__=='__main__':
     except FileNotFoundError:pass
     if len(sys.argv)>1:K,A=json.load(open(sys.argv[1],encoding='utf8'));lama.update({k:[*v[:3],A.get(k,v[3] if len(v)>3 else '')] for k,v in K.items()})
     perlu=[n for n,_ in S['waktu'].values()]+[v[2] for k,v in S['bacaan'].items() if v[2] and not k.startswith('niat_')]+[v[2] for k,v in S['bacaan'].items() if k.startswith('niat_ar')]
+    N=baca('wirid.json');W_=['Wirid dan doa','Mula wirid dan doa','Istighfar, wirid, al-Fatihah, ayat Kursi, kemudian doa.','Susunan doa','Susunan anda','Pembuka doa','Penutup doa','Pembuka','Penutup','Doa','Angkat kedua-dua tangan.','Tutup doa dengan selawat dan puji Allah.','Alhamdulillah, selesai','Semoga Allah terima ibadah dan doa anda.']
+    rujuk=lambda x:re.match(r'^[A-Z][\w-]*(?: [A-Z]\w*)? \d+:\d+(-\d+)?$',x)  # nama surah dan nombor ayat dikekalkan
+    perlu+=[x for x in W_+[y for w in N['wirid'] for y in(w[0],w[1],w[3])]+[y for d in N['doa'] for y in(d['tajuk'],d['sumber'],d['kumpulan'])]+[y for s in N['susunan'] for y in(s['nama'],s['info'])]+[s[0] for s in N['pembuka']+N['penutup']]+[v[2] for v in N['bacaan'].values()] if x and not rujuk(x)]
     for u in S['urutan'].values():perlu+=[y for x in u for y in(x[2],*x[5:6]) if y]
-    maksud={v[2] for v in S['bacaan'].values()}
+    maksud={v[2] for v in[*S['bacaan'].values(),*N['bacaan'].values()]}
     keluar=dict(T);tiada=[]
     for k in dict.fromkeys(perlu):
         if k in keluar:continue
