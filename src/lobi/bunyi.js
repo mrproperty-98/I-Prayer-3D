@@ -1,19 +1,19 @@
-// Bunyi suasana lobi: muzik, burung, langkah kaki, kanak-kanak dan angin. Satu AudioContext dan satu sumber bagi setiap lapisan, jadi tiada bunyi bertindih.
+// Bunyi suasana lobi: muzik, dengung jemaah, burung, langkah kaki, kanak-kanak dan angin. Satu AudioContext dan satu sumber bagi setiap lapisan, jadi tiada bunyi bertindih.
 // Tiada apa-apa dimuat sebelum sentuhan pertama pengguna (pelayar memang menyekat bunyi sebelum itu), atau semasa disenyapkan.
 import { muatJSON } from '../teras/muat.js';
 
-export const LALAI = { utama: 100, muzik: 42, alam: 100, burung: 16, langkah: 7, budak: 9, angin: 36, mainMuzik: true, mainAlam: true, senyap: false };
-const ALAM = ['burung', 'langkah', 'budak', 'angin'], SEMUA = ['muzik', ...ALAM], antara = (a, b) => a + Math.random() * (b - a), pilih = s => s[Math.floor(Math.random() * s.length)];
+export const LALAI = { utama: 100, muzik: 34, alam: 100, jemaah: 26, burung: 14, langkah: 20, budak: 5, angin: 22, mainMuzik: false, mainAlam: true, senyap: false }; // muzik tertutup secara asal: suasana masjid sahaja
+const ALAM = ['jemaah', 'burung', 'langkah', 'budak', 'angin'], SEMUA = ['muzik', ...ALAM], GELUNG = ['jemaah', 'angin'], antara = (a, b) => a + Math.random() * (b - a), pilih = s => s[Math.floor(Math.random() * s.length)];
 // pengganda bagi setiap mod aplikasi. Tetapan pengguna tidak disentuh, jadi kembali ke lobi memulangkan aras asal
 export const MOD = {
-  lobi: { muzik: 1, burung: 1, langkah: 1, budak: 1, angin: 1 },
-  kompas: { muzik: .4, burung: .35, langkah: 0, budak: 0, angin: .6 },
-  tasbih: { muzik: .4, burung: .3, langkah: 0, budak: 0, angin: .5 },
-  belajar: { muzik: .35, burung: 0, langkah: 0, budak: 0, angin: .4 },
-  senyap: { muzik: 0, burung: 0, langkah: 0, budak: 0, angin: 0 }, // bacaan solat, al-Quran, doa atau azan sedang dimainkan
+  lobi: { muzik: 1, jemaah: 1, burung: 1, langkah: 1, budak: 1, angin: 1 },
+  kompas: { muzik: .4, jemaah: .5, burung: .35, langkah: 0, budak: 0, angin: .6 },
+  tasbih: { muzik: .4, jemaah: .5, burung: .3, langkah: 0, budak: 0, angin: .5 },
+  belajar: { muzik: .35, jemaah: .35, burung: 0, langkah: 0, budak: 0, angin: .4 },
+  senyap: { muzik: 0, jemaah: 0, burung: 0, langkah: 0, budak: 0, angin: 0 }, // bacaan solat, al-Quran, doa atau azan sedang dimainkan
 };
-// malam: burung tidur, kanak-kanak dan orang lalu lebih jarang
-const WAKTU = { pagi: { burung: 1, budak: .9, langkah: 1 }, tengah: { burung: 1, budak: 1, langkah: 1 }, petang: { burung: .7, budak: 1, langkah: 1 }, malam: { burung: 0, budak: .55, langkah: .8 } };
+// malam: burung tidur, jemaah, kanak-kanak dan orang lalu berkurang sedikit
+const WAKTU = { pagi: { burung: 1, budak: .9, langkah: 1 }, tengah: { burung: 1, budak: 1, langkah: 1 }, petang: { burung: .7, budak: 1, langkah: 1 }, malam: { burung: 0, budak: .55, langkah: .8, jemaah: .85 } };
 const SELA = { burung: { pagi: [6, 15], tengah: [8, 18], petang: [12, 26], malam: [60, 90] }, langkah: [9, 20], budak: { malam: [35, 70], lain: [13, 30] } };
 
 export class Bunyi extends EventTarget {
@@ -52,8 +52,8 @@ export class Bunyi extends EventTarget {
     const ada = k => s.utama * s[k] * (k === 'muzik' ? 1 : s.alam) > 0, perlu = SEMUA.filter(ada);
     if (!perlu.length) { this.diam ??= t; if (t - this.diam > 1.6 && c.state === 'running') { this.hentiGelung(); c.suspend(); } return; } // semuanya sudah pudar: rehatkan pemproses
     this.diam = null; if (c.state !== 'running') { if (performance.now() - (this.cuba || 0) > 1500) { this.cuba = performance.now(); c.resume().catch(() => {}); } return; }
-    for (const k of perlu) this.muat(k); for (const k of ['muzik', 'angin']) if (!ada(k) && this.sumber[k]) { this.rehat ??= {}; if (t - (this.rehat[k] ??= t) > 3) this.hentiGelung(k); } else if (this.rehat) delete this.rehat[k];
-    if (ada('angin') && this.fail.angin?.b && !this.sumber.angin) this.gelung(); if (ada('muzik') && this.fail.muzik?.b && !this.sumber.muzik && t >= (this.seterusnya.muzik || 0)) this.lagu();
+    for (const k of perlu) this.muat(k); if (ada('burung')) this.muat('jauh'); for (const k of ['muzik', ...GELUNG]) if (!ada(k) && this.sumber[k]) { this.rehat ??= {}; if (t - (this.rehat[k] ??= t) > 3) this.hentiGelung(k); } else if (this.rehat) delete this.rehat[k];
+    for (const k of GELUNG) if (ada(k) && this.fail[k]?.b && !this.sumber[k]) this.gelung(k); if (ada('muzik') && this.fail.muzik?.b && !this.sumber.muzik && t >= (this.seterusnya.muzik || 0)) this.lagu();
     for (const k of ['burung', 'langkah', 'budak']) { if (!ada(k) || !this.fail[k]?.b) { delete this.seterusnya[k]; continue; } if (this.seterusnya[k] === undefined) this.seterusnya[k] = t + { burung: .8, langkah: 2.5, budak: 7 }[k] * antara(.7, 1.4); if (t >= this.seterusnya[k]) { this.seterusnya[k] = t + antara(...this.sela(k)); this[k](); } }
   }
   sela(k) { const S = SELA[k], w = this.suasana(); return Array.isArray(S) ? S : S[w] || S.lain; }
@@ -67,13 +67,18 @@ export class Bunyi extends EventTarget {
   tempat(ke, pan, tapis) { // kiri atau kanan, dekat atau jauh
     const c = this.ac, f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = tapis; if (!c.createStereoPanner) { f.connect(ke); return { masuk: f }; } const p = c.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, pan)); f.connect(p).connect(ke); return { masuk: f, pan: p.pan };
   }
-  gelung() { const { b, d } = this.fail.angin, s = this.ac.createBufferSource(); s.buffer = b; s.loop = true; [s.loopStart, s.loopEnd] = d; s.connect(this.nod.angin); s.start(0, antara(...d)); this.sumber.angin = { s }; }
+  gelung(k) { const { b, d } = this.fail[k], s = this.ac.createBufferSource(); s.buffer = b; s.loop = true; [s.loopStart, s.loopEnd] = d; s.connect(this.nod[k]); s.start(0, antara(...d)); this.sumber[k] = { s }; }
   lagu() { // lagu pudar sendiri di kedua-dua hujung. Selepas tamat, sunyi seketika sebelum bermula semula
     const { b } = this.fail.muzik, s = this.ac.createBufferSource(), m = this.sumber.muzik = { s, mula: this.ac.currentTime - (this.sambung || 0) }; s.buffer = b; s.connect(this.nod.muzik); s.onended = () => { if (this.sumber.muzik !== m) return; this.sumber.muzik = null; this.sambung = 0; this.seterusnya.muzik = this.ac.currentTime + antara(5, 11); }; s.start(0, this.sambung || 0);
   }
-  hentiGelung(k) { for (const n of k ? [k] : ['muzik', 'angin']) { const m = this.sumber[n]; if (!m) continue; this.sumber[n] = null; if (n === 'muzik') this.sambung = Math.max(0, this.ac.currentTime - m.mula) % m.s.buffer.duration; m.s.onended = null; m.s.stop(); m.s.disconnect(); } }
+  hentiGelung(k) { for (const n of k ? [k] : ['muzik', ...GELUNG]) { const m = this.sumber[n]; if (!m) continue; this.sumber[n] = null; if (n === 'muzik') this.sambung = Math.max(0, this.ac.currentTime - m.mula) % m.s.buffer.duration; m.s.onended = null; m.s.stop(); m.s.disconnect(); } }
 
-  burung(o = {}) { // siulan, kicauan dan dekut merpati, semuanya dari jauh
+  burungJauh() { // sekawan burung tinggi di langit, selalunya inilah yang kedengaran
+    const { b, d } = this.fail.jauh, [, mula, panjang] = this.jauhAkhir = pilih(d.filter(x => x !== this.jauhAkhir)), { masuk } = this.tempat(this.nod.burung, antara(-.8, .8), antara(5200, 7600));
+    this.main(b, { ke: masuk, mula, panjang, kadar: antara(.95, 1.05), kuat: antara(.5, .85) });
+  }
+  burung(o = {}) { // sekawan di kejauhan, atau siulan, kicauan dan dekut merpati yang juga dari jauh
+    if (!o.jenis && this.fail.jauh?.b && Math.random() < .6) return this.burungJauh();
     const { b, d } = this.fail.burung, r = Math.random(), jenis = o.jenis || (r < .14 ? 'siul' : r < .62 ? 'kicau' : 'dekut'), S = d.filter(x => x[0] === jenis && x !== this.akhir), [, mula, panjang] = this.akhir = pilih(S), jauh = o.jauh ?? antara(.5, 1), { masuk } = this.tempat(this.nod.burung, o.pan ?? antara(-.85, .85), 8200 - jauh * 5400);
     this.main(b, { ke: masuk, mula, panjang, kadar: antara(.94, 1.07), kuat: (1 - jauh * .62) * (jenis === 'siul' ? .8 : 1) });
   }

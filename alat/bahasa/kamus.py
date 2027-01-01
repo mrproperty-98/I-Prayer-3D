@@ -23,6 +23,7 @@ T={
 'Bunyi Persekitaran':['Ambient sound', '环境声', 'சூழல் ஒலி', 'أصوات المكان'],
 'Suasana di dataran masjid':['The mosque courtyard', '清真寺庭院的氛围', 'மசூதி முற்றத்தின் சூழல்', 'أجواء ساحة المسجد'],
 'Kelantangan persekitaran':['Ambient volume', '环境声音量', 'சூழல் ஒலி அளவு', 'مستوى أصوات المكان'],
+'Dengung Jemaah':['Crowd murmur', '人群低语', 'கூட்டத்தின் முணுமுணுப்பு', 'همهمة المصلين'],
 'Bunyi Burung':['Birds', '鸟鸣', 'பறவைகள்', 'الطيور'],
 'Langkah Kaki':['Footsteps', '脚步声', 'காலடிச் சத்தம்', 'خطوات الأقدام'],
 'Suasana Kanak-kanak':['Children playing', '孩童嬉戏', 'குழந்தைகள் விளையாட்டு', 'لعب الأطفال'],

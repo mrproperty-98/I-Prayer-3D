@@ -4,7 +4,7 @@ import { IKONL } from './ikon.js';
 import { Bahasa } from '../bahasa/bahasa.js';
 
 const t = Bahasa.t, $ = id => document.getElementById(id);
-const LAPIS = [['burung', 'Bunyi Burung'], ['langkah', 'Langkah Kaki'], ['budak', 'Suasana Kanak-kanak'], ['angin', 'Bunyi Angin']];
+const LAPIS = [['jemaah', 'Dengung Jemaah'], ['burung', 'Bunyi Burung'], ['langkah', 'Langkah Kaki'], ['budak', 'Suasana Kanak-kanak'], ['angin', 'Bunyi Angin']];
 
 export class PanelBunyi {
   constructor({ bunyi }) { this.bunyi = bunyi; bunyi.addEventListener('ubah', () => this.suis()); Bahasa.apabila(() => this.suis()); }
