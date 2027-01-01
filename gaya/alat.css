@@ -1,0 +1,41 @@
+/* Kiblat, tasbih dan notifikasi */
+#lIsi{grid-auto-rows:max-content}
+.kDail{justify-self:center;width:min(300px,76vw,46vh);width:min(300px,76vw,46dvh);margin:-4px 0 -6px}.kDail svg{width:100%;height:auto;overflow:visible}
+.kLuar{fill:#fff;stroke:var(--gading);stroke-width:1.5}.kGaris{fill:none;stroke:var(--champagne);stroke-width:1.2;transition:stroke .3s,stroke-width .3s}
+.kDail line{stroke:var(--pasir);stroke-width:1.3;stroke-linecap:round}.kDail .b{stroke:#857b68;stroke-width:1.7}.kDail .a{stroke:var(--arang);stroke-width:2.4}
+.kMata{font-size:17px;font-weight:700;text-anchor:middle;fill:#6c726b}.kMata.u{fill:#a3523c;font-weight:800}
+.kJarum{fill:var(--sage)}.kEkor{fill:var(--gading)}.kPusat{fill:var(--putih);stroke:var(--champagne);stroke-width:2.5}.kBulat{fill:var(--putih);stroke:var(--champagne);stroke-width:2;transition:fill .3s}
+.kAtas{fill:var(--champagne)}.kDail.tepat .kAtas{fill:var(--sage)}.kDail.tepat .kGaris{stroke:var(--sage);stroke-width:5}.kDail.tepat .kBulat{fill:#dfe8df;stroke:var(--sage);stroke-width:3}
+.kTeks{text-align:center;display:grid;gap:2px;min-height:64px}.kTeks b{font-size:22px;font-weight:800;letter-spacing:-.02em;line-height:1.25;font-variant-numeric:tabular-nums}.kTeks p{font-size:14.5px;line-height:1.4;color:#59605a;text-wrap:balance}
+.kButang{justify-content:center}.kButang .lTuntut{box-shadow:none}.kButang button[hidden]{display:none}.kButang:not(:has(button:not([hidden]))){display:none}#kSilap[hidden]{display:none}
+
+.kKamera{position:fixed;inset:0;z-index:25;background:#14181a;overflow:hidden;color:#fff}.kKamera video,.kKamera canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.kTutup{position:absolute;top:calc(14px + var(--at));right:calc(14px + var(--ar));width:50px;height:50px;border-radius:50%;display:grid;place-items:center;background:rgba(36,43,41,.72);color:#fff}.kTutup svg{width:24px;height:24px}
+.kArah{position:absolute;left:50%;bottom:calc(34px + var(--ab));transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:10px;min-height:60px;padding:0 20px;border-radius:30px;width:max-content;max-width:calc(100% - 32px);background:#F7F5EF;color:#242B29;font-size:18px;text-align:center;box-shadow:0 10px 28px rgba(0,0,0,.3)}
+.kArah i{display:none;color:#536B5C}.kArah svg{width:26px;height:26px;display:block}.kArah[data-ke=l] .kiri,.kArah[data-ke=r] .kanan{display:block}.kArah[data-ke=y]{background:#536B5C;color:#F7F5EF}
+
+/* tasbih */
+.tPilih{flex-wrap:nowrap;overflow-x:auto;margin:0 -22px;padding:0 22px 2px;scrollbar-width:none}.tPilih::-webkit-scrollbar{display:none}.tPilih button{flex:none}
+.tBaca{text-align:center;display:grid;gap:10px;min-height:112px;align-content:center}.tBaca [lang=ar]{font:400 32px/1.8 "Amiri Quran","Noto Naskh Arabic",serif}.tBaca p:not([lang]){font-size:16px;font-weight:700}.tBaca.padat [lang=ar]{font-size:23px}.tBaca.padat p:not([lang]){font-size:14.5px}
+#tKira{position:relative;justify-self:center;width:max(150px,min(272px,74vw,80vh - 292px));width:max(150px,min(272px,74vw,80dvh - 292px));aspect-ratio:1;container-type:inline-size;border-radius:50%;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+#tKira svg{position:absolute;inset:0;width:100%;height:100%}#tKira .tali{fill:none;stroke:var(--pasir);stroke-width:1.5}#tBiji circle{fill:var(--gading);stroke:var(--pasir);stroke-width:1.2;transition:fill .15s}#tBiji .ada{fill:var(--champagne);stroke:#8f7745}
+#tKira>span{position:absolute;inset:15%;border-radius:50%;background:var(--sage);color:var(--putih);display:grid;place-content:center;justify-items:center;box-shadow:inset 0 0 0 5px var(--sage),inset 0 0 0 6px #d8bd82;transition:transform .09s}#tKira:active>span{transform:scale(.965)}
+#tNombor{font-size:clamp(34px,23.5cqw,64px);font-weight:800;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}#lIsi #tSasar{color:#e9e3d3;font-weight:600;font-size:clamp(11.5px,5.4cqw,14.5px);margin-top:4px}
+#tKira.tekan #tBiji .ada:not(:has(~ .ada)){animation:biji .22s}@keyframes biji{from{fill:#fff}}
+.tAlat{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}.tAlat button:first-child{justify-self:start}.tAlat button:last-child{justify-self:end}.tAlat p{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}.wPaut:disabled{opacity:.35}
+.tSiap{display:grid;justify-items:center;gap:6px;padding:10px 0 4px;text-align:center}.tSiap b{font-size:20px}.tSiap .lTuntut{margin-top:10px;min-height:50px;padding:0 26px;font-size:15.5px}
+
+@media (orientation:landscape) and (max-height:480px){.tBaca{min-height:78px;gap:6px}.tBaca [lang=ar]{font-size:26px;line-height:1.6}#tKira{width:max(146px,min(240px,100vh - 262px));width:max(146px,min(240px,100dvh - 262px))}#lIsi:has(#tKira){gap:10px}}
+
+/* notifikasi */
+.nBaris{display:grid;gap:12px;padding:15px 0;border-top:1px solid var(--gading)}.nBaris:first-child{border-top:0;padding-top:0}.wSuis:disabled{opacity:.45}
+.nWaktu{gap:6px}.nWaktu button{padding:0 12px;font-size:14.5px;min-height:44px}.nMasa{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:15px;font-weight:600}.nJam{width:auto;min-width:132px}
+.nPasang{background:var(--gading);border-radius:14px;padding:14px 16px;display:grid;gap:8px;font-size:15px;line-height:1.45}.nPasang ol{padding-inline-start:20px;display:grid;gap:4px}
+.lPergi{display:flex;align-items:center;gap:14px;text-align:start;min-height:60px;padding:8px 14px;border-radius:14px;box-shadow:inset 0 0 0 1.5px var(--gading)}.lPergi span:nth-child(2){flex:1;display:grid;gap:2px}.lPergi b{font-size:15.5px}.lPergi svg{width:24px;height:24px;color:var(--sage)}[dir=rtl] .lPergi span:last-child svg{transform:scaleX(-1)}
+.wKiri{justify-self:start;margin-top:-8px}.wSubuh{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid var(--gading);padding-top:12px}.wSubuh div{display:grid;gap:2px}.wSubuh b{font-size:15.5px}
+
+/* empat plak di setiap sisi */
+@media (orientation:portrait) and (max-height:700px){.lRel{gap:7px}.plak{height:72px;grid-template-rows:42px 1fr}}
+@media (orientation:portrait) and (max-height:600px){.lRel{gap:5px}.plak{height:66px;grid-template-rows:39px 1fr}.plak .rupa svg:not(.plakat){width:22px;height:22px;margin-bottom:2px}}
+@media (orientation:landscape) and (min-height:350px) and (max-height:480px){.lRel{gap:4px}.plak{height:calc((100vh - 134px - var(--at) - var(--ab))/4);grid-template-rows:60% 1fr}.plak .rupa svg:not(.plakat){width:22px;height:22px;margin-bottom:2px}.plak .nama{font-size:10.8px}}
+@media (min-width:900px) and (min-height:600px) and (max-height:740px){.lRel{gap:10px}.plak{width:92px;height:96px;grid-template-rows:57px 1fr}.plak .rupa svg:not(.plakat){width:30px;height:30px}.plak .nama{font-size:13px}}

@@ -10,7 +10,7 @@ const t = Bahasa.t, $ = id => document.getElementById(id), LOKAL = { ms: 'ms-MY'
 const lokal = () => LOKAL[Bahasa.kini], tarikh = (d, o) => new Intl.DateTimeFormat(lokal(), o).format(d), penuh = { weekday: 'long', day: 'numeric', month: 'long' };
 const pautan = (url, teks) => el('a', { href: url, target: '_blank', rel: 'noopener', teks }), A = 'https://archive.org/details/', CC = 'https://creativecommons.org/licenses/by/3.0/';
 const KREDIT = [['Ali Ahmed Mullah', [[A + 'IshaAzan14thOct2010ByAliAhmedMullah', 'archive.org'], [CC, 'CC BY 3.0']], 1], ['Hadrawi', [[A + '17thAug2010MaghribAzan', 'archive.org'], [CC, 'CC BY 3.0']], 1], ['Naif, Faisal Noman, Quba: HaramainRecordings.com', [[A + 'MakkahIshaAzan26thSept08bySheikhNaif', 'archive.org']]],
-  ['Firas al-Qazzaz: ABO ABD AL RAHMAN', [['https://www.youtube.com/watch?v=-lRKRJT3wUA', 'YouTube'], [CC, 'CC BY 3.0']], 1], ['KLCC: Bryce Fegley', [[A + 'AzanZhurMasjidKlcc', 'archive.org']]], ['Doha', [[A + 'adhan.recordings.from.doha.qatar', 'archive.org']]], ['Nisad Efendija: nur-islam', [[A + 'EzanUzivo-NisadEfendija', 'archive.org']]],
+  ['Firas al-Qazzaz: ABO ABD AL RAHMAN', [['https://www.youtube.com/watch?v=-lRKRJT3wUA', 'YouTube'], [CC, 'CC BY 3.0']], 1], ['KLCC: Bryce Fegley', [[A + 'AzanZhurMasjidKlcc', 'archive.org']]], ['Doha dan azan Subuh', [[A + 'adhan.recordings.from.doha.qatar', 'archive.org']]], ['Nisad Efendija: nur-islam', [[A + 'EzanUzivo-NisadEfendija', 'archive.org']]],
   ['Aaqib Azeez: Atcovi', [['https://commons.wikimedia.org/wiki/File:The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3', 'Wikimedia Commons']]], ['Moazzambeg Mirza', [[A + 'IshaAzanByMoazzambegMirza07092013', 'archive.org']]]];
 
 export class PanelWaktu {
@@ -21,6 +21,8 @@ export class PanelWaktu {
     setInterval(() => !document.hidden && this.detik(), 5000); $('wKad').addEventListener('keydown', e => { if (e.key === 'Escape') this.tutupKad(); });
   }
   sambung(panel) { this.panel = panel; this.pil(); }
+  // dari notifikasi: tab tertentu
+  bukaTab(k) { this.panel.buka('waktu', $('lWaktu')); this.tab = k; this.panel.isi(); }
   get terbuka() { return this.panel?.kini === 'waktu'; }
   segar() { this.pil(); if (this.terbuka) this.panel.isi(); }
   // kiraan undur sahaja ditukar, supaya senarai yang sedang dibuka tidak tertutup
@@ -42,10 +44,10 @@ export class PanelWaktu {
   }
   nota(s, x) { return el('p', { class: 'lNota', ...x, teks: t(s) }); }
 
-  pilihTempat() {
+  pilihTempat(sebab = 'Beritahu tempat anda supaya waktu solat dapat dipaparkan.') {
     const W = this.waktu, negeri = {}, s = el('select', { class: 'lMasuk', id: 'wZon', 'data-f': 'zon', 'aria-label': t('Pilih zon') }, el('option', { value: '', teks: t('Pilih zon') })); for (const [k, [n, d]] of Object.entries(ZON)) (negeri[n] ||= []).push(el('option', { value: k, teks: d }));
     for (const [n, a] of Object.entries(negeri)) s.append(el('optgroup', { label: n }, ...a)); s.value = W.d.zon || ''; s.onchange = () => { if (s.value) { this.tukar = false; s.blur(); W.tetap({ zon: s.value }); } };
-    return [this.nota('Beritahu tempat anda supaya waktu solat dapat dipaparkan.'), el('button', { class: 'lTuntut wLebar', id: 'wLokasi', 'data-f': 'lokasi', disabled: !!W.sibuk, teks: t(W.sibuk ? 'Mencari lokasi' : 'Guna lokasi telefon'), klik: () => W.lokasi().then(ok => { if (ok) { this.tukar = false; } this.segar(); }) }), !W.sibuk && W.nota && el('p', { class: 'lKata', role: 'status', teks: t(W.nota) }),
+    return [this.nota(sebab), el('button', { class: 'lTuntut wLebar', id: 'wLokasi', 'data-f': 'lokasi', disabled: !!W.sibuk, teks: t(W.sibuk ? 'Mencari lokasi' : 'Guna lokasi telefon'), klik: () => W.lokasi().then(ok => { if (ok) this.tukar = false; this.pil(); if (this.panel.kini) this.panel.isi(); }) }), !W.sibuk && W.nota && el('p', { class: 'lKata', role: 'status', teks: t(W.nota) }),
       el('label', { class: 'lMedan' }, el('h3', { teks: t('Atau pilih zon JAKIM (Malaysia)') }), s), this.nota('Lokasi dibundarkan kepada kira-kira 1 km dan dihantar ke waktusolat.app untuk mencari zon sahaja. Pilihan anda disimpan dalam telefon ini.'), this.tukar && el('div', { class: 'lSeg' }, el('button', { teks: t('Batal'), 'data-f': 'batal', klik: () => { this.tukar = false; W.nota = ''; this.panel.isi(); } }))];
   }
   tWaktu() {
@@ -83,22 +85,24 @@ export class PanelWaktu {
 
   suis(f, b, label, buat) { return el('button', { class: 'wSuis', role: 'switch', 'data-f': f, 'aria-checked': String(!!b), 'aria-label': t(label), klik: buat }, el('i')); }
   async dengar(id, pendek) { this.kataAzan = null; if (this.azan.kini === id) return this.azan.henti(); this.aksi.senyap(); const r = await this.azan.main(id, pendek); if (r === 'gagal') { this.kataAzan = 'Azan tak dapat dimainkan. Semak internet.'; this.segar(); } return r; }
+  main(id, nama) { const b = this.azan.kini === id; return el('button', { class: 'wMain', 'data-f': 'main-' + id, 'aria-label': `${t(b ? 'Berhenti' : 'Dengar azan penuh')}: ${nama}`, 'aria-pressed': String(b), html: b ? IKON.henti : IKON.main, klik: () => this.dengar(id) }); }
   tAzan() {
     const Z = this.azan, W = this.waktu;
     return [el('div', { class: 'wUzur' }, el('div', {}, el('b', { teks: t('Bunyikan azan bila masuk waktu') }), el('small', { teks: t('Dua takbir pertama sahaja.') })), this.suis('azanHidup', Z.o.hidup, 'Bunyikan azan bila masuk waktu', () => { const b = !Z.o.hidup; Z.ubah({ hidup: b }); if (b) Z.sedia(Z.fail(Z.o.pilih, true)); })),
       Z.o.hidup && !W.ada && el('div', { class: 'wBatal' }, el('span', { teks: t('Tetapkan tempat anda dahulu supaya app tahu waktu solat.') }), el('button', { class: 'wPaut', 'data-f': 'keTempat', teks: t('Tetapkan'), klik: () => { this.tab = 'waktu'; this.panel.isi(); } })),
-      this.nota('Azan berbunyi semasa iPrayer 3D terbuka sahaja. Kalau app ditutup atau skrin terkunci, ia tak berbunyi. App tak akan mengganggu semasa anda solat atau berwirid.'),
+      this.nota('Azan berbunyi semasa iPrayer 3D terbuka sahaja. Bila app ditutup, notifikasi akan memberitahu anda.'), el('button', { class: 'wPaut wKiri', 'data-f': 'keNoti', teks: t('Tetapkan notifikasi'), klik: () => this.panel.buka('notifikasi', this.panel.dari) }),
       el('h3', { teks: t('Pilih azan') }), this.kataAzan && el('p', { class: 'lKata', role: 'alert', teks: t(this.kataAzan) }),
-      el('ul', { class: 'wAzan' }, ...AZAN.map(([id, nama, info]) => el('li', {}, el('button', { class: 'lBaris', role: 'radio', 'data-f': 'az-' + id, 'aria-checked': String(Z.o.pilih === id), klik: () => Z.ubah({ pilih: id }) }, el('i', { 'aria-hidden': 'true' }), el('span', {}, el('b', { teks: nama }), el('small', { teks: t(info) }))), el('button', { class: 'wMain', 'data-f': 'main-' + id, 'aria-label': `${t(Z.kini === id ? 'Berhenti' : 'Dengar azan penuh')}: ${nama}`, 'aria-pressed': String(Z.kini === id), html: Z.kini === id ? IKON.henti : IKON.main, klik: () => this.dengar(id) })))),
+      el('ul', { class: 'wAzan' }, ...AZAN.map(([id, nama, info]) => el('li', {}, el('button', { class: 'lBaris', role: 'radio', 'data-f': 'az-' + id, 'aria-checked': String(Z.o.pilih === id), klik: () => Z.ubah({ pilih: id }) }, el('i', { 'aria-hidden': 'true' }), el('span', {}, el('b', { teks: nama }), el('small', { teks: t(info) }))), this.main(id, nama)))),
+      el('div', { class: 'wSubuh' }, el('div', {}, el('b', { teks: t('Azan Subuh') }), el('small', { teks: t('Doha, Qatar. Dimainkan pada waktu Subuh, apa pun pilihan anda.') })), this.main('subuh', t('Azan Subuh'))),
       el('details', { class: 'lDoa wPilih' }, el('summary', {}, el('b', { teks: t('Kredit rakaman') })), el('div', { class: 'wKredit' }, ...KREDIT.map(([n, l, potong]) => el('p', {}, n + ' · ', ...l.flatMap(([u, k], i) => [i ? ' · ' : '', pautan(u, k)]).filter(Boolean), potong ? ` (${t('dipotong dan diratakan bunyinya')})` : ' · CC0'))))];
   }
 
   // ---------- kad masuk waktu: dua takbir berbunyi, kemudian pengguna memilih ----------
   async masuk(d, semula) {
-    this.w = d; const k = $('wKad'), azanPenuh = d.w !== 'subuh'; // tiada rakaman azan Subuh, jadi azan penuh tidak ditawarkan pada waktu Subuh
+    this.w = d; const k = $('wKad'), penuh = d.w === 'subuh' ? 'subuh' : this.azan.o.pilih;
     const tekan = (id, teks, buat, kelas) => el('button', { id, class: kelas, teks, klik: buat });
     k.replaceChildren(el('div', { class: 'wMasuk', role: 'alertdialog', 'aria-modal': 'true', 'aria-labelledby': 'wKadTajuk' }, el('span', { html: IKON.masjid, 'aria-hidden': 'true' }), el('h2', { id: 'wKadTajuk', teks: t('Telah masuk waktu {w}', { w: d.nama }) }), el('p', { teks: this.waktu.ada ? `${this.jam(d.t ?? Date.now())} · ${this.waktu.namaTempat}` : '' }),
-      tekan('wMula', t('Mula solat {w}', { w: d.nama }), () => { this.tutupKad(); this.aksi.solat(d.w); }, 'utama'), azanPenuh && tekan('wPenuh', t('Dengar azan penuh'), () => this.dengar(this.azan.o.pilih)), tekan('wTutup', t('Tutup'), () => this.tutupKad())));
+      tekan('wMula', t('Mula solat {w}', { w: d.nama }), () => { this.tutupKad(); this.aksi.solat(d.w); }, 'utama'), tekan('wPenuh', t('Dengar azan penuh'), () => this.dengar(penuh)), tekan('wTutup', t('Tutup'), () => this.tutupKad())));
     if (semula) return; this.sebelum = document.activeElement; k.hidden = false; $('wMula').focus({ preventScroll: true }); this.aksi.senyap(); await this.azan.main(this.azan.o.pilih, true); // jika pelayar menyekat bunyi, kad tetap muncul
   }
   tutupKad() { $('wKad').hidden = true; this.w = null; this.azan.henti(); this.sebelum?.focus?.({ preventScroll: true }); }

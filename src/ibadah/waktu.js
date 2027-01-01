@@ -17,6 +17,9 @@ export class Waktu extends EventTarget {
   simpan() { this.ingat.tulis('tempat2', JSON.stringify(this.d)); }
   get tz() { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch { return ''; } }
   get ada() { return !!this.d.zon || this.d.lat != null; }
+  get koordinat() { const z = ZON[this.d.zon]; return z ? [z[2], z[3]] : this.d.lat != null ? [this.d.lat, this.d.lon] : null; }
+  // untuk pelayan notifikasi: kod zon, atau koordinat yang dibundarkan kepada 0.1 darjah
+  get tempat() { const d = this.d; return d.zon ? { zon: d.zon } : d.lat != null ? { lat: +d.lat.toFixed(1), lon: +d.lon.toFixed(1), hanafi: !!d.hanafi } : null; }
   get zonMasa() { return this.d.zon ? 'Asia/Kuala_Lumpur' : undefined; }
 
   // zon JAKIM sentiasa ikut tarikh Malaysia; tempat lain ikut tarikh telefon

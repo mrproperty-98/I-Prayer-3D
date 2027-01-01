@@ -24,7 +24,8 @@ python3 -m http.server 8000     # kemudian buka http://localhost:8000
 | `src/lobi/` | Lobi: pose doa, kamera, peralihan ke mod belajar, jejak kemajuan |
 | `src/quran/` | Mushaf: data dan lukisan halaman, bacaan imam, pembaca |
 | `src/solat/wirid.js` | Wirid dan doa selepas solat: pilihan dan susunan |
-| `src/ibadah/` | Waktu solat, jejak solat, qada dan azan |
+| `src/ibadah/` | Waktu solat, jejak solat, qada, azan, kiblat, tasbih dan notifikasi |
+| `sw.js`, `app.webmanifest` | Notifikasi, dan pasang ke Skrin Utama |
 | `src/teras/haram.js` | Masjidil Haram: Kaabah, mataf, serambi, langit dan empat suasana |
 | `src/teras/jemaah.js` | Jemaah latar 2D (satu panggilan lukis) |
 | `src/teras/tempat.js` | Tukar antara Masjidil Haram dan dewan solat |
@@ -42,7 +43,7 @@ python3 -m http.server 8000     # kemudian buka http://localhost:8000
 | `data/model.json` | Senarai model avatar |
 | `aset/` | Model, peta cahaya masjid, gambar posisi |
 | `alat/` | Skrip Python/Blender yang membina aset |
-| `ujian/` | Ujian automatik: `uji.py` (mod belajar dan solat penuh), `uji_lobi.py` (lobi), `uji_wirid.py` (wirid dan doa), `uji_quran.py` (mushaf), `uji_waktu.py` (waktu solat, jejak, qada dan azan) |
+| `ujian/` | Ujian automatik: `uji.py` (mod belajar dan solat penuh), `uji_lobi.py` (lobi), `uji_wirid.py` (wirid dan doa), `uji_quran.py` (mushaf), `uji_waktu.py` (waktu solat, jejak, qada dan azan), `uji_alat.py` (kiblat, tasbih, notifikasi), `uji_kompas.mjs` (enjin kompas) |
 | `docs/` | [Lobi dan Masjidil Haram](docs/lobi.md), [Waktu solat dan azan](docs/waktu.md), [Tambah model GLB](docs/model-glb.md), [Semakan gerakan](docs/semakan.md), [Status projek](docs/status.md) |
 
 ## Gerakan solat
@@ -54,5 +55,5 @@ Semua gerakan bermula dengan status `dalam_semakan` dan dipaparkan dalam kumpula
 ## Ujian
 
 ```bash
-pip install playwright && python3 ujian/uji.py && python3 ujian/uji_lobi.py && python3 ujian/uji_wirid.py && python3 ujian/uji_quran.py && python3 ujian/uji_waktu.py
+pip install playwright && python3 ujian/uji.py && python3 ujian/uji_lobi.py && python3 ujian/uji_wirid.py && python3 ujian/uji_quran.py && python3 ujian/uji_waktu.py && python3 ujian/uji_alat.py && node ujian/uji_kompas.mjs
 ```

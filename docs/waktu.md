@@ -11,4 +11,11 @@ Lokasi dibundarkan kepada 0.01 darjah sebelum dihantar untuk mencari zon. Di Mal
 - Solat penuh ditanda sendiri hanya jika pengguna memilih **Ikut selepas suara**, menghabiskannya, dan waktu itu waktu sebenar semasa ia bermula. Berlatih pada waktu lain tidak ditanda.
 
 ## Azan
-`src/ibadah/azan.js`. Disemak setiap 10 saat semasa aplikasi terbuka. Fail `-p` ialah dua takbir pertama. Tidak berbunyi semasa solat atau wirid, atau lebih 90 saat selepas masuk waktu. Kad waktu Subuh tidak menawarkan azan penuh kerana tiada rakaman dengan "as-solatu khairun minan naum".
+`src/ibadah/azan.js`. Disemak setiap 10 saat semasa aplikasi terbuka. Fail `-p` ialah dua takbir pertama. Tidak berbunyi semasa solat atau wirid, atau lebih 90 saat selepas masuk waktu. Azan penuh pada waktu Subuh guna `subuh.mp3` (Doha), satu-satunya rakaman dengan "as-solatu khairun minan naum".
+
+Rakaman baru mesti ada lesen yang membenarkan ia disebarkan. Video YouTube biasa (contohnya rakaman kumpulan nasyid) tidak boleh dimasukkan tanpa kebenaran pemiliknya.
+
+## Notifikasi
+`src/ibadah/notifikasi.js` dan `sw.js`. Pelayan: fungsi `simpan_noti`, `henti_noti`, `kunci_noti` dan Edge Function `push` dalam projek Supabase I Prayer. Kod pelayan dan ayat peringatan ada dalam repo I Prayer (`backend/`). Pelayan menyimpan alamat notifikasi, bahasa, zon dan pilihan sahaja; nama dan bilangan qada diisi dalam telefon oleh `sw.js`.
+
+`sw.js` tidak menyimpan fail aplikasi, jadi ia tidak menyebabkan versi lama tersekat.

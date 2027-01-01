@@ -50,10 +50,13 @@
 - Malaysia: jadual rasmi JAKIM mengikut 60 zon, disimpan dalam telefon. Tanpa internet, kiraan dalam telefon dipakai dahulu dan dinyatakan. Negara lain: dikira dalam telefon mengikut kaedah negara, dengan pilihan Asar Hanafi.
 - Jejak lima waktu, hari berturut-turut, kalendar, solat sunat, uzur (avatar wanita) dan senarai qada. Dalam telefon sahaja.
 - Solat penuh yang dibaca bersama sampai selesai ditanda sendiri, hanya jika waktunya sama dengan waktu sebenar.
-- Azan: 11 rakaman berlesen. Dua takbir bila masuk waktu, semasa aplikasi terbuka sahaja. Tiada rakaman azan Subuh, jadi azan penuh tidak ditawarkan pada kad waktu Subuh. Butiran: `docs/waktu.md`.
+- Azan: 11 rakaman berlesen. Dua takbir bila masuk waktu, semasa aplikasi terbuka sahaja. Azan penuh Subuh sentiasa guna rakaman azan Subuh dari Doha. Butiran: `docs/waktu.md`.
+
+## Tasbih dan notifikasi: siap
+- Tasbih: zikir selepas solat bersambung (33, 33, 33, tahlil), istighfar, selawat, kiraan bebas, sasaran 33 atau 100, getaran, undur dan jumlah harian. Teks diambil daripada data wirid.
+- Notifikasi bila aplikasi ditutup: masuk waktu, peringatan dua kali sehari, qada dan tahajud. Guna pelayan I Prayer (Supabase) tanpa mengubahnya. iPhone perlu ditambah ke Skrin Utama dahulu. Penghantaran sebenar belum disahkan pada telefon.
 
 ## Belum siap
-- Notifikasi azan semasa aplikasi ditutup: perlukan pelayan, jadi tidak boleh dengan GitHub Pages sahaja.
 - Al-Quran: kitab tafsir dan terjemahan (fasa akan datang, ikut keputusan pemilik).
 - Seni bina serambi dan menara ialah tafsiran ringkas, bukan ukuran tepat Masjidil Haram.
 - Fasa 3 belum diuji pada telefon Android sebenar (Fasa 2 sudah diuji pemilik pada Infinix Note 60 Pro dan lancar).
@@ -61,6 +64,7 @@
 
 ## Lesen aset
 - Waktu solat: JAKIM melalui waktusolat.app. Kiraan: Adhan (MIT), `pustaka/adhan.js`.
+- Azan Subuh: Adhan Recordings from Doha, Qatar (Public Domain Mark), doa selepas azan dibuang.
 - Rakaman azan: Ali Ahmed Mullah, Hadrawi dan Firas al-Qazzaz CC BY 3.0 (dipotong dan diratakan bunyinya); yang lain CC0 atau domain awam. Pautan sumber ada dalam **Waktu solat > Azan > Kredit rakaman**.
 - Mushaf: teks dan susunan KFGQPC melalui DigitalKhatt (MIT); bentuk huruf daripada fon DigitalKhatt New Madina (SIL OFL). `data/quran/LESEN.txt`.
 - three.js: MIT. Plus Jakarta Sans dan Amiri Quran: SIL OFL.
