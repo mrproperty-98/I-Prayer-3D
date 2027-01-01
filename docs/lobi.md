@@ -5,6 +5,12 @@ Avatar sentiasa di (0, 0, 0) menghadap +Z. Pusat Kaabah ialah `KIBLAT` = (0, 0, 
 
 Tempat avatar ialah di hadapan penjuru Hajar Aswad dan muka pintu, jadi tawaf nampak bergerak dari kiri ke kanan di hadapannya dan Hijr Ismail di sebelah kanan.
 
+## Jemaah
+Semua susunan ada di bahagian atas `src/teras/jemaah.js`. Dari Kaabah: tawaf (lelaki jejari hingga 19.9 m, wanita 21.5 m ke atas), orang solat sunat (24 hingga 27 m), orang duduk, kemudian kanak-kanak berlari paling belakang. Tiada sesiapa melintas di hadapan orang solat.
+- `SEMPADAN`: ruang lelaki dan wanita, dengan ruang kosong di tengah. Sisi bertukar apabila avatar wanita dipilih, supaya avatar sentiasa di sisi yang sama jantina.
+- `SOLAT`: urutan helaian dua rakaat. Setiap orang bermula pada saat dan kelajuan yang berlainan.
+- Kanak-kanak ialah watak ringkas tanpa wajah, dibina dalam `alat/haram/jemaah.html` kerana kain avatar dibuat untuk gerakan solat sahaja.
+
 ## Cahaya
 Setiap gambar bangunan ada dua fail: `nama.webp` (warna) dan `nama_c.webp` (R cahaya langit, G matahari, B lampu malam). Shader mencampurkannya mengikut `SUASANA_HARAM`, jadi tiada lampu tambahan dan pertukaran suasana sentiasa lancar.
 

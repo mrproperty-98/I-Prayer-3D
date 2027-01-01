@@ -27,8 +27,8 @@
 
 ## Lobi utama: siap
 - Lobi dengan Kaabah di hadapan avatar (diuji: kurang 1 darjah dari pusat Kaabah, dalam lobi dan semua 10 posisi).
-- Jemaah latar 2D: tawaf lawan arah jam, mengaji, solat menghadap Kaabah, zikir dan doa.
-- Pagi, tengah hari, petang dan malam; ikut jam telefon atau pilih sendiri.
+- Jemaah latar 2D: tawaf lawan arah jam, solat sunat sendiri-sendiri dengan rukun yang berlainan, mengaji, zikir, doa, dan kanak-kanak berlari di belakang mereka. Pakaian hitam dan putih sahaja. Lelaki dan wanita di ruang dan laluan tawaf yang berasingan (keputusan pemilik, 1 Januari 2027).
+- Pagi, tengah hari, petang dan malam; ikut waktu solat sebenar (atau jam telefon jika tempat belum ditetapkan), atau pilih sendiri.
 - Misi harian, ganjaran, pencapaian dan profil dikira daripada perbuatan sebenar, disimpan dalam telefon sahaja.
 - Peralihan lobi ke mod belajar sudah berfungsi. Dewan solat asal boleh dipilih di **Masjid**.
 
@@ -46,13 +46,22 @@
 - Bacaan imam ayat demi ayat (perlu internet), ayat yang dibaca disorot dan halaman diselak sendiri.
 - Warna tajwid boleh ditutup; latar cerah atau gelap. Cara data dibina dan disemak: `docs/quran.md`.
 
+## Waktu solat, jejak, qada dan azan: siap
+- Malaysia: jadual rasmi JAKIM mengikut 60 zon, disimpan dalam telefon. Tanpa internet, kiraan dalam telefon dipakai dahulu dan dinyatakan. Negara lain: dikira dalam telefon mengikut kaedah negara, dengan pilihan Asar Hanafi.
+- Jejak lima waktu, hari berturut-turut, kalendar, solat sunat, uzur (avatar wanita) dan senarai qada. Dalam telefon sahaja.
+- Solat penuh yang dibaca bersama sampai selesai ditanda sendiri, hanya jika waktunya sama dengan waktu sebenar.
+- Azan: 11 rakaman berlesen. Dua takbir bila masuk waktu, semasa aplikasi terbuka sahaja. Tiada rakaman azan Subuh, jadi azan penuh tidak ditawarkan pada kad waktu Subuh. Butiran: `docs/waktu.md`.
+
 ## Belum siap
+- Notifikasi azan semasa aplikasi ditutup: perlukan pelayan, jadi tidak boleh dengan GitHub Pages sahaja.
 - Al-Quran: kitab tafsir dan terjemahan (fasa akan datang, ikut keputusan pemilik).
 - Seni bina serambi dan menara ialah tafsiran ringkas, bukan ukuran tepat Masjidil Haram.
 - Fasa 3 belum diuji pada telefon Android sebenar (Fasa 2 sudah diuji pemilik pada Infinix Note 60 Pro dan lancar).
 - Avatar masih buatan projek ini, bukan model studio. Model studio berbayar biasanya tidak boleh diletakkan dalam repo umum; semak lesen dahulu (`docs/model-glb.md`).
 
 ## Lesen aset
+- Waktu solat: JAKIM melalui waktusolat.app. Kiraan: Adhan (MIT), `pustaka/adhan.js`.
+- Rakaman azan: Ali Ahmed Mullah, Hadrawi dan Firas al-Qazzaz CC BY 3.0 (dipotong dan diratakan bunyinya); yang lain CC0 atau domain awam. Pautan sumber ada dalam **Waktu solat > Azan > Kredit rakaman**.
 - Mushaf: teks dan susunan KFGQPC melalui DigitalKhatt (MIT); bentuk huruf daripada fon DigitalKhatt New Madina (SIL OFL). `data/quran/LESEN.txt`.
 - three.js: MIT. Plus Jakarta Sans dan Amiri Quran: SIL OFL.
 - Tekstur, masjid dan ikon: dilukis dengan kod dalam repo ini.
