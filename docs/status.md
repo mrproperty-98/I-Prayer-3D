@@ -40,13 +40,20 @@
 - Bermula dari **Doa** di lobi, atau terus selepas salam.
 - Duduk berdoa ialah rakaman asal (`doa_duduk` dalam `alat/avatar/klip.py`). Model dibina semula; gerakan sendi klip lama tidak berubah (0 mm).
 
+## Al-Quran: siap
+- Mushaf penuh 604 halaman, 15 baris, tulisan Arab sahaja, dengan warna tajwid. 2.3 MB, dibaca tanpa internet selepas dimuat.
+- Senarai surah dengan carian, juzuk, penanda dan sambung bacaan. Leret ke kanan untuk halaman seterusnya.
+- Bacaan imam ayat demi ayat (perlu internet), ayat yang dibaca disorot dan halaman diselak sendiri.
+- Warna tajwid boleh ditutup; latar cerah atau gelap. Cara data dibina dan disemak: `docs/quran.md`.
+
 ## Belum siap
-- Al-Quran: navigasi sahaja, belum ada isi.
+- Al-Quran: kitab tafsir dan terjemahan (fasa akan datang, ikut keputusan pemilik).
 - Seni bina serambi dan menara ialah tafsiran ringkas, bukan ukuran tepat Masjidil Haram.
 - Fasa 3 belum diuji pada telefon Android sebenar (Fasa 2 sudah diuji pemilik pada Infinix Note 60 Pro dan lancar).
 - Avatar masih buatan projek ini, bukan model studio. Model studio berbayar biasanya tidak boleh diletakkan dalam repo umum; semak lesen dahulu (`docs/model-glb.md`).
 
 ## Lesen aset
+- Mushaf: teks dan susunan KFGQPC melalui DigitalKhatt (MIT); bentuk huruf daripada fon DigitalKhatt New Madina (SIL OFL). `data/quran/LESEN.txt`.
 - three.js: MIT. Plus Jakarta Sans dan Amiri Quran: SIL OFL.
 - Tekstur, masjid dan ikon: dilukis dengan kod dalam repo ini.
 - Ayat pada hizam dan sitara Kaabah: pakej `quran-json` (CC BY 4.0), dilukis dengan fon Amiri Quran.
