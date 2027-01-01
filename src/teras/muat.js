@@ -31,6 +31,9 @@ async function nyahgzip(bait) {
   return new Uint8Array(await new Response(aliran).arrayBuffer());
 }
 
+// fail .gz biasa (data al-Quran)
+export const muatGz = async url => nyahgzip(await ambilBait(url));
+
 export async function muatGLB(url, { saiz = 0, lapor } = {}) {
   return bacaGLB(await ambilBait(url, saiz, lapor));
 }
