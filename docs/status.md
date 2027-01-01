@@ -83,7 +83,7 @@
 - Azan Subuh: Adhan Recordings from Doha, Qatar (Public Domain Mark), doa selepas azan dibuang.
 - Rakaman azan: Ali Ahmed Mullah, Hadrawi dan Firas al-Qazzaz CC BY 3.0 (dipotong dan diratakan bunyinya); yang lain CC0 atau domain awam. Pautan sumber ada dalam **Waktu solat > Azan > Kredit rakaman**.
 - Mushaf: teks dan susunan KFGQPC melalui DigitalKhatt (MIT); bentuk huruf daripada fon DigitalKhatt New Madina (SIL OFL). `data/quran/LESEN.txt`.
-- Muzik dan bunyi suasana lobi: dijana untuk projek ini dengan ElevenLabs (pelan Starter, individu sahaja). Butiran: `alat/bunyi/BACA.md`.
+- Lagu kedua dan bunyi suasana lobi: dijana untuk projek ini dengan ElevenLabs (pelan Starter, individu sahaja). Lagu utama Quiet Resolution: dijana pemilik dengan Suno, pelan belum disahkan. Butiran: `alat/bunyi/BACA.md`.
 - three.js: MIT. Plus Jakarta Sans dan Amiri Quran: SIL OFL.
 - Tekstur, masjid dan ikon: dilukis dengan kod dalam repo ini.
 - Ayat pada hizam dan sitara Kaabah: pakej `quran-json` (CC BY 4.0), dilukis dengan fon Amiri Quran.

@@ -2,7 +2,9 @@
 // Tiada apa-apa dimuat sebelum sentuhan pertama pengguna (pelayar memang menyekat bunyi sebelum itu), atau semasa disenyapkan.
 import { muatJSON } from '../teras/muat.js';
 
-export const LALAI = { utama: 100, muzik: 34, alam: 100, jemaah: 26, burung: 14, langkah: 20, budak: 5, angin: 22, mainMuzik: false, mainAlam: true, senyap: false }; // muzik tertutup secara asal: suasana masjid sahaja
+// lagu pertama ialah lagu utama. [nama fail, nama paparan]
+export const LAGU = [['tenang', 'Quiet Resolution'], ['muzik', 'Ney dan oud']];
+export const LALAI = { lagu: 'tenang', utama: 100, muzik: 34, alam: 100, jemaah: 26, burung: 14, langkah: 20, budak: 5, angin: 22, mainMuzik: true, mainAlam: true, senyap: false };
 const ALAM = ['jemaah', 'burung', 'langkah', 'budak', 'angin'], SEMUA = ['muzik', ...ALAM], GELUNG = ['jemaah', 'angin'], antara = (a, b) => a + Math.random() * (b - a), pilih = s => s[Math.floor(Math.random() * s.length)];
 // pengganda bagi setiap mod aplikasi. Tetapan pengguna tidak disentuh, jadi kembali ke lobi memulangkan aras asal
 export const MOD = {
@@ -19,14 +21,18 @@ const SELA = { burung: { pagi: [6, 15], tengah: [8, 18], petang: [12, 26], malam
 export class Bunyi extends EventTarget {
   constructor({ ingat, mod, suasana }) { // mod: () => kunci MOD; suasana: () => pagi, tengah, petang atau malam
     super(); Object.assign(this, { ingat, mod, suasana }); let d = null; try { d = JSON.parse(ingat.baca('bunyi', 'null')); } catch { /* data rosak */ }
-    this.o = { ...LALAI }; for (const k in LALAI) if (typeof d?.[k] === typeof LALAI[k]) this.o[k] = typeof LALAI[k] === 'number' ? Math.min(100, Math.max(0, d[k])) : d[k];
+    this.o = { ...LALAI }; for (const k in LALAI) if (typeof d?.[k] === typeof LALAI[k]) this.o[k] = typeof LALAI[k] === 'number' ? Math.min(100, Math.max(0, d[k])) : d[k]; if (!LAGU.some(l => l[0] === this.o.lagu)) this.o.lagu = LALAI.lagu;
     this.fail = {}; this.sumber = {}; this.seterusnya = {}; this.bermain = 0; this.kini = null;
     // pelayar hanya membenarkan bunyi selepas sentuhan. Pendengar ini kekal: telefon boleh menghentikan bunyi semasa panggilan masuk
     for (const n of ['pointerup', 'keydown']) addEventListener(n, e => e.target.closest?.('#lBunyi') || this.sentuh(), { capture: true, passive: true });
     document.addEventListener('visibilitychange', () => this.latar(document.hidden)); addEventListener('pagehide', () => this.latar(true)); addEventListener('pageshow', () => this.latar(document.hidden));
   }
 
-  ubah(x) { Object.assign(this.o, x); this.ingat.tulis('bunyi', JSON.stringify(this.o)); this.sentuh(); this.detik(); this.dispatchEvent(new Event('ubah')); }
+  ubah(x) { const ganti = x.lagu && x.lagu !== this.o.lagu; Object.assign(this.o, x); if (ganti) this.gantiLagu(); this.ingat.tulis('bunyi', JSON.stringify(this.o)); this.sentuh(); this.detik(); this.dispatchEvent(new Event('ubah')); }
+  gantiLagu() { // pudarkan lagu lama, lepaskan ingatannya, kemudian muat lagu baharu. Satu lagu sahaja disimpan pada satu masa
+    const c = this.ac; if (!c) return; clearTimeout(this.beralih); const p = this.nod.muzik.gain, t = c.currentTime; p.cancelScheduledValues(t); p.setTargetAtTime(0, t, .18);
+    this.beralih = setTimeout(() => { this.beralih = null; this.hentiGelung('muzik'); this.sambung = 0; delete this.fail.muzik; delete this.seterusnya.muzik; if (this.terap) this.terap = { ...this.terap, muzik: undefined }; this.detik(); }, 800);
+  }
   asal() { this.ubah({ ...LALAI }); }
   get hidup() { const o = this.o; return !o.senyap && o.utama > 0 && (o.mainMuzik && o.muzik > 0 || o.mainAlam && o.alam > 0 && ALAM.some(k => o[k] > 0)); }
 
@@ -48,18 +54,18 @@ export class Bunyi extends EventTarget {
   detik() { // empat kali sesaat: ikut mod aplikasi, pudarkan aras, dan mulakan bunyi yang tiba gilirannya
     const c = this.ac; if (!c || document.hidden) return; const s = this.aras = this.sasaran(), mod = this.mod(), t = c.currentTime, cepat = mod === 'senyap' && this.kini !== 'senyap';
     this.kini = mod;
-    const lama = this.terap || {}; for (const k in s) if (lama[k] !== s[k] || cepat) { const p = this.nod[k].gain; p.cancelScheduledValues(t); p.setTargetAtTime(s[k], t, cepat ? .16 : lama[k] === undefined ? 1.1 : .55); } this.terap = s;
+    const lama = this.terap || {}; for (const k in s) if ((lama[k] !== s[k] || cepat) && !(k === 'muzik' && this.beralih)) { const p = this.nod[k].gain; p.cancelScheduledValues(t); p.setTargetAtTime(s[k], t, cepat ? .16 : lama[k] === undefined ? 1.1 : .55); } this.terap = s;
     const ada = k => s.utama * s[k] * (k === 'muzik' ? 1 : s.alam) > 0, perlu = SEMUA.filter(ada);
     if (!perlu.length) { this.diam ??= t; if (t - this.diam > 1.6 && c.state === 'running') { this.hentiGelung(); c.suspend(); } return; } // semuanya sudah pudar: rehatkan pemproses
     this.diam = null; if (c.state !== 'running') { if (performance.now() - (this.cuba || 0) > 1500) { this.cuba = performance.now(); c.resume().catch(() => {}); } return; }
-    for (const k of perlu) this.muat(k); if (ada('burung')) this.muat('jauh'); for (const k of ['muzik', ...GELUNG]) if (!ada(k) && this.sumber[k]) { this.rehat ??= {}; if (t - (this.rehat[k] ??= t) > 3) this.hentiGelung(k); } else if (this.rehat) delete this.rehat[k];
-    for (const k of GELUNG) if (ada(k) && this.fail[k]?.b && !this.sumber[k]) this.gelung(k); if (ada('muzik') && this.fail.muzik?.b && !this.sumber.muzik && t >= (this.seterusnya.muzik || 0)) this.lagu();
+    for (const k of perlu) if (!(k === 'muzik' && this.beralih)) this.muat(k); if (ada('burung')) this.muat('jauh'); for (const k of ['muzik', ...GELUNG]) if (!ada(k) && this.sumber[k]) { this.rehat ??= {}; if (t - (this.rehat[k] ??= t) > 3) this.hentiGelung(k); } else if (this.rehat) delete this.rehat[k];
+    for (const k of GELUNG) if (ada(k) && this.fail[k]?.b && !this.sumber[k]) this.gelung(k); if (ada('muzik') && !this.beralih && this.fail.muzik?.b && !this.sumber.muzik && t >= (this.seterusnya.muzik || 0)) this.lagu();
     for (const k of ['burung', 'langkah', 'budak']) { if (!ada(k) || !this.fail[k]?.b) { delete this.seterusnya[k]; continue; } if (this.seterusnya[k] === undefined) this.seterusnya[k] = t + { burung: .8, langkah: 2.5, budak: 7 }[k] * antara(.7, 1.4); if (t >= this.seterusnya[k]) { this.seterusnya[k] = t + antara(...this.sela(k)); this[k](); } }
   }
   sela(k) { const S = SELA[k], w = this.suasana(); return Array.isArray(S) ? S : S[w] || S.lain; }
   muat(k) { // dimuat sekali sahaja, hanya apabila lapisan itu benar-benar akan didengar
     if (this.fail[k]) return; const f = this.fail[k] = {}; this.data ??= muatJSON('data/suasana.json');
-    Promise.all([this.data, fetch(`aset/suasana/${k}.mp3`).then(r => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(r.status)))).then(b => this.ac.decodeAudioData(b))]).then(([d, b]) => { f.d = d[k]; f.b = b; }, () => { this.data = undefined; setTimeout(() => { delete this.fail[k]; }, 20000); }); // tiada internet: cuba lagi kemudian
+    Promise.all([this.data, fetch(`aset/suasana/${k === 'muzik' ? this.o.lagu : k}.mp3`).then(r => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(r.status)))).then(b => this.ac.decodeAudioData(b))]).then(([d, b]) => { f.d = d[k]; f.b = b; }, () => { this.data = undefined; setTimeout(() => { delete this.fail[k]; }, 20000); }); // tiada internet: cuba lagi kemudian
   }
 
   // ---------- lapisan ----------

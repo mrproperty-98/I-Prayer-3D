@@ -1,5 +1,5 @@
 """Olah rakaman asal (lihat BACA.md) menjadi bunyi suasana lobi dalam aset/suasana dan data/suasana.json.
-Guna: python3 alat/bunyi/olah.py <folder rakaman asal> [haram]   ('haram': dengung jemaah dan burung jauh sahaja; perlu ffmpeg, numpy, scipy)"""
+Guna: python3 alat/bunyi/olah.py <folder rakaman asal> [haram|tenang]   ('haram': dengung jemaah dan burung jauh sahaja; 'tenang': lagu utama sahaja; perlu ffmpeg, numpy, scipy)"""
 import json,os,subprocess,sys
 import numpy as np
 from scipy.ndimage import minimum_filter1d,uniform_filter1d
@@ -9,7 +9,7 @@ def gaussian_filter1d(x,s,axis=0,mode='nearest'):# tiga purata bergerak: hampir 
     for _ in range(3):x=uniform_filter1d(x,max(1,int(s*2)|1),axis=axis,mode=mode)
     return x
 dB=lambda g:10**(g/20)
-def baca(n,ch):return np.frombuffer(subprocess.run(['ffmpeg','-loglevel','error','-i',f'{A}/{n}.mp3','-ac',str(ch),'-ar',str(S),'-f','f32le','-'],capture_output=True,check=True).stdout,'f4').reshape(-1,ch).astype('f8').copy()
+def baca(n,ch,j='mp3'):return np.frombuffer(subprocess.run(['ffmpeg','-loglevel','error','-i',f'{A}/{n}.{j}','-ac',str(ch),'-ar',str(S),'-f','f32le','-'],capture_output=True,check=True).stdout,'f4').reshape(-1,ch).astype('f8').copy()
 def tulis(n,x,kbps):
     subprocess.run(['ffmpeg','-loglevel','error','-y','-f','f32le','-ar',str(S),'-ac',str(x.shape[1]),'-i','-','-map_metadata','-1','-c:a','libmp3lame','-b:a',f'{kbps}k',K+n+'.mp3'],input=x.astype('f4').tobytes(),check=True);print(n,f'{len(x)/S:.1f}s',os.path.getsize(K+n+'.mp3')//1024,'KB','puncak',round(20*np.log10(abs(x).max()),1),'dB')
 tapis=lambda x,f,j,o=2:sosfiltfilt(butter(o,f,j,fs=S,output='sos'),x,axis=0)
@@ -34,10 +34,15 @@ def potong(x,a,b,i=.04,o=.12,aras=-19,puncak=-4):
 def haram():# dengung jemaah: aras diratakan supaya tiada suara menonjol. Burung jauh: bahagian sekawan sahaja, siulan dekat dalam rakaman asal tidak digunakan
     x=baca('jemaah',2);x=tapis(tapis(x,110,'high'),3600,'low');e=20*np.log10(rms(x,.6));x*=dB((np.median(e)-e)*.7)[:,None];j=gelung('jemaah',x,64)
     k=bersih(tapis(baca('jauh',1),2200,'high'),-4);return {'jemaah':j,'jauh':susun('jauh',[('kawan',potong(k,a,b,.25,.45,-24,-8)) for a,b in((5.3,7.15),(7.05,9.9),(9.8,12.9),(12.9,16.6),(16.8,18.95),(19.75,21.05))],56)}
+def tenang():# lagu utama (Quiet Resolution, dibekalkan pemilik): warna asal dikekalkan. Hanya kenaikan perlahan diseimbangkan, hujung dipudarkan, dan kekuatan disamakan dengan lagu kedua
+    x=baca('tenang',2,'m4a');x=tapis(x,35,'high');e=20*np.log10(rms(x,2.2));x*=dB(gaussian_filter1d(np.clip((np.median(e)-e)*.45,-3,3),1.2*S))[:,None]
+    x=pudar(x,2.2,5);x*=dB(-17)/np.sqrt((x[4*S:-8*S]**2).mean());tulis('tenang',had(x,-2),96)
+if 'tenang' in sys.argv[2:]:tenang();sys.exit()
 if 'haram' in sys.argv[2:]:
     J=H+'/data/suasana.json';D=json.load(open(J));D.update(haram());json.dump(D,open(J,'w'),separators=(',',':'));sys.exit()
 
-# ---- muzik: ratakan kemasukan seruling (rakaman asal naik 8 dB dengan mendadak), lembutkan nada tinggi, tambah gema
+tenang()
+# ---- lagu kedua: ratakan kemasukan seruling (rakaman asal naik 8 dB dengan mendadak), lembutkan nada tinggi, tambah gema
 x=baca('muzik',2)[int(3*S):int(93.5*S)];x=tapis(x,45,'high');x=x*.72+tapis(x,2600,'low')*.28
 e=20*np.log10(rms(x,.9));t=np.median(e);g=np.clip((t-e)*.86,-11,7);x*=dB(gaussian_filter1d(g,.35*S))[:,None]
 n=int(3.2*S);ir=rng.standard_normal((n,2))*np.exp(-np.arange(n)/S/.72)[:,None];ir=tapis(ir,2400,'low');ir/=np.sqrt((ir**2).sum(0));b=np.stack([fftconvolve(x[:,c],ir[:,c])[:len(x)] for c in(0,1)],1);x=x*.66+b*.50
