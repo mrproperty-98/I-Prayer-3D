@@ -48,12 +48,12 @@ export class PanelLobi {
   }
 
   papar(b) { $('lobi').hidden = !b; if (b) { document.body.classList.add('diLobi'); // dibuang oleh mula.js selepas kamera sampai ke avatar
-       this.lukis(); this.ruang(); } else this.tutup(false); }
+       this.lukis(); this.ruang(); } else { this.menu?.tutup({ fokus: false, segera: true }); this.tutup(false); } }
 
   // kawasan babak yang tidak dilindungi UI, supaya avatar dan Kaabah sentiasa kelihatan
   ruang() {
     if ($('lobi').hidden) return; const R = n => $(n).getBoundingClientRect(), m = R('lMula'), b = R('lBawah'), a = R('lAlat'), q = R('lPusat'), k = R('lKiri'), n = R('lKanan'), w = innerWidth, h = innerHeight, tegak = h > w;
-    this.lobi.ruang = { kiri: k.right, kanan: w - n.left, relAtas: k.top, relBawah: k.bottom, atas: tegak ? Math.max(a.bottom, q.bottom) : q.bottom, bawah: h - m.top - (tegak ? 0 : 8), pinggir: tegak ? w * .035 : 0 };
+    this.lobi.ruang = { kiri: k.right, kanan: w - n.left, relAtas: k.top, relBawah: k.bottom, atas: tegak ? Math.max(a.bottom, q.bottom) : q.bottom, bawah: h - m.top - (tegak ? 0 : 8), pinggir: tegak ? w * .035 : 0, atasMenu: q.bottom, bawahMenu: h - b.top + 12 };
     const kunci = [w, h, b.top, b.left].join(); if (kunci !== this.kunciBingkai) { this.kunciBingkai = kunci; const s = $('lBingkai'); s.setAttribute('viewBox', `0 0 ${w} ${h}`); s.innerHTML = bingkai(w, h, { tegak, kepala: tegak ? 0 : R('lPlat').bottom + 1, nav: h - b.top, navKiri: b.left, pendek: tegak && h <= 760 }); }
   }
 
@@ -67,7 +67,7 @@ export class PanelLobi {
     if (this.kini) this.isi();
   }
 
-  buka(id, dari) { if (this.kini !== id) this.lepas(); this.kini = id; if (id === 'waktu') this.waktu.tab = 'waktu'; if (id === 'tasbih') this.tasbih.buka(); this.doaBuka = this.ayatBuka = this.mesej = null; this.dari = dari; this.isi(); $('lHelai').hidden = $('lTirai').hidden = false; for (const x of ['lAtas', 'lKiri', 'lKanan', 'lMula', 'lBawah']) $(x).inert = true; $('lIsi').scrollTop = 0; $('lTutup').focus({ preventScroll: true }); this.navKini(); }
+  buka(id, dari) { this.menu?.tutup({ fokus: false }); if (this.kini !== id) this.lepas(); this.kini = id; if (id === 'waktu') this.waktu.tab = 'waktu'; if (id === 'tasbih') this.tasbih.buka(); this.doaBuka = this.ayatBuka = this.mesej = null; this.dari = dari; this.isi(); $('lHelai').hidden = $('lTirai').hidden = false; for (const x of ['lAtas', 'lKiri', 'lKanan', 'lMula', 'lBawah']) $(x).inert = true; $('lIsi').scrollTop = 0; $('lTutup').focus({ preventScroll: true }); this.navKini(); }
   lepas() { this.hentiDoa(); if (this.kini === 'waktu') this.waktu.azan.henti(); if (this.kini === 'tasbih') this.tasbih.tutup(); this.waktu.tukar = false; }
   tutup(fokus = true) { if (!this.kini) return; this.lepas(); this.kini = null; $('lHelai').hidden = $('lTirai').hidden = true; for (const x of ['lAtas', 'lKiri', 'lKanan', 'lMula', 'lBawah']) $(x).inert = false; if (fokus) this.dari?.focus({ preventScroll: true }); this.navKini(); }
   navKini() { for (const b of $('lBawah').children) (b.dataset.nav === (this.kini && BAWAH.some(x => x[0] === this.kini) ? this.kini : 'laman')) ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); }

@@ -16,6 +16,8 @@ import { PanelSolat } from './antara_muka/solat.js';
 import { Lobi } from './lobi/lobi.js';
 import { Kemajuan } from './lobi/kemajuan.js';
 import { PanelLobi } from './antara_muka/lobi.js';
+import { MenuAvatar } from './antara_muka/menu.js';
+import { Ketuk } from './lobi/ketuk.js';
 import { PanelWaktu } from './antara_muka/waktu.js';
 import { PanelPoket, MATA } from './antara_muka/poket.js';
 import { Lokasi } from './ibadah/lokasi.js';
@@ -114,6 +116,9 @@ async function mula() {
   const kembali = document.getElementById('kembali'); kembali.innerHTML = IKON.undur + '<span>iPrayer<b>3D</b></span>'; kembali.onclick = keLobi;
   panelLobi = new PanelLobi({ pembaca, waktu: panelWaktu, tasbih: new PanelTasbih({ tasbih, bacaan: dataSolat.bacaan }), notifikasi: new PanelNotifikasi({ noti }), lobi, kemajuan, solat, dataSolat, ingat, model, wirid, minitWirid: () => panelSolat.minitWirid(), keadaan: () => ({ mod: tempat.mod, cahaya, tempat: pilihTempat, model: panel.kiniModel?.id, jantina: panel.kiniModel?.jantina === 'wanita' ? 'wanita' : 'lelaki', mutu: ingat.baca('ringan') ? 'ringan' : 'auto', kepala: avatar.kepala }),
     aksi: { siangMalam: () => pilihCahaya(tempat.siang ? 'malam' : ((c => (c === 'malam' ? 'tengah' : c))(cahayaKini()))), kepala: k => { ingat.tulis('kepala', k); avatar.tutupKepala(k); pentas.abai(1500); panelLobi.lukis(); }, kiblat: () => bukaPoket(), mula: mulaBelajar, mulaWirid, bacaQuran: (h, x) => pembaca.bukaDi(h, x), tukarModel, cahaya: pilihCahaya, bahasa: panel.tukarBahasa, tempat: t => { pilihTempat = t; ingat.tulis('tempat', t); }, mutu: v => { const r = v === 'ringan'; ingat.tulis('ringan', r ? '1' : ''); ingat.tulis('mutu2', r ? 3 : 0); pentas.siling = r ? 3 : 0; pentas.tukarMutu(r ? Math.max(3, pentas.mutu) : pentas.mutuAsal); } } });
+  // ketuk avatar di lobi: menu aksi yang menyambung kepada ciri sedia ada
+  const ketuk = new Ketuk({ pentas, avatar, bila: () => lobi.aktif && !lobi.gerak && !lobi.cuti && !panelLobi.kini && !menu.terbuka && !pembaca.buka, apabila: () => menu.buka() });
+  const menu = panelLobi.menu = new MenuAvatar({ lobi, ketuk, keadaan: panelLobi.keadaan, aksi: { kiblat: async () => { await rehat(480); bukaPoket(); }, tasbih: () => panelLobi.buka('tasbih', document.querySelector('[data-buka=tasbih]')), tukarJantina: async j => { const m = model.find(x => x.jantina === j); await tukarModel(m.id); return panel.kiniModel?.id === m.id; } } });
   // jejak belajar: hanya apa yang benar-benar dibuat di mod belajar
   pemain.addEventListener('keadaan', () => { if (pemain.tamat && !pemain.modSolat && !lobi.aktif && pemain.kini) kemajuan.tontonPosisi(pemain.kini.id); });
   for (const i of ['baca', 'tarik']) document.getElementById(i).addEventListener('click', () => { if (document.body.classList.contains('buka')) kemajuan.bacaPenerangan(); });
@@ -169,7 +174,7 @@ async function mula() {
   const soal = new URLSearchParams(location.search); if (soal.has('azan') || soal.has('buka')) { history.replaceState(null, '', location.pathname); setTimeout(() => dariNoti({ azan: soal.get('azan'), m: soal.get('m'), buka: soal.get('buka') }), 700); }
 
   // untuk ujian automatik dan pembangunan
-  window.iprayer3d = { Bahasa, pembaca, pentas, masjid, haram, tempat, jemaah, lobi, kemajuan, wirid, panelSolat, waktu, jejakSolat, azan, panelWaktu, poket, panelPoket, lokasi, bukaPoket, tutupPoket, tasbih, noti, dariNoti, bukaSolat, mulaWirid, panelLobi, mulaBelajar, keLobi, avatar, pemain, kamera, panel, solat, panelSolat, suasana, tukarModel, bingkai, henti() { berjalan = false; }, siap: true };
+  window.iprayer3d = { menu, ketuk, Bahasa, pembaca, pentas, masjid, haram, tempat, jemaah, lobi, kemajuan, wirid, panelSolat, waktu, jejakSolat, azan, panelWaktu, poket, panelPoket, lokasi, bukaPoket, tutupPoket, tasbih, noti, dariNoti, bukaSolat, mulaWirid, panelLobi, mulaBelajar, keLobi, avatar, pemain, kamera, panel, solat, panelSolat, suasana, tukarModel, bingkai, henti() { berjalan = false; }, siap: true };
 }
 
 mula().catch(e => { console.error(e); gagal('Aplikasi tidak dapat dimuatkan. Semak sambungan internet, kemudian muat semula halaman.'); });

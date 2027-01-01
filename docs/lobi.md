@@ -17,6 +17,13 @@ Ikut dua gambar rujukan pemilik (1 Januari 2027), tegak dan melintang.
 - Serban ialah pilihan asal avatar lelaki; songkok boleh dipilih dalam Pakaian. Kedua-duanya mesh pada tulang kepala yang sama.
 - Menara jam di latar (`alat/haram/menara_jam.py`) ialah siluet hiasan. Saiz dan sudutnya disesuaikan dengan skrin, bukan ukuran sebenar. Kaabah dan arah kiblat tidak diputar.
 
+## Menu avatar
+Ketuk avatar di lobi membuka **Pilih aksi**: tukar jantina, Kompas Kiblat dan tasbih.
+- `src/lobi/ketuk.js`: kesan ketukan. Sinar kamera diuji terhadap kapsul pada tulang avatar, jadi murah dan latar tidak terlibat. Gerakan lebih 10 piksel, tekan lebih 0.6 saat atau dua jari bukan ketukan.
+- `src/antara_muka/menu.js`: menu sahaja. Ia memanggil `tukarModel`, `bukaPoket` dan helaian tasbih yang sedia ada.
+- `Lobi.menu()` menggubah semula babak ke ruang yang tinggal supaya avatar dan Kaabah kekal kelihatan. Kepala dan navigasi bawah tidak dilindungi.
+- Papan kekunci: butang `#lAvatar` boleh dicapai dengan Tab; Enter, anak panah dan Escape berfungsi.
+
 ## Jemaah
 Semua susunan ada di bahagian atas `src/teras/jemaah.js`. Dari Kaabah: tawaf (lelaki jejari hingga 19.9 m, wanita 21.5 m ke atas), orang solat sunat (24 hingga 27 m), orang duduk, kemudian kanak-kanak berlari paling belakang. Tiada sesiapa melintas di hadapan orang solat.
 - `SEMPADAN`: ruang lelaki dan wanita, dengan ruang kosong di tengah. Sisi bertukar apabila avatar wanita dipilih, supaya avatar sentiasa di sisi yang sama jantina.

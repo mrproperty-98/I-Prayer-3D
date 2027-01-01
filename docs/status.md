@@ -30,6 +30,7 @@
 - Avatar clayman: muka arca dengan dahi, pipi, rahang, dagu dan hidung; tiada mata, kening atau mulut. Kulit tanah liat, pakaian porselin mutiara dengan lipatan halus. Rangka dan semua 28 klip sama dengan model asal (beza bawah 0.1 mm, `ujian/uji_rangka.py`).
 - Had: lipatan pakaian halus ialah kesan cahaya pada permukaan, bukan simulasi kain baharu.
 - Serban (asal) atau songkok boleh dipilih dalam Pakaian.
+- Menu avatar: ketuk avatar di lobi untuk tukar jantina, buka Kompas Kiblat atau tasbih.
 
 ## Lobi utama: siap
 - Lobi dengan Kaabah di hadapan avatar (diuji: kurang 1 darjah dari pusat Kaabah, dalam lobi dan semua 10 posisi).
