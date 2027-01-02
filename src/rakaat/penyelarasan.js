@@ -6,7 +6,8 @@ import { TertibGerak, TertibSuara, F, solat } from './akal.js';
 export const NAMA = { qiam: 'Qiam', rukuk: 'Rukuk', iktidal: 'Iktidal', sujud1: 'Sujud pertama', duduk: 'Duduk antara dua sujud', sujud2: 'Sujud kedua', sujud: 'Sujud', lain: 'Duduk', awal: 'Tahiyat awal', akhir: 'Tahiyat akhir', salam: 'Salam' };
 export const BACAAN = { takbir: 'Allahu Akbar', samia: 'Sami’Allahu liman hamidah', rabbana: 'Rabbana lakal hamd', salam: 'Salam', qiam: 'Bacaan qiam', zikir: 'Zikir rukuk atau sujud', tahiyat: 'Bacaan tahiyat' };
 const LALU = 2500; // ms duduk tanpa tertib yang jelas sebelum ia dinamakan Duduk. Lebih lama selepas sujud kedua: ada yang duduk sebentar sebelum bangun
-const SUSULAN = 5000; // ms bacaan berterusan sebelum ia boleh melengkapkan tertib
+const SUSULAN = { qiam: 5000, tahiyat: 9000 }; // ms bacaan berterusan sebelum ia boleh melengkapkan tertib. Tahiyat lebih lama: doa duduk antara dua sujud bunyinya hampir sama
+const RAPAT = 12000; // ms: satu rakaat tidak mungkin sependek ini, jadi tuntutan suara kedua serapat ini ialah tuntutan yang sama
 const TUNGGU = 2600; // ms bukti susulan sebelum tuntutan kamera yang bercanggah diterima
 export class Penyelaras extends EventTarget {
   constructor({ jenis, mod = 'dua' }) { // mod: 'kamera' | 'suara' | 'dua'
@@ -53,7 +54,8 @@ export class Penyelaras extends EventTarget {
     if (h === 'selesai' || h === 'lewat') this.tuntut('suara', this.suara.yakinAkhir, t, h === 'lewat');
     else if (this.tahan?.dari === 'suara' && (u === 'samia' || u === 'rabbana')) this.sahkan(this.tahan); // iktidal seterusnya: rakaat tadi memang sudah selesai
     if (this.tungguBerdiri && !(this.hidup.kamera && this.lihat) && (this.suara.takbir >= 5 && t - this.masaSah > 6000 || u === 'samia' || u === 'rabbana')) this.tungguBerdiri = false;
-    if (h === 'salam') { const v = this.suara, cukup = v.takbir >= 3 || v.takbir >= 1 && v.iktidal >= .88 && t - v.sejak > 25000; if (this.selesai === this.jumlah - 1 && cukup && !this.hidup.kamera) this.sahkan({ dari: 'suara', t }); if (this.tamat) this.salam = true; }
+    // takbir >= 4: rakaat ini sudah dituntut, jadi salam yang didengar ialah 'Assalamualaika ayyuhan nabi' dalam tahiyat awal
+    if (h === 'salam') { const v = this.suara, cukup = v.takbir < 4 && (v.takbir >= 3 || !v.samar && v.takbir >= 1 && v.iktidal >= .88 && t - v.sejak > 25000); if (this.selesai === this.jumlah - 1 && cukup && !this.hidup.kamera) this.sahkan({ dari: 'suara', t }); if (this.tamat && t - this.masaSah > 15000) this.salam = true; } // 15 s: salam kepada Nabi pada awal tahiyat bukan salam penutup
     if (this.suara.ragu) { this.suara.ragu = false; this.nota = 'semak'; }
     this.siar('ubah');
   }
@@ -61,15 +63,15 @@ export class Penyelaras extends EventTarget {
   // ---------- bantuan tertib kepada pengesan suara ----------
   // Ambang setiap ucapan mengikut tempatnya dalam solat: yang dijangka lebih mudah diterima, yang mustahil perlu sangat jelas
   get jangka() {
-    const v = this.suara.takbir, akhir = this.tamat || this.selesai === this.jumlah - 1 && v >= 2, bangun = v < 0 || v >= 4, k = this.posisiPenuh, rendah = ['sujud1', 'sujud2', 'sujud', 'duduk'].includes(k), J = { takbir: .7, samia: bangun ? .6 : v === 0 ? .7 : .85, rabbana: bangun || v === 0 ? .6 : .85, salam: akhir ? .6 : .95 };
-    if (rendah) J.samia = J.rabbana = .9; else if (k === 'rukuk' || k === 'iktidal') J.samia = J.rabbana = .5; return J; // kamera melihat badan di lantai: Sami'Allah tidak mungkin dibaca sekarang
+    const v = this.suara.takbir, akhir = this.tamat || this.selesai === this.jumlah - 1 && v >= 2, bangun = v < 0 || v >= 4, k = this.posisiPenuh, rendah = ['sujud1', 'sujud2', 'sujud', 'duduk'].includes(k), J = { takbir: .7, samia: bangun ? .6 : v === 0 ? .7 : .85, rabbana: bangun || v === 0 ? .6 : .85, salam: akhir ? .6 : .95, lemah: bangun && !this.tamat };
+    if (rendah) J.samia = J.rabbana = .9, J.lemah = false; else if (k === 'rukuk' || k === 'iktidal') J.samia = J.rabbana = .5; return J; // kamera melihat badan di lantai: Sami'Allah tidak mungkin dibaca sekarang
   }
   // Bacaan panjang mengesahkan takbir yang terlepas: Fatihah selepas dua sujud bermakna sudah bangun, dan tahiyat bermakna sujud kedua sudah selesai.
   // Ia hanya melengkapkan tertib yang hampir cukup, tidak pernah mengira sendirian
   bacaanJenis(jenis, lama, t) {
     const b = ['qiam', 'zikir', 'tahiyat'].includes(jenis) ? jenis : ''; if (!b) return; if (this.bacaan !== b) { this.bacaan = b; this.siar('ubah'); }
-    const v = this.suara, tempat = this.selesai + 1 === this.jumlah || this.selesai + 1 === 2; if (this.tamat || this.tahan || lama < SUSULAN || t - v.sejak < 12000 || v.takbir < 2 || v.takbir > 3) return;
-    if (b === 'qiam' || b === 'tahiyat' && tempat) { this.log.push([t, 's', b, 'susulan']); this.tuntut('suara', .6, t); this.siar('ubah'); }
+    const v = this.suara, tempat = this.selesai + 1 === this.jumlah || this.selesai + 1 === 2; if (this.tamat || this.tahan || lama < SUSULAN[b] || t - v.sejak < 12000 || v.takbir < (v.samar ? 3 : 2) || v.takbir > 3) return;
+    if (b === 'qiam' || b === 'tahiyat' && tempat) { this.log.push([t, 's', b, 'susulan']); v.semula(4); this.tuntut('suara', .6, t); this.siar('ubah'); } // semula(4): bacaan yang masih berterusan tidak menuntut rakaat yang sama lagi
   }
 
   // ---------- pengesahan ----------
@@ -79,7 +81,7 @@ export class Penyelaras extends EventTarget {
     return this.lihat > 0 && this.gerak.fasa < F.sujud2; // kamera aktif tetapi belum melihat sujud kedua
   }
   tuntut(dari, yakin, t, susulan = false) {
-    if (this.tamat) return; if (this.tahan && this.tahan.dari !== dari || susulan) return this.sahkan({ dari, yakin, t });
+    if (this.tamat || dari === 'suara' && t - (this.masaSah ?? -1e9) < RAPAT) return; if (this.tahan && this.tahan.dari !== dari || susulan) return this.sahkan({ dari, yakin, t });
     if (yakin >= .5 && !this.bercanggah(dari)) return this.sahkan({ dari, yakin, t });
     this.tahan = { dari, yakin, t }; this.siar('tahan', this.tahan);
   }
