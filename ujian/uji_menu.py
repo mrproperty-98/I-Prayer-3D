@@ -1,7 +1,8 @@
-"""Ujian menu aksi avatar. Guna: python3 ujian/uji_menu.py   (perlu Playwright + Chrome)"""
+"""Ujian menu aksi avatar. Guna: python3 ujian/uji_menu.py   (perlu Playwright + Chrome)
+Dengan Kira Rakaat dipaparkan: SOAL='?rakaat=1' python3 ujian/uji_menu.py"""
 import os,subprocess,sys,time
 from playwright.sync_api import sync_playwright
-H=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));U='http://localhost:8895/';P=subprocess.Popen(['python3','-m','http.server','8895','-d',H],stdout=-3,stderr=-3);time.sleep(.7);LULUS=GAGAL=0
+H=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));S=os.environ.get('SOAL','');BIL=4 if 'rakaat=1' in S else 3;U='http://localhost:8895/'+S;P=subprocess.Popen(['python3','-m','http.server','8895','-d',H],stdout=-3,stderr=-3);time.sleep(.7);LULUS=GAGAL=0
 def semak(n,ok,info=''):
     global LULUS,GAGAL;LULUS+=bool(ok);GAGAL+=not ok;print(('LULUS ' if ok else 'GAGAL ')+n,info if not ok or info else '',flush=True)
 try:
@@ -29,8 +30,8 @@ try:
     semak('Kawasan ketukan sepadan dengan badan avatar',r[0]>300 and r[1]/r[0]>.85 and r[2]/r[0]<.30,f'{r[1]/r[0]:.0%} badan dikesan, lebihan {r[2]/r[0]:.0%} keliling badan');buka(g)
     d=dada(g);g.touchscreen.tap(*d);g.wait_for_timeout(700);semak('Ketuk avatar membuka menu, dan ia kekal terbuka',ada(g) and g.locator('#aMenu').is_visible() and g.locator('#aTajuk').inner_text().upper()=='PILIH AKSI')
     semak('Masih di lobi, tiada navigasi',g.evaluate("iprayer3d.lobi.aktif&&document.body.classList.contains('diLobi')"))
-    semak('Tiga pilihan dan butang tutup',[x.upper() for x in g.locator('.aPilih b').all_inner_texts()]==['TUKAR JANTINA','KOMPAS KIBLAT','TASBIH'] and g.locator('.aTutup').is_visible())
-    g.evaluate('iprayer3d.menu.buka();iprayer3d.menu.buka()');semak('Menu tidak dibuka berganda',g.locator('#aMenu').count()==1 and g.locator('.aPilih').count()==3)
+    semak(f'{BIL} pilihan dan butang tutup',[x.upper() for x in g.locator('.aPilih b').all_inner_texts()]==['TUKAR JANTINA','KOMPAS KIBLAT','TASBIH','KIRA RAKAAT'][:BIL] and g.locator('.aTutup').is_visible())
+    g.evaluate('iprayer3d.menu.buka();iprayer3d.menu.buka()');semak('Menu tidak dibuka berganda',g.locator('#aMenu').count()==1 and g.locator('.aPilih').count()==BIL)
     x0=g.evaluate('iprayer3d.lobi.seretKe');sentuh([(200,300),(260,300),(330,300)]);semak('Babak 3D tidak bergerak semasa menu terbuka',g.evaluate('iprayer3d.lobi.seretKe')==x0==0);tutup(g)
     d=dada(g);sentuh([d,(d[0]+15,d[1]),(d[0]+60,d[1]),(d[0]+110,d[1])]);semak('Seret kamera dari atas avatar tidak membuka menu',not ada(g))
     sentuh([d,(d[0]+60,d[1]),(d[0]+30,d[1]),d]);semak('Seret pergi dan balik ke titik asal juga tidak membuka menu',not ada(g));g.wait_for_function('Math.abs(iprayer3d.lobi.seret)<.01',timeout=30000)
@@ -50,7 +51,7 @@ try:
         g.locator(f'.aJantina [data-f={j}]').tap();g.wait_for_timeout(200);ok=ok and g.evaluate('iprayer3d.avatar.kini.info.id')==kini and g.locator(f'.aJantina [data-f={j}]').get_attribute('aria-checked')=='true' and g.evaluate("[...document.querySelectorAll('.aJantina img')].every(x=>x.complete&&x.naturalWidth>0)");semak(f'{nama}: pratonton dahulu, avatar belum bertukar',ok)
         g.locator('.aSah').tap();g.wait_for_function(f"iprayer3d.avatar.kini.info.id==='{j}'&&!iprayer3d.menu.terbuka",timeout=120000);semak(f'{nama}: avatar dimuat selepas disahkan dan pilihan disimpan',g.evaluate("localStorage.getItem('iprayer3d.model')")==j);g.wait_for_timeout(400)
         buka(g);semak(f'{nama}: kekal selepas aplikasi dibuka semula',g.evaluate('iprayer3d.avatar.kini.info.id')==j and g.evaluate('iprayer3d.avatar.kini.lengkap'))
-    bukaMenu();g.locator('[data-aksi=jantina]').tap();g.locator('.aJantina [data-f=wanita]').tap();g.locator('.aTutup').tap();semak('Kembali tanpa mengesahkan tidak menukar avatar',g.evaluate('iprayer3d.avatar.kini.info.id')=='lelaki' and g.locator('.aPilih').count()==3)
+    bukaMenu();g.locator('[data-aksi=jantina]').tap();g.locator('.aJantina [data-f=wanita]').tap();g.locator('.aTutup').tap();semak('Kembali tanpa mengesahkan tidak menukar avatar',g.evaluate('iprayer3d.avatar.kini.info.id')=='lelaki' and g.locator('.aPilih').count()==BIL)
     # ---------- ciri sedia ada ----------
     g.locator('[data-aksi=tasbih]').tap();g.wait_for_selector('#tKira');g.locator('#tKira').tap();g.locator('#tKira').tap();semak('Tasbih membuka tasbih sedia ada dan kiraannya berfungsi',not ada(g) and g.locator('#tNombor').inner_text()=='2' and g.locator('#tKira').count()==1);g.locator('#lTutup').tap();g.wait_for_timeout(400)
     bukaMenu();g.locator('[data-aksi=kiblat]').tap();g.wait_for_function("iprayer3d.poket.fasa==='guna'",timeout=90000);semak('Kompas membuka Pocket Qibla sedia ada',g.locator('#pKeluar').is_visible() and g.locator('#poket').count()==1 and not ada(g));d=(206,300);g.touchscreen.tap(*d);g.wait_for_timeout(200);semak('Menu tidak terbuka semasa kompas digunakan',not ada(g));g.locator('#pKeluar').tap();g.wait_for_function('!iprayer3d.poket.aktif&&!iprayer3d.lobi.cuti',timeout=90000);g.wait_for_timeout(500)

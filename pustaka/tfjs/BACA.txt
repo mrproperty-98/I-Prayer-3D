@@ -1,0 +1,2 @@
+TensorFlow.js 4.22.0, https://github.com/tensorflow/tfjs (Apache 2.0, lihat LICENSE).
+Fail tidak diubah kecuali baris sourceMappingURL dibuang.

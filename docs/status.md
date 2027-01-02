@@ -68,6 +68,14 @@
 - Tasbih: zikir selepas solat bersambung (33, 33, 33, tahlil), istighfar, selawat, kiraan bebas, sasaran 33 atau 100, getaran, undur dan jumlah harian. Teks diambil daripada data wirid.
 - Notifikasi bila aplikasi ditutup: masuk waktu, peringatan dua kali sehari, qada dan tahajud. Guna pelayan I Prayer (Supabase) tanpa mengubahnya. iPhone perlu ditambah ke Skrin Utama dahulu. Penghantaran sebenar belum disahkan pada telefon.
 
+## Kira Rakaat: kod siap, BELUM diuji pada telefon dan orang sebenar
+- Tersembunyi: hanya muncul dengan `?rakaat=1` sehingga ujian telefon sebenar selesai.
+- Pilihan keempat dalam menu avatar. Kamera, suara, atau kedua-duanya mengira rakaat semasa pengguna solat sendiri. Semuanya dalam telefon; tiada rakaman dan tiada penghantaran.
+- Pepijat beta (rukuk dibaca sujud pada 2.6 m) sudah dibaiki: 46 daripada 46 solat avatar betul pada 1.7 hingga 3.0 m.
+- Suara: 7 daripada 11 rakaman solat orang sebenar tepat. Silapnya ialah kurang kira, dalam masjid bergema. Suara wanita sebenar belum diuji.
+- Belum boleh diumumkan kepada umum sebelum senarai semak telefon sebenar dalam `docs/rakaat.md` selesai.
+- Had: sujud tilawah dan solat duduk tidak disokong.
+
 ## Suasana hidup: siap, belum didengar pada telefon sebenar
 - Burung terbang di langit, muzik latar dan bunyi persekitaran, tetapan bunyi, dan susunan baharu untuk telefon melintang. Butiran: `docs/lobi.md`.
 - Ujian automatik mengukur isyarat audio sebenar, tetapi keseimbangan bunyi perlu didengar dan dilaras oleh manusia.
@@ -84,6 +92,7 @@
 - Rakaman azan: Ali Ahmed Mullah, Hadrawi dan Firas al-Qazzaz CC BY 3.0 (dipotong dan diratakan bunyinya); yang lain CC0 atau domain awam. Pautan sumber ada dalam **Waktu solat > Azan > Kredit rakaman**.
 - Mushaf: teks dan susunan KFGQPC melalui DigitalKhatt (MIT); bentuk huruf daripada fon DigitalKhatt New Madina (SIL OFL). `data/quran/LESEN.txt`.
 - Lagu kedua dan bunyi suasana lobi: dijana untuk projek ini dengan ElevenLabs (pelan Starter, individu sahaja). Lagu utama Quiet Resolution: dijana pemilik dengan Suno, pelan belum disahkan. Butiran: `alat/bunyi/BACA.md`.
+- Kira Rakaat: MoveNet dan speech_embedding (Google, Apache 2.0), TensorFlow.js 4.22.0 (Apache 2.0). Butiran: `docs/rakaat.md`.
 - three.js: MIT. Plus Jakarta Sans dan Amiri Quran: SIL OFL.
 - Tekstur, masjid dan ikon: dilukis dengan kod dalam repo ini.
 - Ayat pada hizam dan sitara Kaabah: pakej `quran-json` (CC BY 4.0), dilukis dengan fon Amiri Quran.
