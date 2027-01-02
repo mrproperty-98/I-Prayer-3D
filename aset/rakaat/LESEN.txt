@@ -1,0 +1,2 @@
+posisi.json, posisi.bin: MoveNet SinglePose Lightning, Google, Apache 2.0.
+suara.json, suara.bin: benam speech_embedding (Google, Apache 2.0) dan pengelas kecil yang dilatih untuk projek ini (alat/rakaat).

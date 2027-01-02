@@ -1,15 +1,17 @@
 // Menu aksi avatar: muncul apabila avatar di lobi diketuk. Hanya menghubungkan ciri sedia ada:
-// tukar avatar (tukarModel), Kompas Kiblat (Pocket Qibla) dan tasbih. Tiada logik ciri di sini.
+// tukar avatar (tukarModel), Kompas Kiblat (Pocket Qibla), tasbih dan Kira Rakaat. Tiada logik ciri di sini.
 import { IKON, IKONL } from './ikon.js';
 import { Bahasa } from '../bahasa/bahasa.js';
 import { el } from './lobi.js';
 
 const t = Bahasa.t, $ = id => document.getElementById(id);
-const AKSI = [['jantina', 'Tukar jantina', 'Tukar avatar lelaki atau perempuan.', 'profil'], ['kiblat', 'Kompas Kiblat', 'Cari arah kiblat.', 'kompas'], ['tasbih', 'Tasbih', 'Kira zikir harian.', 'tasbih']];
+const AKSI = [['jantina', 'Tukar jantina', 'Tukar avatar lelaki atau perempuan.', 'profil'], ['kiblat', 'Kompas Kiblat', 'Cari arah kiblat.', 'kompas'], ['tasbih', 'Tasbih', 'Kira zikir harian.', 'tasbih'], ['rakaat', 'Kira Rakaat', 'Kamera atau suara mengira rakaat.', 'rakaat']];
+// Kira Rakaat belum diuji pada telefon sebenar: hanya kelihatan melalui pautan ?rakaat=1. Untuk membukanya kepada semua, buang baris penapis ini
+const DIUJI = new URLSearchParams(location.search).get('rakaat') === '1', PILIHAN = AKSI.filter(a => a[0] !== 'rakaat' || DIUJI);
 const SOROK = ['lAlat', 'lKiri', 'lKanan', 'lMula']; // diganti oleh menu buat sementara. Kepala dan navigasi bawah kekal boleh digunakan
 
 export class MenuAvatar {
-  constructor(o) { Object.assign(this, o); this.buka_ = false; // { lobi, ketuk, keadaan(), aksi: { kiblat, tasbih, tukarJantina(jantina) → Promise<boolean> } }
+  constructor(o) { Object.assign(this, o); this.buka_ = false; // { lobi, ketuk, keadaan(), aksi: { kiblat, tasbih, rakaat, tukarJantina(jantina) → Promise<boolean> } }
     $('aTirai').onclick = () => this.tutup(); const b = $('lAvatar'); b.onclick = () => this.buka(true); b.onfocus = () => { const [x, y] = this.ketuk.skrin(); b.style.left = x + 'px'; b.style.top = y + 'px'; };
     Bahasa.apabila(() => this.buka_ && this.lukis()); }
 
@@ -44,8 +46,8 @@ export class MenuAvatar {
   pilih(id) { if (id === 'jantina') return this.tukarPandangan('jantina'); this.tutup({ fokus: false }); this.aksi[id](); }
 
   lukis() {
-    const m = $('aMenu'), jantina = this.pandangan === 'jantina', f = m.contains(document.activeElement) ? document.activeElement.dataset.f : null; m.dataset.pandangan = this.pandangan; $('aTajuk').textContent = t(jantina ? 'Tukar jantina' : 'Pilih aksi');
-    $('aIsi').replaceChildren(...(jantina ? this.isiJantina() : AKSI.map(([id, nama, info, ikon]) => el('button', { class: 'aPilih', 'data-aksi': id, 'data-f': id, klik: () => this.pilih(id) }, el('span', { class: 'aIkon', html: IKONL[ikon], 'aria-hidden': 'true' }), el('span', { class: 'aTeks' }, el('b', { teks: t(nama) }), el('small', { teks: t(info) })), el('span', { class: 'aAnak', html: IKON.maju, 'aria-hidden': 'true' })))));
+    const m = $('aMenu'), jantina = this.pandangan === 'jantina', f = m.contains(document.activeElement) ? document.activeElement.dataset.f : null; m.dataset.pandangan = this.pandangan; m.dataset.bil = PILIHAN.length; $('aTajuk').textContent = t(jantina ? 'Tukar jantina' : 'Pilih aksi');
+    $('aIsi').replaceChildren(...(jantina ? this.isiJantina() : PILIHAN.map(([id, nama, info, ikon]) => el('button', { class: 'aPilih', 'data-aksi': id, 'data-f': id, klik: () => this.pilih(id) }, el('span', { class: 'aIkon', html: IKONL[ikon], 'aria-hidden': 'true' }), el('span', { class: 'aTeks' }, el('b', { teks: t(nama) }), el('small', { teks: t(info) })), el('span', { class: 'aAnak', html: IKON.maju, 'aria-hidden': 'true' })))));
     $('aBawah').replaceChildren(...(jantina ? [el('button', { class: 'aTutup', 'data-f': 'kembali', teks: t('Kembali'), disabled: this.memuat, klik: () => this.tukarPandangan('aksi') }), el('button', { class: 'aSah', 'data-f': 'sah', disabled: this.memuat, teks: t(this.memuat ? 'Memuatkan avatar' : 'Sahkan'), klik: () => this.sahkan() })] : [el('button', { class: 'aTutup', 'data-f': 'tutup', klik: () => this.tutup() }, el('span', { html: IKON.tutup, 'aria-hidden': 'true' }), el('span', { teks: t('Tutup') }))]));
     if (f) m.querySelector(`[data-f=${f}]`)?.focus({ preventScroll: true }); this.ruang();
   }

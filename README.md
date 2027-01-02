@@ -24,6 +24,7 @@ python3 -m http.server 8000     # kemudian buka http://localhost:8000
 | `src/lobi/` | Lobi: pose doa, kamera, peralihan ke mod belajar, jejak kemajuan |
 | `src/quran/` | Mushaf: data dan lukisan halaman, bacaan imam, pembaca |
 | `src/solat/wirid.js` | Wirid dan doa selepas solat: pilihan dan susunan |
+| `src/rakaat/` | Kira Rakaat: pengesan kamera, pengesan suara dan penyelarasan. Tiada kaitan dengan `src/ibadah/kira.js` (waktu solat) |
 | `src/poket/` | Pocket Qibla: kompas 3D, gerakan avatar ke poket dan kamera |
 | `src/ibadah/` | Waktu solat, jejak solat, qada, azan, kiblat, tasbih dan notifikasi |
 | `sw.js`, `app.webmanifest` | Notifikasi, dan pasang ke Skrin Utama |
@@ -44,8 +45,8 @@ python3 -m http.server 8000     # kemudian buka http://localhost:8000
 | `data/model.json` | Senarai model avatar |
 | `aset/` | Model, peta cahaya masjid, gambar posisi |
 | `alat/` | Skrip Python/Blender yang membina aset |
-| `ujian/` | Ujian automatik: `uji.py` (mod belajar dan solat penuh), `uji_lobi.py` (lobi), `uji_suasana.py` (burung, bunyi dan telefon melintang), `uji_wirid.py` (wirid dan doa), `uji_quran.py` (mushaf), `uji_waktu.py` (waktu solat, jejak, qada dan azan), `uji_poket.py` (Pocket Qibla), `uji_alat.py` (tasbih, notifikasi), `uji_kompas.mjs` (enjin kompas), `uji_rangka.py` (rangka dan klip avatar), `uji_menu.py` (menu avatar) |
-| `docs/` | [Lobi dan Masjidil Haram](docs/lobi.md), [Waktu solat dan azan](docs/waktu.md), [Pocket Qibla](docs/poket-kiblat.md), [Tambah model GLB](docs/model-glb.md), [Semakan gerakan](docs/semakan.md), [Status projek](docs/status.md) |
+| `ujian/` | Ujian automatik: `uji.py` (mod belajar dan solat penuh), `uji_lobi.py` (lobi), `uji_suasana.py` (burung, bunyi dan telefon melintang), `uji_wirid.py` (wirid dan doa), `uji_quran.py` (mushaf), `uji_waktu.py` (waktu solat, jejak, qada dan azan), `uji_poket.py` (Pocket Qibla), `uji_alat.py` (tasbih, notifikasi), `uji_kompas.mjs` (enjin kompas), `uji_rangka.py` (rangka dan klip avatar), `uji_menu.py` (menu avatar), `uji_rakaat.mjs` dan `uji_rakaat.py` (Kira Rakaat) |
+| `docs/` | [Lobi dan Masjidil Haram](docs/lobi.md), [Waktu solat dan azan](docs/waktu.md), [Pocket Qibla](docs/poket-kiblat.md), [Kira Rakaat](docs/rakaat.md), [Tambah model GLB](docs/model-glb.md), [Semakan gerakan](docs/semakan.md), [Status projek](docs/status.md) |
 
 ## Gerakan solat
 
@@ -56,5 +57,5 @@ Semua gerakan bermula dengan status `dalam_semakan` dan dipaparkan dalam kumpula
 ## Ujian
 
 ```bash
-pip install playwright && python3 ujian/uji.py && python3 ujian/uji_lobi.py && python3 ujian/uji_suasana.py && python3 ujian/uji_wirid.py && python3 ujian/uji_quran.py && python3 ujian/uji_waktu.py && python3 ujian/uji_alat.py && python3 ujian/uji_poket.py && python3 ujian/uji_rangka.py && python3 ujian/uji_menu.py && node ujian/uji_kompas.mjs
+pip install playwright && python3 ujian/uji.py && python3 ujian/uji_lobi.py && python3 ujian/uji_suasana.py && python3 ujian/uji_wirid.py && python3 ujian/uji_quran.py && python3 ujian/uji_waktu.py && python3 ujian/uji_alat.py && python3 ujian/uji_poket.py && python3 ujian/uji_rangka.py && python3 ujian/uji_menu.py && node ujian/uji_kompas.mjs && node ujian/uji_rakaat.mjs && python3 ujian/uji_rakaat.py
 ```

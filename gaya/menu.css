@@ -47,3 +47,8 @@
 }
 @media (orientation:landscape) and (max-height:349px){.aTeks small{display:none}.aPilih{min-height:44px}}
 @media (orientation:landscape){#lAvatar{top:46%}}
+/* empat pilihan pada telefon melintang: dua lajur, supaya navigasi bawah tidak dilindungi */
+@media (orientation:landscape) and (max-height:480px){
+  #aMenu[data-pandangan=aksi][data-bil="4"] #aIsi{grid-template-columns:1fr 1fr}#aMenu[data-pandangan=aksi][data-bil="4"] .aAnak,#aMenu[data-pandangan=aksi][data-bil="4"] .aTeks small{display:none}#aMenu[data-pandangan=aksi][data-bil="4"] .aPilih{padding-inline:6px;gap:7px}#aMenu[data-pandangan=aksi][data-bil="4"] .aTeks b{font-size:12.5px;line-height:1.2;letter-spacing:0;overflow-wrap:anywhere}#aMenu[data-pandangan=aksi][data-bil="4"] .aIkon{width:32px;height:32px}#aMenu[data-pandangan=aksi][data-bil="4"] .aIkon svg{width:20px;height:20px}
+}
+@media (orientation:landscape) and (min-width:900px) and (min-height:600px) and (max-height:800px){#aMenu[data-pandangan=aksi][data-bil="4"]{padding:16px 18px;gap:10px}#aMenu[data-pandangan=aksi][data-bil="4"] #aIsi{gap:8px}#aMenu[data-pandangan=aksi][data-bil="4"] .aPilih{min-height:62px;padding-block:5px}#aMenu[data-pandangan=aksi][data-bil="4"] .aIkon{width:46px;height:46px}#aMenu[data-pandangan=aksi][data-bil="4"] .aIkon svg{width:27px;height:27px}#aMenu[data-pandangan=aksi][data-bil="4"] #aBawah button{min-height:46px}}
