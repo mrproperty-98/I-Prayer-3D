@@ -54,6 +54,8 @@
 #rPosisi{font-size:19px;font-weight:600}#rNota{font-size:14.5px;line-height:1.4;min-height:2.8em;max-width:36ch;color:#D8C08E;text-wrap:balance}
 #rKawal>div{display:grid;grid-template-columns:72px minmax(0,1fr) 72px;gap:12px;width:100%;max-width:420px}#rKawal button{min-height:62px;border-radius:18px;background:var(--grafit);color:var(--perak)!important;font-size:30px;font-weight:600;line-height:1;transition:background .12s}#rKawal #rSiap{font-size:17px;font-weight:700}#rKawal button:active{background:#3A3F4C}#rKawal button:disabled{opacity:.35}
 
+#rUji{position:absolute;z-index:3;inset-inline:12px;bottom:calc(190px + var(--ab));font:11px/1.35 ui-monospace,monospace;white-space:pre-wrap;color:var(--halus);background:rgba(14,15,19,.72);padding:6px 8px;border-radius:8px;pointer-events:none}@media (orientation:landscape){#rUji{inset-inline:200px 270px;bottom:6px}}#rLog{width:100%}
+
 /* selesai */
 #rTamat{margin:auto;padding:24px;display:grid;gap:12px;justify-items:center;text-align:center;max-width:420px}#rTamat #rTajuk{font-size:27px;text-wrap:balance}.rHasil{font-size:17px;line-height:1.45}#rTamat .lNota{font-size:15px;line-height:1.5}#rTamat .rUtama{width:100%;margin-top:12px;font-size:17px;font-weight:700}
 

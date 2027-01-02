@@ -19,6 +19,8 @@ const GAGAL = { kamera: { ditolak: 'Kamera tidak dibenarkan. Benarkan kamera dal
   suara: { ditolak: 'Mikrofon tidak dibenarkan. Benarkan mikrofon dalam tetapan pelayar, atau pilih Kamera sahaja.', tiada: 'Mikrofon tidak dijumpai. Pilih Kamera sahaja.', sibuk: 'Mikrofon sedang digunakan oleh aplikasi lain. Tutup aplikasi itu, kemudian cuba lagi.', gagal: 'Pengesan suara tidak dapat dimuat. Semak internet, kemudian cuba lagi.' } };
 // penunjuk suara di tepi skrin. Teks pendek sahaja; bacaan tidak pernah ditranskripsi
 const DENGAR = { mendengar: 'Mendengar', dikesan: 'Dikesan', kurang: 'Kurang jelas', bising: 'Terlalu bising', tiada: 'Tiada bunyi mikrofon', mati: 'Mikrofon tidak aktif' };
+// ?uji=1: maklumat untuk ujian telefon sebenar. Tidak diterjemah, tidak disimpan dan tidak dihantar
+const UJI = new URLSearchParams(location.search).get('uji') === '1';
 const TULANG = [[5, 6], [5, 7], [7, 9], [6, 8], [8, 10], [5, 11], [6, 12], [11, 12], [11, 13], [13, 15], [12, 14], [14, 16]];
 const tenang = () => matchMedia('(prefers-reduced-motion:reduce)').matches, tidur = ms => new Promise(y => setTimeout(y, ms));
 
@@ -54,7 +56,7 @@ export class PanelRakaat {
 
   // ---------- 2. kalibrasi, sedia dan kiraan ----------
   async mula() {
-    const n = ++this.jalan, s = this.solat = solat(this.jenis), mod = this.cara; this.peringkat = 'kalibrasi'; this.ralat = ''; this.gagal = {}; this.nampak = 'tiada'; this.maju = 0; this.muatMaju = 0; this.titik = null; this.pengesan = null; this.kal = new Kalibrasi(); this.siapAI = false; this.waktuMula = null; this.nombor = null; this.notaSegera = ''; this.perlahan = false; this.cubaLagi = 0;
+    this.mikLog = null; const n = ++this.jalan, s = this.solat = solat(this.jenis), mod = this.cara; this.peringkat = 'kalibrasi'; this.ralat = ''; this.gagal = {}; this.nampak = 'tiada'; this.maju = 0; this.muatMaju = 0; this.titik = null; this.pengesan = null; this.kal = new Kalibrasi(); this.siapAI = false; this.waktuMula = null; this.nombor = null; this.notaSegera = ''; this.perlahan = false; this.cubaLagi = 0;
     this.selaras = new Penyelaras({ jenis: this.jenis, mod }); this.selaras.addEventListener('mula', () => this.bermula()); this.selaras.addEventListener('ubah', () => this.teks()); this.selaras.addEventListener('rakaat', () => this.teks()); this.binaSkrin(s); this.aksi.mula(); this.kunciSkrin(); this.jam = setInterval(() => this.detik(), 300);
     // kebenaran kamera dahulu, kemudian mikrofon: satu tetingkap pada satu masa. Mikrofon hanya diminta jika suara dipilih
     if (mod !== 'suara') { const r = await this.kamera.buka(); if (n !== this.jalan) return; if (r !== 'ok') { if (r === 'batal') return; if (mod === 'kamera') return this.balik(GAGAL.kamera[r]); this.gagal.kamera = r; } }
@@ -77,7 +79,7 @@ export class PanelRakaat {
       el('section', { id: 'rTengah' }, el('p', { id: 'rLabel', teks: t('Rakaat') }), el('p', { id: 'rNombor' })),
       el('section', { id: 'rPandu', role: 'status' }, el('h2', { id: 'rPanduTajuk' }), el('p', { id: 'rPanduTeks' }), el('p', { id: 'rMik', hidden: true }), el('div', { class: 'rJalur' }, el('i', { id: 'rAras' }))),
       el('footer', { id: 'rKawal' }, el('p', { id: 'rPosisi' }), el('p', { id: 'rNota', role: 'status' }), el('div', {}, el('button', { id: 'rTolak', 'aria-label': t('Kurangkan satu rakaat'), teks: '−', klik: () => this.betul(-1) }), el('button', { id: 'rSiap', teks: t('Selesai'), klik: () => this.hentikan() }), el('button', { id: 'rTambah', 'aria-label': t('Tambah satu rakaat'), teks: '+', klik: () => this.betul(1) }))));
-    $('rakaat').dataset.p = 'kalibrasi'; this.letakKamera(false); this.teks(); $('rKeluar').focus({ preventScroll: true });
+    $('rakaat').dataset.p = 'kalibrasi'; if (UJI) $('rakaat').append(el('pre', { id: 'rUji', 'aria-hidden': 'true' })); this.letakKamera(false); this.teks(); $('rKeluar').focus({ preventScroll: true });
   }
 
   async gelung(n) {
@@ -98,6 +100,13 @@ export class PanelRakaat {
       await tidur(Math.max(this.peringkat === 'kira' && P?.kini === 'berdiri' ? 150 : 115 - lama, lama * .5, 20)); // kira-kira 7 bacaan sesaat, dan pemproses sentiasa diberi rehat
     }
   }
+
+  // ---------- ujian telefon sebenar (?uji=1) ----------
+  catat() {
+    const e = $('rUji'); if (!e) return; const m = this.suara.mikrofon, q = this.suara.putusan, P = this.pengesan, S = this.selaras, ya = x => (x === undefined ? '?' : x ? 'ya' : 'tidak');
+    tulis(e, [m && `mik: ${m.nama || 'tanpa nama'}${m.dipilih ? ' (dipilih)' : ''} · gema ${ya(m.gema)} hingar ${ya(m.hingar)} aras ${ya(m.aras)}`, q && `suara: ${q.keadaan} ${q.ucap || '-'} ${Math.round(q.yakin * 100)}% · ${q.jenis || '-'} · ${Math.round(q.D.at(-1)?.db ?? 0)} dB`, this.siapAI && `kamera: ${this.model.enjin} ${Math.round(this.model.lama || 0)} ms · ${P?.akhir?.p || '-'} ${Math.round((P?.akhir?.yakin || 0) * 100)}% · ${S.posisiPenuh || '-'}`, ...S.log.slice(-4).map(([t, a, b, c]) => `${Math.round((t - (S.masaMula || t)) / 1000)}s ${a} ${b}${c ? ' → ' + c : ''}`)].filter(Boolean).join('\n'));
+  }
+  logUjian() { const S = this.selaras, m = this.mikLog; return [`Kira Rakaat ${new Date().toISOString().slice(0, 16)} · ${this.jenis} · ${this.cara} · dikira ${S.selesai}/${S.jumlah}`, navigator.userAgent, m ? `mik ${JSON.stringify(m)}` : 'tiada mikrofon', ...S.log.map(([t, a, b, c]) => `${((t - (S.masaMula || t)) / 1000).toFixed(1)} ${a} ${b} ${c || ''}`)].join('\n'); }
 
   tukar(p) { this.peringkat = p; $('rakaat').dataset.p = p; this.teks(); }
   sedia() { if (this.peringkat === 'kalibrasi') this.tukar('sedia'); }
@@ -122,7 +131,7 @@ export class PanelRakaat {
   diguna(a) { return this.cara === 'dua' || this.cara === a; }
   async kunciSkrin() { try { this.kunci = await navigator.wakeLock.request('screen'); } catch { /* tidak disokong */ } }
   beritahu(s, lama = 9000) { this.notaSegera = s; clearTimeout(this.masaNota); this.masaNota = setTimeout(() => { this.notaSegera = ''; this.teks(); }, lama); }
-  detik() { if (!this.mengira) return; this.selaras.detik(performance.now()); this.perlahan = this.model.lama > (this.perlahan ? 420 : 550); if (this.peringkat === 'kira') this.teks(); }
+  detik() { if (!this.mengira) return; if (UJI) { this.mikLog = this.suara.mikrofon || this.mikLog; this.catat(); } this.selaras.detik(performance.now()); this.perlahan = this.model.lama > (this.perlahan ? 420 : 550); if (this.peringkat === 'kira') this.teks(); }
 
   // ---------- teks ----------
   nota() {
@@ -181,7 +190,7 @@ export class PanelRakaat {
     this.peringkat = 'tamat'; $('rakaat').dataset.p = 'tamat'; const s = this.solat, h = this.hasil, b = this.ditanda ? 'baru' : this.bolehTanda(), nama = t(s.nama), penuh = h.n >= h.jumlah;
     const info = { ya: penuh ? '' : t('Semak dahulu: kiraan belum sampai {n} rakaat.', { n: h.jumlah }), baru: t('{s} sudah ditandakan dalam Jejak Solat.', { s: nama }), sudah: t('{s} hari ini sudah ada dalam Jejak Solat.', { s: nama }), waktu: t('Sekarang bukan waktu {s}, jadi ia tidak ditandakan dalam Jejak Solat.', { s: nama }), tempat: t('Tetapkan tempat anda dalam Waktu Solat untuk menandakan solat di sini.'), sunat: t('Solat ini tidak direkodkan dalam Jejak Solat.') }[b];
     $('rakaat').replaceChildren(el('div', { id: 'rTamat' }, el('h1', { id: 'rTajuk', teks: t(b === 'baru' ? 'Alhamdulillah' : 'Sudah selesai solat?') }), el('p', { class: 'rHasil', teks: t('{s}: {a} daripada {n} rakaat dikira.', { s: nama, a: h.n, n: h.jumlah }) }), info && el('p', { class: 'lNota', teks: info }),
-      b === 'ya' && el('button', { id: 'rTanda', class: 'rUtama', teks: t('Ya, tandakan {s} selesai', { s: nama }), klik: () => { if (this.bolehTanda() !== 'ya') return this.skrinTamat(); this.jejak.tanda(s.id); this.ditanda = true; this.skrinTamat(); } }), el('button', { id: 'rTutup', class: b === 'ya' ? 'wPaut' : 'rUtama', teks: t(b === 'ya' ? 'Tutup tanpa menandakan' : 'Kembali ke lobi'), klik: () => this.tutup() })));
+      b === 'ya' && el('button', { id: 'rTanda', class: 'rUtama', teks: t('Ya, tandakan {s} selesai', { s: nama }), klik: () => { if (this.bolehTanda() !== 'ya') return this.skrinTamat(); this.jejak.tanda(s.id); this.ditanda = true; this.skrinTamat(); } }), el('button', { id: 'rTutup', class: b === 'ya' ? 'wPaut' : 'rUtama', teks: t(b === 'ya' ? 'Tutup tanpa menandakan' : 'Kembali ke lobi'), klik: () => this.tutup() }), UJI && el('button', { id: 'rLog', class: 'wPaut', teks: 'Salin log ujian', klik: async () => { const e = $('rLog'); try { await navigator.clipboard.writeText(this.logUjian()); e.textContent = 'Log disalin'; } catch { e.replaceWith(el('textarea', { id: 'rLog', rows: '8', readonly: true, teks: this.logUjian() })); } } })));
     ($('rTanda') || $('rTutup')).focus({ preventScroll: true });
   }
 }
