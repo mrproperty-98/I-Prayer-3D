@@ -28,9 +28,22 @@
 #rPanduTajuk{font-size:23px;font-weight:800}#rPanduTeks{font-size:16px;line-height:1.5;max-width:34ch;min-height:3em;text-wrap:balance}
 #rMik{font-size:14px;color:var(--halus)}
 #rakaat[data-p=sedia] #rPanduTajuk{font-size:clamp(30px,9.4vw,46px);line-height:1.12;letter-spacing:-.015em}
-.rJalur{width:min(220px,60vw);height:3px;border-radius:3px;background:rgba(196,199,206,.25);overflow:hidden;margin-top:6px}.rJalur i{display:block;height:100%;background:var(--perak);transform:scaleX(.03);transform-origin:0 50%;transition:transform .25s}[dir=rtl] .rJalur i{transform-origin:100% 50%}#rakaat[data-p=sedia][data-kam=ya] .rJalur{visibility:hidden}
+.rJalur{width:min(220px,60vw);height:3px;border-radius:3px;background:rgba(196,199,206,.25);overflow:hidden;margin-top:6px}.rJalur i{display:block;height:100%;background:var(--perak);transform:scaleX(.03);transform-origin:0 50%;transition:transform .25s}[dir=rtl] .rJalur i{transform-origin:100% 50%}#rakaat[data-p=sedia] .rJalur{visibility:hidden}
 #rakaat[data-kam=tidak]:not([data-p=kira]) #rPandu{inset:0;align-content:center;background:none}
 #rakaat[data-p=kira] #rPandu{opacity:0;visibility:hidden;transition:opacity .4s,visibility 0s .4s}
+
+/* penunjuk suara: tiang halus di tepi. Keadaan dibezakan oleh bentuk isian dan warna, bukan warna sahaja */
+#rSuara{position:absolute;z-index:2;inset-inline-start:calc(3px + var(--al));top:46%;transform:translateY(-50%);display:grid;justify-items:center;gap:9px;width:88px;color:var(--perak);pointer-events:none}[dir=rtl] #rSuara{inset-inline-start:calc(3px + var(--ar))}#rSuara[hidden]{display:none}
+.rTiang{position:relative;width:5px;height:clamp(130px,30vh,280px);border-radius:5px;background:rgba(196,199,206,.16);overflow:hidden}
+#rIsyarat{position:absolute;inset:0;border-radius:5px;background:linear-gradient(var(--kelabu),var(--perak),var(--kelabu));transform:scaleY(var(--y,.2));transition:transform .4s cubic-bezier(.2,.7,.2,1),background-color .3s,opacity .3s}
+[data-s=mendengar] #rIsyarat{opacity:.75;animation:rNafas 3.8s ease-in-out infinite}@keyframes rNafas{0%,100%{transform:scaleY(.14)}50%{transform:scaleY(.26)}}
+[data-s=dikesan] #rIsyarat{background:var(--mutiara)}#rSuara[data-s=dikesan] .rTiang{box-shadow:0 0 0 1px rgba(230,227,220,.35),0 0 16px rgba(230,227,220,.35)}
+[data-s=kurang] #rIsyarat{background:repeating-linear-gradient(#D8C08E 0 7px,transparent 7px 13px)}
+[data-s=bising] #rIsyarat{--y:1!important;background:repeating-linear-gradient(var(--kelabu) 0 2px,transparent 2px 6px)}
+#rSuara:is([data-s=tiada],[data-s=mati]) .rTiang{background:none;box-shadow:inset 0 0 0 1px var(--kelabu)}#rSuara:is([data-s=tiada],[data-s=mati]) #rIsyarat{opacity:0}
+.rMikrofon{position:relative;width:20px;height:20px}.rMikrofon svg{width:20px;height:20px}#rSuara:is([data-s=tiada],[data-s=mati]){color:#EBB1A6}#rSuara:is([data-s=tiada],[data-s=mati]) .rMikrofon::after{content:'';position:absolute;left:9px;top:-2px;width:2px;height:24px;border-radius:2px;background:currentColor;transform:rotate(-45deg)}
+#rKata{font-size:12.5px;font-weight:600;line-height:1.25;text-align:center;min-height:2.5em;overflow-wrap:anywhere;text-wrap:balance}#rSuara[data-s=kurang] #rKata{color:#D8C08E}#rSuara[data-s=bising] #rKata{color:var(--halus)}
+@media (prefers-reduced-motion:reduce){[data-s=mendengar] #rIsyarat{animation:none}#rIsyarat{transition:none}}
 
 /* kiraan: RAKAAT kecil di atas, nombor besar di tengah */
 #rTengah,#rKawal{opacity:0;visibility:hidden}#rakaat[data-p=kira] :is(#rTengah,#rKawal){opacity:1;visibility:visible;transition:opacity .8s .5s}
@@ -47,6 +60,7 @@
 @media (orientation:landscape){
   #rTengah{padding-bottom:0}#rNombor{font-size:min(62vh,30vw)}#rLabel{font-size:clamp(15px,4vh,26px)}
   #rKawal{left:auto;right:var(--ar);top:0;bottom:0;width:min(250px,30vw);padding:60px 20px 18px;align-content:center;gap:10px}[dir=rtl] #rKawal{right:auto;left:var(--al)}#rKawal>div{grid-template-columns:1fr 1fr}#rSiap{grid-column:1/-1;grid-row:2}#rKawal button{min-height:56px}#rPosisi{font-size:17px}#rNota{font-size:13.5px;min-height:4.2em}
+  #rSuara{top:68px;transform:none;gap:6px}.rTiang{height:clamp(70px,24vh,170px)}
   #rPandu{padding-block:50px 20px;gap:4px}#rPanduTeks{max-width:70ch;min-height:0}#rakaat[data-p=sedia] #rPanduTajuk{font-size:clamp(26px,9vh,46px)}
 }
 @media (max-height:700px) and (orientation:portrait){#rTengah{padding-bottom:4vh}#rNombor{font-size:min(60vw,33vh)}}
