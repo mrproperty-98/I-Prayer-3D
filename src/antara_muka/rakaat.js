@@ -8,6 +8,7 @@ import { Kalibrasi, PengesanPosisi, kotak } from '../rakaat/posisi.js';
 import { Penyelaras } from '../rakaat/penyelarasan.js';
 import { KameraRakaat } from '../rakaat/kamera.js';
 import { PengesanSuara } from '../rakaat/suara.js';
+import { skorPeranti } from '../rakaat/mikrofon.js';
 import { ModelPosisi } from '../rakaat/model.js';
 
 const t = Bahasa.t, $ = id => document.getElementById(id), tulis = (e, s) => { if (e && e.textContent !== s) e.textContent = s; };
@@ -15,14 +16,14 @@ const CARA = [['dua', 'Kamera dan suara', 'Dua pengesan saling menyemak.'], ['ka
 const LETAK = ['Sandarkan telefon di depan tempat sujud, skrin menghadap anda.', 'Berdiri kira-kira dua hingga tiga langkah dari telefon.', 'Pastikan kepala hingga kaki kelihatan semasa berdiri.'];
 const NAMPAK = { tiada: 'Berdiri di depan telefon.', separuh: 'Undur sedikit. Kepala hingga kaki perlu kelihatan.', jauh: 'Rapat sedikit dengan telefon.', belum: 'Berdiri tegak menghadap telefon.', gerak: 'Berdiri pegun seketika.', penuh: 'Bagus. Kekal berdiri.', gelap: 'Tempat ini agak gelap. Tambah cahaya supaya badan dapat dikesan.' };
 const GAGAL = { kamera: { ditolak: 'Kamera tidak dibenarkan. Benarkan kamera dalam tetapan pelayar, atau pilih Suara sahaja.', tiada: 'Kamera tidak dijumpai. Buka halaman ini dalam Chrome, atau pilih Suara sahaja.', sibuk: 'Kamera sedang digunakan oleh aplikasi lain. Tutup aplikasi itu, kemudian cuba lagi.', ai: 'Pengesan gerakan tidak dapat dimuat. Semak internet, kemudian cuba lagi.' },
-  suara: { ditolak: 'Mikrofon tidak dibenarkan. Benarkan mikrofon dalam tetapan pelayar, atau pilih Kamera sahaja.', tiada: 'Mikrofon tidak dijumpai. Pilih Kamera sahaja.', gagal: 'Pengesan suara tidak dapat dimuat. Semak internet, kemudian cuba lagi.' } };
+  suara: { ditolak: 'Mikrofon tidak dibenarkan. Benarkan mikrofon dalam tetapan pelayar, atau pilih Kamera sahaja.', tiada: 'Mikrofon tidak dijumpai. Pilih Kamera sahaja.', sibuk: 'Mikrofon sedang digunakan oleh aplikasi lain. Tutup aplikasi itu, kemudian cuba lagi.', gagal: 'Pengesan suara tidak dapat dimuat. Semak internet, kemudian cuba lagi.' } };
 const TULANG = [[5, 6], [5, 7], [7, 9], [6, 8], [8, 10], [5, 11], [6, 12], [11, 12], [11, 13], [13, 15], [12, 14], [14, 16]];
 const tenang = () => matchMedia('(prefers-reduced-motion:reduce)').matches, tidur = ms => new Promise(y => setTimeout(y, ms));
 
 export class PanelRakaat {
   constructor({ waktu, jejak, ingat, aksi }) { // aksi: { buka(), tutup(), mula() }
     Object.assign(this, { waktu, jejak, ingat, aksi }); this.aktif = false; this.peringkat = ''; this.jalan = 0; this.model = new ModelPosisi(); this.suara = new PengesanSuara(); this.cara = CARA.some(c => c[0] === ingat.baca('rakaatCara')) ? ingat.baca('rakaatCara') : 'dua';
-    this.suara.addEventListener('ucapan', e => this.dengar(e.detail)); this.suara.addEventListener('terputus', () => this.putus('suara')); this.suara.addEventListener('aras', () => { const b = $('rAras'); if (b) b.style.transform = `scaleX(${Math.max(.03, this.suara.aras)})`; });
+    this.suara.addEventListener('ucapan', e => this.dengar(e.detail)); this.suara.addEventListener('terputus', () => this.putus('suara')); this.suara.addEventListener('bisu', () => this.teks()); this.suara.addEventListener('aras', () => { const b = $('rAras'); if (b) b.style.transform = `scaleX(${Math.max(.03, this.suara.aras)})`; });
     document.addEventListener('visibilitychange', () => this.latar(document.hidden)); addEventListener('pagehide', () => this.lepas()); addEventListener('resize', () => this.letakKamera(false));
     Bahasa.apabila(() => { if (!this.aktif) return; if (this.peringkat === 'sediaan') this.sediaan(); else if (this.peringkat === 'tamat') this.skrinTamat(); else this.teks(); });
     $('rakaat').addEventListener('keydown', e => { if (e.key === 'Escape' && ['sediaan', 'tamat'].includes(this.peringkat)) this.tutup(); });
@@ -71,7 +72,7 @@ export class PanelRakaat {
     $('rakaat').replaceChildren(el('div', { id: 'rKam', class: 'penuh' }, video, el('canvas', { id: 'rRangka', 'aria-hidden': 'true' })),
       el('header', { class: 'rKepala' }, el('button', { id: 'rKeluar', class: 'rBulat', 'aria-label': t('Tutup'), html: IKON.tutup, klik: () => this.hentikan() }), el('p', { id: 'rSolat', teks: `${t(s.nama)}` }), el('ul', { id: 'rSensor', 'aria-label': t('Pengesan aktif') }, sensor('rSK', 'Kamera'), sensor('rSS', 'Suara'))),
       el('section', { id: 'rTengah' }, el('p', { id: 'rLabel', teks: t('Rakaat') }), el('p', { id: 'rNombor' })),
-      el('section', { id: 'rPandu', role: 'status' }, el('h2', { id: 'rPanduTajuk' }), el('p', { id: 'rPanduTeks' }), el('div', { class: 'rJalur' }, el('i', { id: 'rAras' }))),
+      el('section', { id: 'rPandu', role: 'status' }, el('h2', { id: 'rPanduTajuk' }), el('p', { id: 'rPanduTeks' }), el('p', { id: 'rMik', hidden: true }), el('div', { class: 'rJalur' }, el('i', { id: 'rAras' }))),
       el('footer', { id: 'rKawal' }, el('p', { id: 'rPosisi' }), el('p', { id: 'rNota', role: 'status' }), el('div', {}, el('button', { id: 'rTolak', 'aria-label': t('Kurangkan satu rakaat'), teks: '−', klik: () => this.betul(-1) }), el('button', { id: 'rSiap', teks: t('Selesai'), klik: () => this.hentikan() }), el('button', { id: 'rTambah', 'aria-label': t('Tambah satu rakaat'), teks: '+', klik: () => this.betul(1) }))));
     $('rakaat').dataset.p = 'kalibrasi'; this.letakKamera(false); this.teks(); $('rKeluar').focus({ preventScroll: true });
   }
@@ -123,13 +124,19 @@ export class PanelRakaat {
   // ---------- teks ----------
   nota() {
     const G = this.gagal, S = this.selaras, lain = a => S.hidup[a]; if (G.kamera) return lain('suara') ? 'Kamera terhenti. Suara masih mengira.' : 'Kamera terhenti. Guna + dan − untuk membetulkan kiraan.'; if (G.suara) return lain('kamera') ? 'Suara terhenti. Kamera masih mengira.' : 'Suara terhenti. Guna + dan − untuk membetulkan kiraan.';
-    if (this.notaSegera) return this.notaSegera; if (this.perlahan && S.hidup.kamera) return 'Telefon agak perlahan. Semak kiraan, dan guna + atau − jika perlu.'; const st = S.hidup.kamera && this.pengesan?.status;
+    if (S.hidup.suara && this.suara.bisu) return 'Mikrofon tidak menghantar bunyi.'; if (this.notaSegera) return this.notaSegera; if (this.perlahan && S.hidup.kamera) return 'Telefon agak perlahan. Semak kiraan, dan guna + atau − jika perlu.'; const st = S.hidup.kamera && this.pengesan?.status;
     if (st === 'hilang') return 'Badan tidak kelihatan dalam kamera.'; if (st === 'ragu') return 'Posisi tidak dapat dikenal pasti.'; if (S.tahan) return 'Menunggu kepastian sebelum mengira.'; if (S.nota === 'semak') return 'Satu sujud sahaja dikesan. Semak nombor rakaat.'; if (S.nota === 'tunggal') return 'Sujud tunggal tidak dikira.'; if (S.salam) return 'Tekan Selesai apabila anda sudah sedia.'; return '';
+  }
+  // status mikrofon sebelum solat bermula. Kosong jika suara tidak digunakan
+  statusMik() {
+    const m = this.suara.mikrofon; if (!this.selaras.hidup.suara || !m || !this.suara.mik.hidup) return ''; if (this.suara.bisu) return t('Mikrofon tidak menghantar bunyi.');
+    return skorPeranti({ label: m.nama || '' }) < 0 ? t('Mikrofon luar sedang digunakan: {n}.', { n: m.nama }) : t(m.dipilih ? 'Mikrofon telefon dipilih.' : 'Mikrofon aktif.');
   }
   teks() {
     if (!this.mengira || !$('rNombor')) return; const S = this.selaras, p = this.peringkat, kam = S.hidup.kamera;
     for (const [id, a] of [['rSK', 'kamera'], ['rSS', 'suara']]) { const e = $(id); e.hidden = !this.diguna(a); const s = S.hidup[a] && !this.gagal[a] ? 'aktif' : 'mati'; if (e.dataset.s !== s) { e.dataset.s = s; e.setAttribute('aria-label', `${t(a === 'kamera' ? 'Kamera' : 'Suara')}: ${t(s === 'aktif' ? 'aktif' : 'tidak aktif')}`); } }
     $('rakaat').dataset.kam = kam || this.diguna('kamera') && !this.gagal.kamera ? 'ya' : 'tidak';
+    const mik = p === 'kira' ? '' : this.statusMik(); $('rMik').hidden = !mik; tulis($('rMik'), mik);
     if (p === 'kalibrasi') { const muat = kam && !this.siapAI; tulis($('rPanduTajuk'), t(!kam && !this.diguna('kamera') ? 'Mendengar suasana…' : muat ? 'Menyediakan pengesan…' : 'Mengesan posisi berdiri...')); tulis($('rPanduTeks'), t(!kam && !this.diguna('kamera') ? 'Senyap seketika.' : muat ? '{n}% dimuat. Sekali sahaja, kemudian disimpan dalam telefon.' : 'Pastikan seluruh badan kelihatan di dalam kamera.', { n: Math.round(this.muatMaju * 100) }) + (muat || !kam ? '' : ' ' + t(NAMPAK[this.nampak]))); $('rAras').style.transform = `scaleX(${muat ? this.muatMaju : kam ? this.maju : .03})`; }
     if (p === 'sedia') { tulis($('rPanduTajuk'), t('SEDIA MULAKAN SOLAT')); tulis($('rPanduTeks'), t(!S.hidup.suara ? 'Kiraan bermula apabila anda mengangkat takbir.' : kam ? 'Kiraan bermula apabila anda bertakbir.' : 'Sebut Allahu Akbar untuk mula.') + (this.gagal.suara && this.cara === 'dua' ? ' ' + t('Mikrofon tidak aktif. Kamera sahaja akan mengira.') : this.gagal.kamera && this.cara === 'dua' ? ' ' + t('Kamera tidak aktif. Suara sahaja akan mengira.') : '')); }
     if (p === 'kira') {

@@ -26,6 +26,7 @@
 #rSensor{list-style:none;padding:0;margin-inline-start:auto;display:flex;gap:14px;font-size:13.5px;font-weight:600}#rSensor li{display:flex;align-items:center;gap:7px}#rSensor i{width:8px;height:8px;border-radius:50%;background:#6DB68D}#rSensor [data-s=mati]{color:var(--halus)}#rSensor [data-s=mati] i{background:none;box-shadow:inset 0 0 0 1.5px var(--kelabu)}
 #rPandu{position:absolute;z-index:2;left:0;right:0;bottom:0;padding:70px 24px calc(34px + var(--ab));text-align:center;display:grid;gap:9px;justify-items:center;background:linear-gradient(rgba(14,15,19,0),rgba(14,15,19,.84) 46%);transition:opacity .5s}
 #rPanduTajuk{font-size:23px;font-weight:800}#rPanduTeks{font-size:16px;line-height:1.5;max-width:34ch;min-height:3em;text-wrap:balance}
+#rMik{font-size:14px;color:var(--halus)}
 #rakaat[data-p=sedia] #rPanduTajuk{font-size:clamp(30px,9.4vw,46px);line-height:1.12;letter-spacing:-.015em}
 .rJalur{width:min(220px,60vw);height:3px;border-radius:3px;background:rgba(196,199,206,.25);overflow:hidden;margin-top:6px}.rJalur i{display:block;height:100%;background:var(--perak);transform:scaleX(.03);transform-origin:0 50%;transition:transform .25s}[dir=rtl] .rJalur i{transform-origin:100% 50%}#rakaat[data-p=sedia][data-kam=ya] .rJalur{visibility:hidden}
 #rakaat[data-kam=tidak]:not([data-p=kira]) #rPandu{inset:0;align-content:center;background:none}

@@ -4,6 +4,11 @@ import re,json,os,sys
 H=os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 T={
 # ---------- Kira Rakaat ----------
+'Mikrofon sedang digunakan oleh aplikasi lain. Tutup aplikasi itu, kemudian cuba lagi.':['The microphone is being used by another app. Close that app, then try again.', '麦克风正被其他应用使用。请关闭该应用后重试。', 'மைக்ரோஃபோனை வேறொரு செயலி பயன்படுத்துகிறது. அதை மூடிவிட்டு மீண்டும் முயலவும்.', 'الميكروفون مستخدم في تطبيق آخر. أغلق ذلك التطبيق ثم حاول مجدداً.'],
+'Mikrofon aktif.':['Microphone on.', '麦克风已启用。', 'மைக்ரோஃபோன் செயலில் உள்ளது.', 'الميكروفون يعمل.'],
+'Mikrofon telefon dipilih.':['Phone microphone selected.', '已选择手机麦克风。', 'தொலைபேசியின் மைக்ரோஃபோன் தேர்ந்தெடுக்கப்பட்டது.', 'تم اختيار ميكروفون الهاتف.'],
+'Mikrofon luar sedang digunakan: {n}.':['An external microphone is in use: {n}.', '正在使用外接麦克风：{n}。', 'வெளிப்புற மைக்ரோஃபோன் பயன்பாட்டில் உள்ளது: {n}.', 'يُستخدم ميكروفون خارجي: {n}.'],
+'Mikrofon tidak menghantar bunyi.':['The microphone is not sending any sound.', '麦克风没有传来声音。', 'மைக்ரோஃபோனிலிருந்து ஒலி வரவில்லை.', 'الميكروفون لا يرسل أي صوت.'],
 'Tempat ini agak gelap. Tambah cahaya supaya badan dapat dikesan.':['It is rather dark here. Add some light so you can be detected.','这里比较暗，请增加光线以便识别。','இங்கே சற்று இருட்டாக உள்ளது. உடலைக் கண்டறிய வெளிச்சத்தை அதிகரிக்கவும்.','المكان مظلم قليلًا. أضف إضاءة ليتم التعرّف عليك.'],
 'Duduk':['Sitting','坐','அமர்வு','الجلوس'],
 'Mula':['Start','开始','தொடங்கு','ابدأ'],
