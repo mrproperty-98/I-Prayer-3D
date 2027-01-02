@@ -1,10 +1,11 @@
 // Kira Rakaat: muat dan jalankan model posisi badan (MoveNet Lightning, Google, Apache 2.0) dengan TensorFlow.js. Semuanya dari folder projek ini.
 // Dimuat hanya apabila kamera dipilih, sekali sahaja, dan disimpan dalam cache telefon.
-const P = 'pustaka/tfjs/', A = 'aset/rakaat/', SIMPAN = 'iprayer3d-rakaat-1', N = 192;
+const P = 'pustaka/tfjs/', A = 'aset/rakaat/', SIMPAN = 'iprayer3d-rakaat-2', N = 192;
 const skrip = u => new Promise((y, n) => { if (document.querySelector(`script[data-tf="${u}"]`)) return y(); const s = document.createElement('script'); s.src = u; s.dataset.tf = u; s.onload = y; s.onerror = () => { s.remove(); n(new Error('pustaka AI tidak dimuat')); }; document.head.append(s); });
 
 // fail besar: dari cache jika ada, dengan kemajuan muat turun
 export async function ambil(u, maju = () => {}) {
+  for (const k of await globalThis.caches?.keys().catch(() => []) || []) if (k.startsWith('iprayer3d-rakaat-') && k !== SIMPAN) caches.delete(k); // model versi lama
   const c = await globalThis.caches?.open(SIMPAN).catch(() => null), ada = await c?.match(u); if (ada) { maju(1); return ada.arrayBuffer(); }
   const r = await fetch(u); if (!r.ok) throw new Error(`${u}: ${r.status}`); const jumlah = +r.headers.get('content-length') || 0, b = r.body.getReader(), K = []; let n = 0;
   for (;;) { const { done, value } = await b.read(); if (done) break; K.push(value); n += value.length; maju(jumlah ? Math.min(.99, n / jumlah) : .5); }

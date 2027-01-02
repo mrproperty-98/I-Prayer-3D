@@ -36,20 +36,22 @@ export class TertibGerak {
 // Allahu Akbar disebut 5 hingga 6 kali serakaat, jadi ia TIDAK pernah dikira sebagai rakaat. Penanda rakaat ialah Sami'Allahu liman hamidah atau
 // Rabbana lakal hamd (sekali sahaja serakaat). Takbir selepasnya: 1 sujud, 2 duduk, 3 sujud kedua, 4 bangun.
 const JEDA = { takbir: 1100, samia: 6000, rabbana: 6000, salam: 900 }; // ucapan sama yang lebih rapat daripada ini ialah gema atau bacaan berganda
+const SAMAR = .6;
 export class TertibSuara {
   constructor() { this.semula(); this.akhir = {}; }
-  semula(n = -1) { this.takbir = n; this.sejak = 0; this.iktidal = 0; this.y = []; } // takbir: -1 = belum iktidal
+  semula(n = -1) { this.takbir = n; this.sejak = 0; this.iktidal = 0; this.samar = false; this.y = []; } // takbir: -1 = belum iktidal. samar: iktidal yang didengar kurang jelas
   get yakin() { return this.y.length ? this.y.reduce((a, b) => a + b, 0) / this.y.length * Math.min(1, .5 + this.takbir / 8) : 0; }
   get fasa() { return this.takbir < 0 ? F.qiam : this.takbir >= 4 ? F.selesai : F.iktidal + this.takbir; }
   // Keluaran: 'selesai' | 'lewat' (rakaat lepas baru disahkan oleh iktidal seterusnya) | 'salam' | null
   terima(u, t, yakin = 1) {
     if (t - (this.akhir[u] ?? -1e9) < (JEDA[u] || 0)) return null; this.akhir[u] = t;
     if (u === 'samia' || u === 'rabbana') {
-      if (this.takbir === 0 && t - this.sejak < 20000) { this.y.push(yakin); this.iktidal = Math.max(this.iktidal, yakin); return null; } // Rabbana selepas Sami'Allah: iktidal yang sama
+      if (this.takbir === 0 && t - this.sejak < 20000) { this.y.push(yakin); this.iktidal = Math.max(this.iktidal, yakin); if (yakin >= SAMAR) this.samar = false; return null; } // Rabbana selepas Sami'Allah: iktidal yang sama
       if (this.takbir > 0 && this.takbir < 4 && t - this.sejak < 12000) return null; // mustahil dua iktidal serapat ini
       // dua iktidal berturut-turut bermakna satu rakaat sudah berlalu. Bukti minimum: dua takbir di antaranya, atau satu takbir dengan kedua-dua iktidal sangat jelas
-      const jelas = yakin >= .88 && this.iktidal >= .88 && t - this.sejak > 25000, lewat = this.takbir >= (jelas ? 1 : 2) && this.takbir < 4; if (this.takbir >= 0 && this.takbir < 4 && !lewat) this.ragu = true;
-      const y = Math.max(this.yakin, lewat && jelas ? .6 : 0); this.semula(0); this.sejak = t; this.iktidal = yakin; this.y = [yakin]; if (lewat) this.yakinAkhir = y; return lewat ? 'lewat' : null;
+      // Iktidal samar mungkin salah dengar semasa qiam, jadi ia digantikan, bukan dikira
+      const jelas = yakin >= .88 && this.iktidal >= .88 && t - this.sejak > 25000, lewat = !this.samar && yakin >= SAMAR && this.takbir >= (jelas ? 1 : 2) && this.takbir < 4; if (this.takbir >= 0 && this.takbir < 4 && !lewat && !this.samar) this.ragu = true;
+      const y = Math.max(this.yakin, lewat && jelas ? .6 : 0); this.semula(0); this.sejak = t; this.iktidal = yakin; this.samar = yakin < SAMAR; this.y = [yakin]; if (lewat) this.yakinAkhir = y; return lewat ? 'lewat' : null;
     }
     if (u === 'takbir') { if (this.takbir < 0) return null; if (this.takbir < 4) { this.takbir++; this.y.push(yakin); if (this.takbir === 4) { this.yakinAkhir = this.yakin; return 'selesai'; } } else this.takbir++; return null; }
     return u === 'salam' ? 'salam' : null;

@@ -1,7 +1,7 @@
 // Ujian logik Kira Rakaat, tanpa kamera dan mikrofon. Guna: node ujian/uji_rakaat.mjs
 // Bahagian A-C guna titik badan tiruan dan peristiwa tiruan; bahagian D guna titik badan yang dibaca AI daripada avatar 3D (ujian/rakaat-titik.json).
 import fs from 'node:fs';
-import { Kalibrasi, PengesanPosisi, kelas } from '../src/rakaat/posisi.js';
+import { Kalibrasi, PengesanPosisi, kelas, sudutLutut, toleh } from '../src/rakaat/posisi.js';
 import { Penyelaras } from '../src/rakaat/penyelarasan.js';
 import { SOLAT, F } from '../src/rakaat/akal.js';
 
@@ -46,6 +46,17 @@ for (const dt of [250, 400, 550]) { const { S } = kamera('subuh', penuh(2, { d: 
 { const { S } = kamera('zuhur', penuh(4)); const a = []; S.betul(-1); a.push(S.rakaat); S.betul(-1); a.push(S.rakaat); S.betul(1); a.push(S.rakaat); S.betul(9); a.push(S.rakaat); S.betul(-9); a.push(S.rakaat); semak('Butang + dan − : kekal antara 1 dan jumlah rakaat', a.join() === '3,2,3,4,1', a); }
 { const L = penuh(4); L[3] = ['rukuk', 3, { semak: S => S.betul(1) }]; const { S } = kamera('zuhur', L); semak('Kiraan bersambung dengan betul selepas pembetulan', S.nombor.slice(0, 3).join() === '1,2,3', S.nombor); }
 
+console.log('\nA2. Posisi penuh');
+{ // salam: pusingan kepala. x = anjakan hidung, dibahagi lebar bahu
+  const pusing = (P, x) => { const k = titik(P, { bising: .002 }), w = Math.abs(k[16] - k[19]); k[1] += x * w; return k; }, lihat = L => { const S = new Penyelaras({ jenis: 'subuh', mod: 'kamera' }), D = new PengesanPosisi({ atas: .17, kaki: .85, bahu: .16, x: .5, pinggang: .53 }), E = []; let t = 0; S.mulakan('ujian', 0); S.selesai = 2; for (const [q, s, x = 0] of L) for (let i = 0; i < s * 7; i++, t += 143) for (const e of D.proses(pusing(P[q], x), t)) { S.gerakan(e); if (e.p === 'salam') E.push(e.sisi); } return { S, E }; };
+  let r = lihat([['duduk', 6], ['duduk', 2, -.4], ['duduk', 1], ['duduk', 2, .4]]); semak('Salam: kanan kemudian kiri dikenali sekali setiap satu', r.E.join() === 'kanan,kiri' && r.S.posisiPenuh === 'salam' && r.S.label === 'Salam', `${r.E} ${r.S.posisiPenuh}`);
+  r = lihat([['duduk', 6], ['duduk', .3, -.4], ['duduk', 3]]); semak('Menoleh sekelip mata bukan salam', !r.E.length && r.S.posisiPenuh === 'akhir', r.E); r = lihat([['duduk', 6, .12], ['duduk', 3, .17]]); semak('Telefon agak ke tepi: bukan salam', !r.E.length, r.E);
+  r = lihat([['duduk', 6], ['duduk', 2, -.4]]); r.S.selesai = 0; r.S.salam = false; r.S.gerakan({ p: 'salam', sisi: 'kanan', t: 9e3 }); semak('Menoleh bukan pada tahiyat akhir diabaikan', !r.S.salam);
+  const q = titik(P.duduk, { bising: 0 }); semak('Sudut lutut: berdiri lurus, duduk terlipat', sudutLutut(titik(P.berdiri, { bising: 0 })) > 170 && toleh(q) !== null && sudutLutut(titik(P.berdiri, { tiada: [13, 14] })) === null);
+  const ref = { atas: .17, kaki: .85 }, lurus = titik([.55, .5, .36, .2, 0, .3], { bising: 0 }); semak('Kaki lurus tidak dibaca sebagai duduk', kelas(lurus, ref).p !== 'duduk', kelas(lurus, ref).p); }
+{ const { S } = kamera('subuh', [['berdiri', 3], ['takbir', .7], ['berdiri', 5], ['rukuk', 3], ['berdiri', 2]]); semak('Berdiri selepas rukuk ialah Iktidal, bukan Qiam', S.label === 'Iktidal', S.label); }
+{ const { S } = kamera('subuh', [['berdiri', 3], ['takbir', .7], ['berdiri', 5], ['duduk', 6]]); semak('Duduk di luar tertib dinamakan Duduk sahaja, bukan tahiyat atau duduk antara dua sujud', S.label === 'Duduk' && S.selesai === 0, S.label); }
+
 console.log('\nB. Logik suara');
 // skrip ucapan: q = qiam. Satu rakaat: takbir (rukuk), samia, rabbana, takbir ×4
 function ucapan(n, { buang = () => false, tambah = [], lama = 1 } = {}) { const U = []; let t = 5; const u = (x, s) => { U.push({ u: x, t: t * 1000, yakin: .85 }); t += s * lama; }; u('takbir', 20); for (let r = 1; r <= n; r++) { u('takbir', 5); u('samia', 2.5); u('rabbana', 3); u('takbir', 5); u('takbir', 4); u('takbir', 5); u('takbir', r === 2 && n > 2 ? 20 : 15); if (r === 2 && n > 2) u('takbir', 12); } t += 15; u('salam', 3); u('salam', 3); return [...U.filter((x, i) => !buang(x, i)), ...tambah].sort((a, b) => a.t - b.t); }
@@ -75,8 +86,10 @@ if (fs.existsSync(new URL('rakaat-titik.json', import.meta.url))) {
   console.log('\nD. Titik badan sebenar daripada AI (avatar 3D, kamera telefon tiruan)'); const D = JSON.parse(fs.readFileSync(new URL('rakaat-titik.json', import.meta.url)));
   for (const { nama, jenis, p, b, n } of D.siri) {
     const q = Buffer.from(b, 'base64'), K = new Kalibrasi(), S = new Penyelaras({ jenis, mod: 'kamera' }); let G = null, silap = 0, t = 0; S.nombor = [];
-    const baca = i => { const k = new Float32Array(51); for (let j = 0; j < 51; j++) k[j] = q.readInt16LE((i * 51 + j) * 2) / 16000; return k; };
-    for (let i = 0; i < n + 8; i++, t += D.dt) { const f = Math.max(0, i - 8), k = baca(i < 8 ? i % 3 : f); if (!G) { const r = K.proses(k, t); if (r) G = new PengesanPosisi(r); continue; } for (const e of G.proses(k, t)) { S.gerakan(e); if (e.p === 'sujud' && p[f] === 'r') silap++; } S.detik(t); if (S.mula && S.nombor.at(-1) !== S.rakaat) S.nombor.push(S.rakaat); }
+    const SAH = []; let lihat = null; const baca = i => { const k = new Float32Array(51); for (let j = 0; j < 51; j++) k[j] = q.readInt16LE((i * 51 + j) * 2) / 16000; return k; };
+    for (let i = 0; i < n + 8; i++, t += D.dt) { const f = Math.max(0, i - 8), k = baca(i < 8 ? i % 3 : f); if (!G) { const r = K.proses(k, t); if (r) G = new PengesanPosisi(r); continue; } for (const e of G.proses(k, t)) { S.gerakan(e); if (e.p === 'sujud' && p[f] === 'r') silap++; } S.detik(t); if (S.mula && S.posisiPenuh !== lihat) SAH.push(lihat = S.posisiPenuh); if (S.mula && S.nombor.at(-1) !== S.rakaat) S.nombor.push(S.rakaat); }
+    const jangka = []; for (let r = 1; r <= S.jumlah; r++) jangka.push('qiam', 'rukuk', 'iktidal', 'sujud1', 'duduk', 'sujud2', ...(r === S.jumlah ? ['akhir', 'salam'] : r === 2 ? ['awal'] : []));
+    semak(`${nama}: kelapan-lapan posisi dalam tertib yang betul`, SAH.join() === jangka.join(), SAH.join(' '));
     semak(`${nama}: rakaat betul, rukuk tidak dibaca sujud`, S.selesai === S.jumlah && !silap && S.nombor.length === S.jumlah, `selesai ${S.selesai}/${S.jumlah}, silap ${silap}, ${S.nombor}`);
   }
 }

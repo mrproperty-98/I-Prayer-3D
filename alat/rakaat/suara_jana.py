@@ -1,5 +1,10 @@
-# Jana sebutan latihan dengan suara Piper (sumber terbuka). python3 suara_jana.py <bahagian>
+# Jana sebutan latihan dengan suara Piper (sumber terbuka). python3 suara_jana.py <bahagian> <jumlah bahagian> serentak, kemudian python3 suara_jana.py gabung <jumlah bahagian>
 import json,glob,random,sys,os,numpy as np,onnxruntime as ort,soundfile as sf
+jm=int(sys.argv[2])
+if sys.argv[1]=='gabung':
+    A=[np.load(f'jana/b{i}.npy') for i in range(jm)];M=[];m=0
+    for i in range(jm):M+=[(*x[:4],x[4]+m,x[5]) for x in json.load(open(f'jana/b{i}.json'))];m+=len(A[i])
+    np.save('jana/0.npy',np.concatenate(A));json.dump(M,open('jana/0.json','w'));print(len(M),m/960000,'minit');sys.exit()
 bh=int(sys.argv[1]);random.seed(100+bh);np.random.seed(bh)
 # I: penutur Inggeris (LibriTTS, 904 orang); U: suara yang ada vokal tulen dan r getar
 P={'takbir':{'I':['ɑːlˈɑːhuː ˈækbɑːɹ','ʌlˈɑːhu ˈʌkbʌɹ','ɐlˈɔːhuː ˈɑːkbɔːɹ','ɑːlˈɑːːːhuː ˈɑːkbɑːɹ','ʌlˈɔːːhu ˈækbɑːːɹ','ɑːlˈɑːhʊ ˈɑːkbəɹ','ʌlˈɔːhʊ wˈækbɑːɹ'],
@@ -32,10 +37,10 @@ lain=[n for n in S if n!='libri']
 for c in P:
     kerja+=[('libri',c,'I')]*420+[(n,c,'U') for n in lain for _ in range(16)]
 kerja+=[('libri','lain','I')]*900+[(n,'lain','U') for n in lain for _ in range(45)]
-kerja.sort(key=lambda k:k[0]);A=[];M=[];m=0
+kerja=sorted(kerja[bh::jm],key=lambda k:k[0]);A=[];M=[];m=0
 for j,(n,c,t) in enumerate(kerja):
     fon=random.choice((N if c=='lain' else P[c])[t]);sid=random.randrange(S[n][1]['num_speakers']) if S[n][1]['num_speakers']>1 else 0
     y,sr=sebut(n,fon,sid,random.choice([.75,.9,1,1.15,1.3,1.6,2]),random.uniform(.4,.9),random.uniform(.5,1));y=librosa.resample(y,orig_sr=sr,target_sr=16000,res_type='soxr_lq');y=y/(abs(y).max()+1e-6)*.8
     A.append((y*32767).astype('int16'));M.append((n,c,sid,fon,m,len(y)));m+=len(y)
-    if j%500==0:print(j,len(kerja),flush=True)
-np.save(f'jana/{bh}.npy',np.concatenate(A));json.dump(M,open(f'jana/{bh}.json','w'));print('siap',m/16000/60,'minit')
+    if j%100==0:print(j,len(kerja),flush=True)
+np.save(f'jana/b{bh}.npy',np.concatenate(A));json.dump(M,open(f'jana/b{bh}.json','w'));print('siap',m/16000/60,'minit')

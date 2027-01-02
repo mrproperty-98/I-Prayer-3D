@@ -9,6 +9,8 @@ export const AMBANG = {
   berdiri: { kepala: [.78, .87], bahu: [.68, .77] },
   rukuk: { bahu: [.38, .46, .78, .86], pinggang: [.31, .39], kepalaMin: [.16, .30] },
   duduk: { bahu: [.24, .34, .66, .74], pinggang: [.33, .41], kepala: [.36, .44] },
+  lutut: [148, 168], // darjah. Diukur: berdiri dan rukuk 172 ke atas, duduk 147 ke bawah
+  toleh: { mula: .15, tamat: .07, lama: 550 }, // pusingan kepala semasa salam, dibahagi lebar bahu. Diukur: memandang depan 0 ± .04, salam .2 hingga .4
   yakin: .5, // di bawah ini posisi dianggap tidak pasti
 };
 const naik = (x, [a, b]) => Math.min(1, Math.max(0, (x - a) / (b - a))), turun = (x, j) => 1 - naik(x, j), antara = (x, [a, b, c, d]) => Math.min(naik(x, [a, b]), turun(x, [c, d]));
@@ -17,6 +19,19 @@ const tengah = a => { const s = [...a].sort((x, y) => x - y); return s[s.length 
 // purata berpemberat beberapa titik; null jika semuanya kurang jelas
 export function purata(k, titik, had = AMBANG.skor) { let y = 0, x = 0, s = 0, n = 0; for (const i of titik) { const w = k[i * 3 + 2]; if (w > had) { y += k[i * 3] * w; x += k[i * 3 + 1] * w; s += w; n++; } } return n ? { y: y / s, x: x / s, s: s / n } : null; }
 export const bahagian = k => ({ kepala: purata(k, [0, 1, 2, 3, 4]), bahu: purata(k, [5, 6]), pinggang: purata(k, [11, 12]), lutut: purata(k, [13, 14]), kaki: purata(k, [15, 16]), tangan: purata(k, [9, 10], .22) });
+
+// sudut lutut purata (darjah) jika pinggang, lutut dan kaki cukup jelas; null jika terlindung, contohnya oleh kain atau telekung
+export function sudutLutut(k) {
+  const L = []; for (const [a, b, c] of [[11, 13, 15], [12, 14, 16]]) {
+    if (Math.min(k[a * 3 + 2], k[b * 3 + 2], k[c * 3 + 2]) < .3) continue; const uy = k[a * 3] - k[b * 3], ux = k[a * 3 + 1] - k[b * 3 + 1], vy = k[c * 3] - k[b * 3], vx = k[c * 3 + 1] - k[b * 3 + 1], n = Math.hypot(ux, uy) * Math.hypot(vx, vy);
+    if (n > 1e-7) L.push(Math.acos(Math.max(-1, Math.min(1, (ux * vx + uy * vy) / n))) * 180 / Math.PI);
+  } return L.length ? L.reduce((a, b) => a + b) / L.length : null;
+}
+// pusingan kepala: hidung berbanding telinga dan bahu. Negatif = kanan pengguna (kamera hadapan tanpa cermin), 0 = depan, null = tidak jelas
+export function toleh(k) {
+  const s = i => k[i * 3 + 2], x = i => k[i * 3 + 1]; if (s(0) < .25 || Math.min(s(5), s(6)) < .22) return null; const w = Math.abs(x(5) - x(6)); if (w < .02) return null;
+  const z = (x(0) - (x(5) + x(6)) / 2) / w; return Math.min(s(3), s(4)) > .15 ? (z + (x(0) - (x(3) + x(4)) / 2) / w) / 2 : z * .8;
+}
 
 // Kawasan gambar yang dibaca AI selepas kalibrasi: petak di sekeliling sejadah, bukan seluruh bingkai. Pada 3 m badan hanya satu pertiga gambar,
 // dan tanpa pemotongan ini AI kerap tersilap. Ruang lebih di bawah kerana kepala menghampiri telefon semasa sujud. Unit: pecahan petak gambar penuh
@@ -38,8 +53,9 @@ export function kelas(k, ref) {
     s.rukuk = Math.min(antara(a.bahu, M.rukuk.bahu), naik(a.pinggang, M.rukuk.pinggang), n(a.kepala) ? Math.min(naik(a.kepala, M.rukuk.kepalaMin), turun(a.kepala, [.84, .92])) : .75);
     s.duduk = Math.min(antara(a.bahu, M.duduk.bahu), turun(a.pinggang, M.duduk.pinggang), n(a.kepala) ? naik(a.kepala, M.duduk.kepala) : .75);
   }
+  const lutut = sudutLutut(k); if (lutut !== null) { const lurus = naik(lutut, M.lutut); s.rukuk *= lurus; s.duduk *= 1 - lurus * .6; } // kaki lurus: bukan duduk. Lutut terlipat: bukan rukuk
   const [[p, t], [, kedua]] = Object.entries(s).sort((x, y) => y[1] - x[1]), jelas = Math.min(1, ((B.kepala?.s ?? .2) + (B.bahu?.s ?? .2)) / .5), yakin = Math.max(0, t - kedua * .5) * jelas;
-  return { p: yakin >= M.yakin ? p : '', yakin, skor: s, aras: a, B };
+  return { p: yakin >= M.yakin ? p : '', yakin, skor: s, aras: a, B, lutut };
 }
 
 // Kalibrasi: seluruh badan kelihatan dan pegun dalam posisi berdiri, kemudian ambil ukuran badan pengguna
@@ -63,8 +79,9 @@ export class Kalibrasi {
 
 // Kestabilan masa: posisi hanya berubah selepas beberapa bacaan yang sepakat dan yakin
 const LAMA = { berdiri: 350, rukuk: 350, duduk: 220, sujud: 380 }; // duduk antara dua sujud boleh sangat singkat
+const JARANG = { berdiri: 'duduk', rukuk: 'duduk', duduk: 'rukuk', sujud: 'rukuk' }; // peralihan yang tidak berlaku dalam tertib solat, atau hanya sekelip mata semasa bangun: perlu bukti lebih lama
 export class PengesanPosisi {
-  constructor(ref) { this.ref = { ...ref }; this.kini = 'berdiri'; this.calon = null; this.akhir = null; this.jejak = []; this.hilangSejak = 0; this.raguSejak = 0; this.duga = null; this.status = 'jelas'; this.tangan = 0; this.takbir = false; }
+  constructor(ref) { this.ref = { ...ref }; this.kini = 'berdiri'; this.calon = null; this.akhir = null; this.jejak = []; this.hilangSejak = 0; this.raguSejak = 0; this.duga = null; this.status = 'jelas'; this.tangan = 0; this.takbir = false; this.muka = []; this.pusing = null; }
 
   // pulangkan senarai peristiwa { p, t, yakin } untuk bingkai ini (biasanya kosong)
   proses(k, t) {
@@ -76,10 +93,11 @@ export class PengesanPosisi {
     }
     if (!r.p) { this.raguSejak ||= t; if (t - this.raguSejak > 2200) this.status = 'ragu'; if (this.calon && t - this.calon.akhir > 260) this.calon = null; } else {
       this.raguSejak = 0; if (this.kini === r.p) { this.status = 'jelas'; this.calon = null; this.yakin = r.yakin; } else {
-        const c = this.calon; if (!c || c.p !== r.p) this.calon = { p: r.p, t, akhir: t, n: 1, y: r.yakin }; else { c.n++; c.y += r.yakin; c.akhir = t; if (c.n >= 2 && t - c.t >= LAMA[c.p]) { this.status = 'jelas'; this.tukar(c.p, c.t, c.y / c.n, E); this.calon = null; } }
+        const c = this.calon; if (!c || c.p !== r.p) this.calon = { p: r.p, t, akhir: t, n: 1, y: r.yakin }; else { c.n++; c.y += r.yakin; c.akhir = t; if (c.n >= 2 && t - c.t >= LAMA[c.p] * (JARANG[this.kini] === c.p ? 1.6 : 1)) { this.status = 'jelas'; this.tukar(c.p, c.t, c.y / c.n, E); this.calon = null; } }
       }
     }
     if (this.kini === 'berdiri') this.berdiri(k, r, t, E); else this.tangan = 0;
+    if (this.kini === 'duduk' && r.p === 'duduk') this.salam(k, t, E); else if (this.kini !== 'duduk') { this.pusing = null; this.muka = []; }
     return E;
   }
   tukar(p, t, yakin, E) { this.kini = p; this.yakin = yakin; E.push({ p, t, yakin }); }
@@ -90,6 +108,13 @@ export class PengesanPosisi {
     this.hilangSejak ||= t; const lama = t - this.hilangSejak; if (this.kini === 'sujud' || this.duga) return; if (lama > 1500) this.status = 'hilang';
     const a = this.jejak.filter(x => x.p !== 'hilang' && x.t > this.hilangSejak - 1600 && x.bahu !== null); if (a.length < 2) return;
     const akhir = a.at(-1).bahu, puncak = Math.max(...a.map(x => x.bahu)); if (lama > 450 && akhir < .52 && puncak - akhir > .08 || lama > 900 && akhir < .58 && this.kini === 'duduk') this.duga = { t: this.hilangSejak };
+  }
+
+  // kepala menoleh semasa duduk. Peristiwa { p: 'salam', sisi } sekali bagi setiap pusingan; Penyelaras yang menentukan sama ada ia memang salam
+  salam(k, t, E) {
+    const v = toleh(k), M = AMBANG.toleh; if (v === null) return; const A = this.muka; A.push({ t, v }); while (t - A[0].t > 12000) A.shift(); if (t - A[0].t < 1500) return;
+    const d = v - tengah(A.map(x => x.v)), sisi = d < 0 ? 'kanan' : 'kiri'; if (Math.abs(d) < M.tamat) { this.pusing = null; return; } // arah "depan" ialah tengah bacaan sejak duduk, jadi telefon boleh senget sedikit
+    const q = this.pusing; if (q && q.sisi !== sisi) this.pusing = null; if (Math.abs(d) < M.mula) return; const c = this.pusing ||= { sisi, t, n: 0 }; c.n++; if (!c.siap && c.n >= 2 && t - c.t >= M.lama) { c.siap = true; E.push({ p: 'salam', sisi, t: c.t, yakin: Math.min(1, Math.abs(d) / .3) }); }
   }
 
   berdiri(k, r, t, E) { // kemas kini ukuran perlahan-lahan, dan kesan tangan diangkat untuk takbiratul ihram

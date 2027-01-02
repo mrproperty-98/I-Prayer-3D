@@ -1,4 +1,4 @@
-# Kira Rakaat (versi 1)
+# Kira Rakaat (versi 2)
 
 Alat bantu mengira rakaat semasa pengguna solat sendiri. Dua pengesan bebas, kamera dan suara, boleh dipakai berasingan atau bersama. Ia ciri berasingan: enjin animasi solat 3D (`src/teras/`, `src/solat/`), model avatar, bacaan, `data/posisi.json` dan kompas tidak disentuh.
 
@@ -12,10 +12,11 @@ Dibuka dari **menu avatar di lobi**, pilihan keempat.
 |---|---|
 | Logik, antara muka, privasi | Lulus ujian automatik |
 | Kamera pada avatar 3D, 1.7 hingga 3.0 m | Lulus, lihat jadual di bawah |
-| Suara pada rakaman solat orang sebenar | Diuji pada 11 rakaman, lihat jadual di bawah |
+| Lapan posisi penuh pada avatar | 12 daripada 12, mengikut urutan |
+| Suara pada rakaman solat orang sebenar, dengan kipas dan perbualan dicampur | Lihat jadual di bawah |
 | **Telefon sebenar (Infinix Note 60 Pro), orang sebenar di depan kamera** | **Belum diuji** |
 | **Baju Melayu, telekung, cahaya siang dan malam** | **Belum diuji** |
-| **Suara wanita sebenar** | **Belum diuji** (hanya suara sintetik) |
+| **Suara wanita sebenar** | **Belum diuji** (hanya rakaman dalam aplikasi) |
 
 Jangan umumkan ciri ini kepada umum sebelum baris "belum diuji" selesai.
 
@@ -28,7 +29,9 @@ Jangan umumkan ciri ini kepada umum sebelum baris "belum diuji" selesai.
 | `src/rakaat/penyelarasan.js` | Gabungan kedua-duanya, satu kiraan |
 | `src/rakaat/kamera.js` | Kebenaran, kamera depan, tutup kamera |
 | `src/rakaat/model.js` | Muat MoveNet, cache, pilih enjin yang lebih laju (WASM atau WebGL) |
-| `src/rakaat/suara.js`, `tangkap.js`, `pekerja-suara.js` | Mikrofon, AudioWorklet, pengesan ucapan dalam pekerja |
+| `src/rakaat/mikrofon.js` | Pilih, buka dan tutup mikrofon; terputus dan disenyapkan |
+| `src/rakaat/suara.js`, `tangkap.js`, `pekerja-suara.js` | AudioWorklet dan skor ucapan dalam pekerja |
+| `src/rakaat/putusan.js` | Skor → ucapan, jenis bacaan dan status |
 | `src/antara_muka/rakaat.js`, `gaya/rakaat.css` | Skrin |
 | `aset/rakaat/`, `pustaka/tfjs/` | Model dan TensorFlow.js 4.22.0, semuanya dalam repo |
 | `alat/rakaat/` | Skrip latihan dan data ujian |
@@ -62,38 +65,89 @@ Dalam gelap, dua daripada empat yang gagal tidak melepasi kalibrasi dan dua lagi
 
 Ini avatar, bukan orang. Kain yang longgar, telekung sebenar dan lensa telefon sebenar boleh memberi keputusan berbeza.
 
+### Lapan posisi penuh
+
+Kamera membezakan empat bentuk badan: berdiri, rukuk, duduk, sujud. Lapan posisi dinamakan daripada bentuk **dan** tertib (`posisiPenuh` dalam `penyelarasan.js`):
+
+| Posisi | Bagaimana dikenali |
+|---|---|
+| Qiam | berdiri, sebelum rukuk |
+| Rukuk | kepala dan bahu turun separuh, lutut lurus |
+| Iktidal | berdiri selepas rukuk |
+| Sujud pertama, sujud kedua | kepala dan bahu kedua-duanya rendah; kedudukan dalam tertib |
+| Duduk antara dua sujud | duduk selepas sujud pertama |
+| Tahiyat awal, tahiyat akhir | duduk selepas sujud kedua, pada rakaat kedua atau terakhir |
+| Salam | kepala menoleh ke sisi semasa tahiyat akhir |
+
+Peralihan yang jarang berlaku perlu lebih banyak bacaan yang sepakat sebelum diterima. Jika tidak pasti, posisi terakhir yang pasti dikekalkan. Kesemua lapan posisi dinamakan dalam urutan yang betul pada 12 daripada 12 rakaman avatar. Menoleh dikenali daripada hidung dan telinga, jadi telekung mungkin menjejaskannya; **belum diuji pada orang**.
+
+## Mikrofon
+
+`src/rakaat/mikrofon.js` meminta mono dengan penapis gema, hingar dan aras automatik. Selepas kebenaran diberi, peranti disenaraikan dan mikrofon terbina dalam dipilih **jika pelayar membenarkannya**. Chrome Android selalunya hanya memberi satu laluan "default" atau menukar sendiri antara mikrofon, jadi aplikasi menerima mikrofon itu dan tidak mendakwa telah memilihnya. Jika mikrofon terputus, kiraan kekal dan aplikasi cuba menyambung semula.
+
+`?penapis=0` mematikan penapis pelayar, untuk perbandingan pada telefon sahaja.
+
 ## Suara
 
-Teknologi: pengesan kata kunci kecil dalam telefon, bukan pengecaman pertuturan penuh. Bunyi 16 kHz → spektrum mel → model benam Google *speech_embedding* → pengelas kecil projek ini (lima kelas: takbir, sami'allah, rabbana, salam, lain). 1.6 MB.
+Teknologi: pengesan kata kunci kecil dalam telefon, bukan pengecaman pertuturan penuh. Bunyi 16 kHz → spektrum mel → model benam Google *speech_embedding* → dua pengelas kecil projek ini. 1.8 MB.
+
+- **Ucapan**: takbir, sami'allah, rabbana, salam, atau lain.
+- **Jenis bacaan**: hingar, perbualan, qiam, zikir, tahiyat.
+
+Pekerja hanya memberi skor setiap 160 ms. `putusan.js` membuat keputusan, jadi ia boleh diuji tanpa mikrofon.
 
 Pilihan yang ditolak: **Web Speech API** (Chrome menghantar audio ke pelayan), **Vosk Arab** (melebihi 150 MB) dan **Whisper** (berat untuk dijalankan berterusan semasa solat).
 
-**Takbir tidak pernah dikira sebagai rakaat.** Penanda rakaat ialah Sami'Allahu liman hamidah atau Rabbana lakal hamd, yang disebut sekali serakaat. Selepasnya: takbir 1 sujud, 2 duduk, 3 sujud kedua, 4 bangun → rakaat selesai. Jika ada takbir yang terlepas, rakaat itu disahkan oleh iktidal seterusnya, atau oleh salam pada rakaat akhir.
+**Takbir tidak pernah dikira sebagai rakaat.** Penanda rakaat ialah Sami'Allahu liman hamidah atau Rabbana lakal hamd, yang disebut sekali serakaat. Selepasnya: takbir 1 sujud, 2 duduk, 3 sujud kedua, 4 bangun → rakaat selesai. Jika ada takbir yang terlepas, rakaat itu disahkan oleh bacaan berterusan (qiam atau tahiyat), iktidal seterusnya, atau salam pada rakaat akhir.
 
-Latihan guna lebih 900 suara sintetik (Piper), dengan gema, hingar, kelantangan dan bacaan panjang yang berbeza, serta bacaan al-Quran dan perbualan Melayu dan Arab sebagai contoh bukan penanda.
+**Konteks.** Ambang setiap ucapan mengikut tempatnya dalam solat: yang dijangka lebih mudah diterima, yang mustahil perlu sangat jelas. Sami'Allah yang samar (35% hingga 60%) hanya diterima jika takbir yang jelas menyusul dalam 2 hingga 12 saat, dan ia tidak boleh mengesahkan rakaat sebelumnya. Dua tuntutan suara dalam 12 saat ialah rakaat yang sama. Salam kepada Nabi dalam tahiyat awal tidak menamatkan solat.
 
-### Keputusan pada rakaman solat orang sebenar (tidak dipakai semasa latihan)
+**Suara sahaja** memaparkan nama bacaan yang didengar, bukan posisi badan.
 
-| Rakaman | Sebenar | Dikira |
+### Penunjuk
+
+Tiang di tepi skrin hanya muncul jika suara dihidupkan. Isiannya ialah **keyakinan pengesanan**, bukan kelantangan: Mendengar, Dikesan, Kurang jelas, Terlalu bising, Tiada bunyi.
+
+### Latihan
+
+Suara sintetik (Piper) dengan gema, kelantangan dan panjang bacaan yang berbeza; kipas dan penghawa dingin yang dijana, dan bunyi ESC-10, sehingga hingar 5 dB **lebih kuat** daripada suara; serta al-Quran dan perbualan Melayu dan Arab sebagai contoh bukan penanda.
+
+### Keputusan: solat sendiri, tiga rakaman orang sebenar
+
+Ini kegunaan yang disasarkan. Subuh, Maghrib dan empat rakaat oleh seorang lelaki. Gangguan dicampur secara digital, jadi ini **simulasi**. Aras ialah suara berbanding gangguan. Rakaman ini tidak dipakai untuk latihan, tetapi peraturan tertib ditala semasa melihatnya, jadi angka ini mungkin sedikit optimistik.
+
+| Keadaan | Model lama | Sekarang |
 |---|---|---|
-| Solat sendiri, suara dekat: Subuh, Maghrib, empat rakaat | 2, 3, 4 | 2, 3, 4 |
-| Imam, rakaman jelas: Subuh, Maghrib, empat rakaat | 2, 3, 4 | 2, 3, 4 |
-| Imam, pembesar suara masjid: Subuh | 2 | 2 |
-| Imam, pembesar suara masjid: Maghrib, Isyak, Zuhur, Isyak | 3, 4, 4, 4 | 1, 2, 1, 1 |
+| Bersih | 3/3 | **3/3** |
+| Suara 30 dB lebih perlahan | 3/3 | **3/3** |
+| Kipas sederhana (+15 dB) | 1/3 | **3/3** |
+| Kipas kuat (+8 dB) | 0/3 | **2/3**, kurang 1 |
+| Kipas sangat kuat (+3 dB) | 0/3 | **0/3** |
+| Orang berbual (+15 dB) | 1/3 | **3/3** |
+| Orang berbual kuat (+6 dB) | 0/3 | **1/3** |
 
-Tujuh daripada sebelas tepat. Semua silap ialah **kurang kira** dalam masjid bergema; tiada satu pun terlebih kira. Semua suara ialah lelaki.
+Tiada satu pun lebih kira, dan nombor tidak pernah mendahului rakaat sebenar.
 
-Dengan gangguan, pada tiga rakaman solat sendiri:
+**Aplikasi penuh melalui mikrofon tiruan Chrome, kipas +12 dB.** Penapis hingar Chrome (komputer) tidak membantu di sini:
 
-| Keadaan | Tepat |
-|---|---|
-| Suara 30 dB lebih perlahan | 3/3 |
-| Kipas, sederhana | 3/3 |
-| Kipas, kuat | 0/3, kurang 1 |
-| Orang lain berbual, perlahan | 1/3, kurang 1 hingga 2 |
-| Orang lain berbual, kuat | 0/3 |
+| Rakaman | Penapis hidup (tetapan asal) | Penapis mati (`?penapis=0`) |
+|---|---|---|
+| Subuh | 1/2 | 2/2 |
+| Maghrib | 3/3 | 3/3 |
 
-Positif palsu: 1 dalam 7 minit perbualan Melayu, 3 dalam 6.7 minit pertuturan Arab, 0 dalam 5 minit bacaan al-Quran. Tiada satu pun Sami'Allah palsu, jadi kiraan tidak terjejas.
+Dua rakaman tidak cukup untuk menukar tetapan asal, dan penapis telefon berbeza daripada komputer. Bandingkan pada telefon.
+
+Kos: kira-kira 13 ms kiraan setiap 160 ms pada komputer ujian. Belum diukur pada telefon.
+
+**Kipas sahaja**: 0 ucapan palsu dalam 6 minit, enam jenis kipas, untuk model lama dan baharu. Masalah kipas ialah ucapan yang **terlepas**, bukan ucapan palsu.
+
+Perbualan Melayu: 0 palsu dalam 5 minit. Al-Quran sebenar, 9 minit: satu Sami'Allah palsu.
+
+**Imam dalam masjid bergema** (5 rakaman Isyak): 0/5, kurang 1 hingga 4. Dalam tiga daripada 35 ujian gangguan, nombor bertukar sebelum masanya. Solat berjemaah tidak disasarkan; jangan guna suara sahaja di masjid.
+
+**Jenis bacaan** pada bacaan tahiyat orang sebenar: dinamakan "tahiyat" kira-kira satu pertiga masa, hampir tidak pernah dinamakan qiam atau zikir. Qiam dan zikir orang sebenar selalunya tidak dinamakan. Sebab itu ia hanya bukti tambahan dan tidak pernah mengira sendirian.
+
+Semua suara sebenar ialah lelaki. Suara wanita hanya diuji dengan rakaman dalam aplikasi.
 
 ## Gabungan
 
@@ -126,23 +180,18 @@ Hanya lima solat fardu, hanya selepas pengguna menekan pengesahan, hanya jika wa
 
 - MoveNet Lightning dan *speech_embedding*: Google, Apache 2.0. Berat *speech_embedding* diambil daripada penukaran ONNX oleh openWakeWord (kod Apache 2.0; model kata kunci openWakeWord sendiri **tidak** dipakai).
 - TensorFlow.js 4.22.0: Apache 2.0 (`pustaka/tfjs/LICENSE`).
-- Data latihan: suara Piper (lesen mengikut setiap suara), FLEURS (CC BY 4.0), EveryAyah. Tiada satu pun diedarkan dalam repo ini.
+- Data latihan: suara Piper (lesen mengikut setiap suara), FLEURS (CC BY 4.0), EveryAyah, ESC-10 (CC BY). Tiada satu pun diedarkan dalam repo ini.
 - Rakaman ujian dari archive.org tidak dimasukkan ke dalam repo.
 
 ## Ujian
 
 ```bash
 node ujian/uji_rakaat.mjs        # logik, dan titik badan sebenar daripada AI
+node ujian/uji_suara.mjs         # keputusan suara: status, konteks, tekanan rawak
+node ujian/uji_mikrofon.mjs      # pilihan dan kegagalan mikrofon
 python3 ujian/uji_rakaat.py      # antara muka, privasi, kebenaran, dan suara melalui mikrofon tiruan
 ```
 
-### Senarai semak telefon sebenar (belum dibuat)
+### Ujian telefon sebenar (belum dibuat)
 
-- [ ] Lelaki, baju Melayu, solat penuh 2, 3 dan 4 rakaat
-- [ ] Wanita, telekung, solat penuh 2, 3 dan 4 rakaat
-- [ ] Siang, malam, lampu dari belakang
-- [ ] Telefon tegak dan melintang, 1.7 hingga 3.0 m
-- [ ] Kamera sahaja, suara sahaja, kedua-duanya
-- [ ] Suara perlahan, kipas, orang lain bercakap
-- [ ] Telefon tidak terlalu panas selepas 15 minit
-- [ ] Panggilan masuk dan skrin terkunci semasa mengira
+Ikut `docs/ujian-telefon.md`. Jangan buang `?rakaat=1` sebelum ia selesai.
