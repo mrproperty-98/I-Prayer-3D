@@ -128,6 +128,17 @@ Ini kegunaan yang disasarkan. Subuh, Maghrib dan empat rakaat oleh seorang lelak
 
 Tiada satu pun lebih kira, dan nombor tidak pernah mendahului rakaat sebenar.
 
+**Aplikasi penuh melalui mikrofon tiruan Chrome, kipas +12 dB.** Penapis hingar Chrome (komputer) tidak membantu di sini:
+
+| Rakaman | Penapis hidup (tetapan asal) | Penapis mati (`?penapis=0`) |
+|---|---|---|
+| Subuh | 1/2 | 2/2 |
+| Maghrib | 3/3 | 3/3 |
+
+Dua rakaman tidak cukup untuk menukar tetapan asal, dan penapis telefon berbeza daripada komputer. Bandingkan pada telefon.
+
+Kos: kira-kira 13 ms kiraan setiap 160 ms pada komputer ujian. Belum diukur pada telefon.
+
 **Kipas sahaja**: 0 ucapan palsu dalam 6 minit, enam jenis kipas, untuk model lama dan baharu. Masalah kipas ialah ucapan yang **terlepas**, bukan ucapan palsu.
 
 Perbualan Melayu: 0 palsu dalam 5 minit. Al-Quran sebenar, 9 minit: satu Sami'Allah palsu.
