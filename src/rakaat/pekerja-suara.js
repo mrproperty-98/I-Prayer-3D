@@ -1,10 +1,11 @@
 // Kira Rakaat: pekerja pengesan ucapan. Berjalan dalam benang sendiri supaya paparan tidak tersangkut.
 // Bunyi 16 kHz → spektrum mel (32 jalur, setiap 10 ms) → benam pertuturan (Google speech_embedding, Apache 2.0) setiap 80 ms → pengelas kecil projek ini.
-// Kelas: lain, takbir, samia, rabbana, salam. Tiada teks bacaan dihasilkan dan tiada bunyi disimpan.
+// Dua pengelas: penanda (lain, takbir, samia, rabbana, salam) dan jenis bacaan (hingar, cakap, qiam, zikir, tahiyat). Pekerja hanya menghantar skor;
+// keputusan dibuat oleh src/rakaat/putusan.js. Tiada teks bacaan dihasilkan dan tiada bunyi disimpan.
 'use strict';
 let I, W, B, mula = false, siap = false;
 const TINGKAP = 512, LANGKAH = 160, MEL = 32, RANGKA = 76, LONCAT = 8;
-let bunyi = new Float32Array(0), mel = [], benam = [], baki = [], kadar = 16000, fasa = 0, sebelum = 0;
+let bunyi = new Float32Array(0), mel = [], benam = [], kadar = 16000, fasa = 0, sebelum = 0;
 
 // ---------- spektrum ----------
 const kos = new Float32Array(256), sin = new Float32Array(256), balik = new Uint16Array(512); for (let i = 0; i < 256; i++) { kos[i] = Math.cos(2 * Math.PI * i / 512); sin[i] = Math.sin(2 * Math.PI * i / 512); } for (let i = 0; i < 512; i++) { let r = 0; for (let b = 0; b < 9; b++) r |= (i >> b & 1) << 8 - b; balik[i] = r; }
@@ -21,38 +22,34 @@ function bina() { const T = {}; for (const n in I.berat) { const v = berat(n); i
 function kiraBenam(m) { // [1,76,32,1] → [96]
   let x = m; for (const o of I.lapis) { if (o.kolam) { x = tf.maxPool(x, o.kolam, o.langkah, 'valid'); continue; } x = tf.conv2d(x, B[o.w], 1, o.pad ? [[0, 0], [0, 0], [1, 1], [0, 0]] : 'valid'); x = tf.add(x, B[o.b]); if (o.aktif) x = tf.maximum(tf.leakyRelu(x, .2), I.had); } return x;
 }
-function kiraKelas(e) { // [1,32,96] → 5
-  let x = tf.div(tf.sub(e, B.purata), B.sisih); x = tf.reshape(x, [1, 1, I.T, 96]);
-  x = tf.relu(tf.add(tf.conv2d(x, B.c1, [1, 2], 'valid'), B.c1b)); x = tf.relu(tf.add(tf.conv2d(x, B.c2, [1, 2], 'valid'), B.c2b)); x = tf.reshape(x, [1, -1]); x = tf.relu(tf.add(tf.matMul(x, B.d1), B.d1b)); return tf.softmax(tf.add(tf.matMul(x, B.d2), B.d2b));
+function kiraKelas(e, a = '') { // [1,32,96] → kebarangkalian setiap kelas. a = awalan nama berat ('' penanda, 'j_' jenis bacaan)
+  let x = tf.div(tf.sub(e, B[a + 'purata']), B[a + 'sisih']); x = tf.reshape(x, [1, 1, I.T, 96]);
+  x = tf.relu(tf.add(tf.conv2d(x, B[a + 'c1'], [1, 2], 'valid'), B[a + 'c1b'])); x = tf.relu(tf.add(tf.conv2d(x, B[a + 'c2'], [1, 2], 'valid'), B[a + 'c2b'])); x = tf.reshape(x, [1, -1]); x = tf.relu(tf.add(tf.matMul(x, B[a + 'd1']), B[a + 'd1b'])); return tf.softmax(tf.add(tf.matMul(x, B[a + 'd2']), B[a + 'd2b']));
 }
 
 // ---------- aliran ----------
-let kira = 0, rehat = {}, puncak = null, aras = 0;
+let kira = 0, puncak = 0, kuasa = 0, sampel = 0;
 function terima(x) {
   if (kadar !== 16000) { const r = kadar / 16000, o = []; for (; fasa < x.length; fasa += r) { const i = Math.floor(fasa), a = i ? x[i - 1] : sebelum; o.push(a + (x[i] - a) * (fasa - i)); } fasa -= x.length; sebelum = x[x.length - 1]; x = Float32Array.from(o); } // pelayar yang tidak membenarkan 16 kHz
-  let p = 0; for (const v of x) p = Math.max(p, Math.abs(v)); aras = Math.max(p, aras * .8);
+  for (const v of x) { puncak = Math.max(puncak, Math.abs(v)); kuasa += v * v; } sampel += x.length;
   const g = new Float32Array(bunyi.length + x.length); g.set(bunyi); g.set(x, bunyi.length); let i = 0; for (; i + TINGKAP <= g.length; i += LANGKAH) mel.push(spektrum(g, i)); bunyi = g.slice(i);
   while (mel.length >= RANGKA) {
     const d = new Float32Array(RANGKA * MEL); for (let j = 0; j < RANGKA; j++) d.set(mel[j], j * MEL); mel.splice(0, LONCAT);
     const e = tf.tidy(() => kiraBenam(tf.tensor4d(d, [1, RANGKA, MEL, 1])).dataSync()); benam.push(e); if (benam.length > I.T) benam.shift(); kira++;
-    if (kira % 2 === 0) { putus(); if (kira % 4 === 0) postMessage({ aras: Math.min(1, aras * 3) }); }
+    if (kira % 2 === 0) hantar();
   }
 }
-function putus() { // setiap 160 ms
+function hantar() { // setiap 160 ms
   const d = new Float32Array(I.T * 96), lebih = I.T - benam.length; for (let j = 0; j < I.T; j++) d.set(benam[Math.max(0, j - lebih)], j * 96);
-  const s = tf.tidy(() => kiraKelas(tf.tensor3d(d, [1, I.T, 96])).dataSync()); baki.push(s); if (baki.length > 2) baki.shift(); const m = Array.from(s, (_, i) => baki.reduce((a, b) => a + b[i], 0) / baki.length); if (ujian) postMessage({ skor: m, kira });
-  for (const k in rehat) if (rehat[k] > 0) rehat[k]--;
-  let b = 1; for (let i = 2; i < 5; i++) if (m[i] > m[b]) b = i; const u = I.kelas[b];
-  // tunggu puncak supaya satu ucapan hanya menghasilkan satu peristiwa
-  if (m[b] >= I.ambang[u] && !rehat[u]) { if (!puncak || m[b] > puncak.y) puncak = { u, y: m[b], n: puncak?.u === u ? puncak.n + 1 : 1 }; else puncak.n++; if (puncak.n >= 2) { postMessage({ u: puncak.u, yakin: puncak.y, kira }); rehat[puncak.u] = I.rehat; puncak = null; } } else puncak = null;
+  const [skor, jenis] = tf.tidy(() => { const e = tf.tensor3d(d, [1, I.T, 96]); return [Array.from(kiraKelas(e).dataSync()), I.jenis ? Array.from(kiraKelas(e, 'j_').dataSync()) : null]; });
+  postMessage({ skor, jenis, db: 10 * Math.log10(kuasa / Math.max(1, sampel) + 1e-12), kosong: puncak < 3e-5, kira }); puncak = kuasa = sampel = 0;
 }
 
-let ujian = false;
 onmessage = async ({ data }) => {
   if (data instanceof Float32Array) { if (siap) terima(data); return; }
   if (!data.mula || mula) return; mula = true;
   try {
     const a = data.mula.asas; importScripts(a + 'tf-core.min.js', a + 'tf-backend-wasm.min.js'); tf.env().set('WASM_HAS_MULTITHREAD_SUPPORT', false); tf.wasm.setWasmPaths({ 'tfjs-backend-wasm.wasm': a + 'tfjs-backend-wasm.wasm', 'tfjs-backend-wasm-simd.wasm': a + 'tfjs-backend-wasm-simd.wasm', 'tfjs-backend-wasm-threaded-simd.wasm': a + 'tfjs-backend-wasm-simd.wasm' });
-    await tf.setBackend('wasm'); await tf.ready(); I = data.mula.info; W = data.mula.berat; kadar = data.mula.kadar; ujian = !!data.mula.ujian; B = bina(); tf.tidy(() => kiraBenam(tf.zeros([1, RANGKA, MEL, 1])).dataSync()); siap = true; postMessage({ siap: true });
+    await tf.setBackend('wasm'); await tf.ready(); I = data.mula.info; W = data.mula.berat; kadar = data.mula.kadar; B = bina(); tf.tidy(() => kiraBenam(tf.zeros([1, RANGKA, MEL, 1])).dataSync()); siap = true; postMessage({ siap: true });
   } catch (e) { postMessage({ ralat: String(e.message || e) }); }
 };
