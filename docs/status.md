@@ -72,8 +72,9 @@
 - Tersembunyi: hanya muncul dengan `?rakaat=1` sehingga ujian telefon sebenar selesai.
 - Pilihan keempat dalam menu avatar. Kamera, suara, atau kedua-duanya mengira rakaat semasa pengguna solat sendiri. Semuanya dalam telefon; tiada rakaman dan tiada penghantaran.
 - Pepijat beta (rukuk dibaca sujud pada 2.6 m) sudah dibaiki: 46 daripada 46 solat avatar betul pada 1.7 hingga 3.0 m.
-- Suara: 7 daripada 11 rakaman solat orang sebenar tepat. Silapnya ialah kurang kira, dalam masjid bergema. Suara wanita sebenar belum diuji.
-- Belum boleh diumumkan kepada umum sebelum senarai semak telefon sebenar dalam `docs/rakaat.md` selesai.
+- Versi 2: lapan posisi penuh daripada kamera, pilihan mikrofon, penunjuk suara menegak, dan pengesan suara yang dilatih semula untuk kipas.
+- Suara, solat sendiri (rakaman sebenar, kipas dicampur secara digital): tepat hingga kipas sederhana, kurang kira apabila kipas kuat. Tidak sesuai dalam masjid bergema. Suara wanita sebenar belum diuji.
+- Belum boleh diumumkan kepada umum sebelum ujian dalam `docs/ujian-telefon.md` selesai.
 - Had: sujud tilawah dan solat duduk tidak disokong.
 
 ## Suasana hidup: siap, belum didengar pada telefon sebenar
